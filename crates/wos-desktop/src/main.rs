@@ -271,6 +271,24 @@ fn handle_client(mut stream: TcpStream, token: &str) {
                     None => send_json(&mut stream, "403 Forbidden", &json!({"error": "Invalid or disallowed file path"})),
                 }
             }
+            "/api/file/raw" => {
+                let raw = query_param(full_path, "path").unwrap_or_default();
+                match files::resolve_safe_path(&raw).filter(|p| p.is_file()) {
+                    Some(p) => {
+                        let ext = p.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
+                        let ctype = match ext.as_str() {
+                            "png" => "image/png",
+                            "svg" => "image/svg+xml",
+                            "gif" => "image/gif",
+                            "jpg" | "jpeg" => "image/jpeg",
+                            _ => "application/octet-stream",
+                        };
+                        let bytes = fs::read(&p).unwrap_or_default();
+                        send_response(&mut stream, "200 OK", ctype, &bytes, "");
+                    }
+                    None => send_json(&mut stream, "403 Forbidden", &json!({"error": "Invalid or disallowed file path"})),
+                }
+            }
             "/api/notes" => {
                 let content = fs::read_to_string(notes_path()).unwrap_or_default();
                 send_json(&mut stream, "200 OK", &json!({"content": content}));

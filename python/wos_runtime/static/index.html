@@ -232,10 +232,23 @@
     </div>
     <div class="topbar-right">
       <span id="drv-pill" class="pill">Drivers: --</span>
-      <span id="clock">--:--:--</span>
+      <button class="sys-btn" id="clock" onclick="toggleCalendar(event)" title="Abrir Calendario">--:--:--</button>
       <button class="sys-btn" id="power-btn" onclick="togglePowerMenu(event)" title="Menú de Sistema y Energía">⏻ Sistema ▾</button>
     </div>
   </header>
+
+  <!-- Calendar Popup Widget -->
+  <div class="power-menu" id="cal-popup" style="right: 110px; width: 280px; padding: 12px;" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <button class="sys-btn" onclick="shiftCalMonth(-1)">◀</button>
+      <strong id="cal-title" style="font-size:13px;"></strong>
+      <button class="sys-btn" onclick="shiftCalMonth(1)">▶</button>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(7,1fr); text-align:center; font-size:11px; color:var(--muted); margin-bottom:4px;">
+      <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+    </div>
+    <div id="cal-grid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:3px; text-align:center; font-size:12px;"></div>
+  </div>
 
   <div class="power-menu" id="power-menu">
     <div class="ctx-item" onclick="sysAction('lock')">🔒 Bloquear Pantalla</div>
@@ -350,7 +363,8 @@
             <button class="sys-btn" onclick="navUp()">⬆ Subir</button>
             <div id="nav-crumbs" style="display:flex; align-items:center; gap:4px; font-size:12px; font-weight:600;"></div>
           </div>
-          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+            <input id="nav-filter" class="term-input" style="padding:4px 8px; max-width:130px;" placeholder="Buscar..." oninput="renderNavEntries()" />
             <button class="sys-btn" onclick="toggleNavView()">☰ Vista</button>
             <button class="sys-btn" onclick="navNewFile()">+ Archivo</button>
             <button class="sys-btn" onclick="navMkdir()">+ Carpeta</button>
@@ -381,7 +395,9 @@
                 <button class="btn-primary" style="padding:5px 12px;" onclick="saveFile()">Guardar</button>
               </div>
             </div>
+            <img id="file-img" style="display:none; max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; border:1px solid var(--glass-border); background:#020617;" />
             <textarea id="file-view" class="term-out" style="flex:1; resize:none;"></textarea>
+            <div id="nav-status" class="sub" style="margin:0;">Listo</div>
           </div>
         </div>
       </div>
@@ -676,13 +692,20 @@
         }));
       }
       if (hwTab === "all" || hwTab === "serial") {
-        blocks.push(`<div class="card"><h4><span style="color:var(--ok)">●</span> Serial / IoT (ESP32)</h4><div class="metric">${hw.serial_devices.length} puertos</div><div class="sub">${hw.serial_devices.map(s => s.dev_node + " (" + (s.driver || "?") + ")").join(", ") || "Ninguno"}</div></div>`);
+        const ports = hw.serial_devices.map(s => `<span class="badge badge-ok" style="margin:2px;">${s.dev_node} · ${s.driver || "?"} (${s.vendor_id || "?"}:${s.product_id || "?"})</span>`).join("");
+        blocks.push(`<div class="card"><h4><span style="color:var(--ok)">●</span> Serial / IoT ESP32 (${hw.serial_devices.length})</h4><div style="margin-top:4px;">${ports || "<span class='sub'>Ninguno</span>"}</div></div>`);
       }
       if (hwTab === "all" || hwTab === "audio") {
-        blocks.push(`<div class="card"><h4><span style="color:var(--ok)">●</span> Audio ALSA</h4><div class="metric">${hw.audio_devices.length} tarjetas</div><div class="sub">${hw.audio_devices.map(a => a.card_name + " (" + (a.driver || "?") + ")").join(", ") || "Ninguna"}</div></div>`);
+        const cards = hw.audio_devices.map(a => `<div class="sub">🔊 <strong>${a.card_name}</strong> (${a.id || "?"}) — driver: <code>${a.driver || "none"}</code></div>`).join("");
+        blocks.push(`<div class="card"><h4><span style="color:var(--ok)">●</span> Audio ALSA (${hw.audio_devices.length})</h4>${cards || "<div class='sub'>Sin tarjetas</div>"}</div>`);
       }
       if (hwTab === "all" || hwTab === "net") {
-        blocks.push(`<div class="card"><h4><span style="color:var(--ok)">●</span> Red &amp; Almacenamiento</h4><div class="metric">${hw.network_interfaces.length} NICs · ${hw.block_devices.length} Discos</div><div class="sub">Kernel ${hw.kernel_release} (${hw.architecture})</div></div>`);
+        const upNics = hw.network_interfaces.filter(n => n.operstate === "up").length;
+        const disks = hw.block_devices.map(b => {
+          const gb = (b.size_bytes / (1024**3)).toFixed(0);
+          return `<div class="sub">💾 <strong>/dev/${b.name}</strong> · ${gb} GB (${b.model || "Disk"})</div>`;
+        }).join("");
+        blocks.push(`<div class="card"><h4><span style="color:var(--ok)">●</span> Red (${upNics}/${hw.network_interfaces.length} UP) &amp; Discos</h4>${disks}<div class="sub">Kernel ${hw.kernel_release} (${hw.architecture})</div></div>`);
       }
       const drvs = (hw.readiness.active_drivers || []).filter(d => !q || d.toLowerCase().includes(q));
       const drvBadges = drvs.map(d => `<span class="badge badge-drv">${d}</span>`).join("");
@@ -850,10 +873,11 @@
       ).join("") || `<span class="sub">Sin enlaces</span>`;
     }
 
-    /* Pro wOS Navigator (Copy/Cut/Paste/Rename/Grid-List) */
-    let currentFilePath = "", navCwd = "/opt/wos", navParent = null, navListMode = false, clipboard = null;
+    /* Pro wOS Navigator (Copy/Cut/Paste/Rename/Grid-List/Image Preview) */
+    let currentFilePath = "", navCwd = "/opt/wos", navParent = null, navListMode = false, clipboard = null, navEntries = [];
     function fileIcon(e) {
       if (e.is_dir) return "📁";
+      if ([".png",".jpg",".jpeg",".svg",".gif"].includes(e.ext)) return "🖼️";
       if (e.ext === ".py") return "🐍";
       if (e.ext === ".rs") return "🦀";
       if (e.ext === ".toml" || e.ext === ".json") return "⚙️";
@@ -862,21 +886,14 @@
     }
     function fmtSize(b) { return b < 1024 ? b + " B" : (b / 1024).toFixed(1) + " KB"; }
     async function openFiles() { focusWin("win-files"); await browseDir(navCwd); }
-    function toggleNavView() { navListMode = !navListMode; browseDir(navCwd); }
-    async function browseDir(dirPath) {
-      const data = await fetch("/api/files?dir=" + encodeURIComponent(dirPath)).then(r => r.json());
-      if (data.error) return;
-      navCwd = data.cwd; navParent = data.parent;
-      const parts = navCwd.split("/").filter(Boolean);
-      let acc = "";
-      document.getElementById("nav-crumbs").innerHTML = parts.map(p => {
-        acc += "/" + p; const t = acc;
-        return `<span style="color:var(--muted);">/</span><span style="cursor:pointer; color:var(--accent);" onclick="browseDir('${t}')">${p}</span>`;
-      }).join("");
+    function toggleNavView() { navListMode = !navListMode; renderNavEntries(); }
+    function renderNavEntries() {
+      const q = (document.getElementById("nav-filter")?.value || "").toLowerCase();
+      const filtered = navEntries.filter(e => !q || e.name.toLowerCase().includes(q));
       const fl = document.getElementById("file-list");
       fl.style.display = navListMode ? "flex" : "grid";
       fl.style.flexDirection = "column";
-      fl.innerHTML = (data.entries || []).map(e => `
+      fl.innerHTML = filtered.map(e => `
         <div class="card" style="padding:${navListMode ? '6px 10px' : '10px'}; cursor:pointer; display:flex; flex-direction:${navListMode ? 'row' : 'column'}; justify-content:${navListMode ? 'space-between' : 'center'}; align-items:center; text-align:center; gap:6px; border-color:${currentFilePath === e.path ? 'var(--accent)' : 'var(--glass-border)'};"
              onclick="${e.is_dir ? `browseDir('${e.path}')` : `viewFile('${e.path}')`}">
           <div style="display:flex;align-items:center;gap:6px;flex-direction:${navListMode ? 'row' : 'column'};">
@@ -885,7 +902,20 @@
           </div>
           <span class="sub" style="margin:0;">${e.is_dir ? "Carpeta" : fmtSize(e.size)}</span>
         </div>
-      `).join("") || `<div class="sub">Carpeta vacía</div>`;
+      `).join("") || `<div class="sub">Sin resultados</div>`;
+      document.getElementById("nav-status").textContent = `${filtered.length} elementos en ${navCwd}`;
+    }
+    async function browseDir(dirPath) {
+      const data = await fetch("/api/files?dir=" + encodeURIComponent(dirPath)).then(r => r.json());
+      if (data.error) return;
+      navCwd = data.cwd; navParent = data.parent; navEntries = data.entries || [];
+      const parts = navCwd.split("/").filter(Boolean);
+      let acc = "";
+      document.getElementById("nav-crumbs").innerHTML = parts.map(p => {
+        acc += "/" + p; const t = acc;
+        return `<span style="color:var(--muted);">/</span><span style="cursor:pointer; color:var(--accent);" onclick="browseDir('${t}')">${p}</span>`;
+      }).join("");
+      renderNavEntries();
     }
     function navUp() { if (navParent) browseDir(navParent); }
     function navClip(mode) { if (!currentFilePath) return; clipboard = { mode, path: currentFilePath }; document.getElementById("file-cur").textContent = `${mode === "copy" ? "Copiado" : "Cortado"}: ${currentFilePath.split("/").pop()}`; }
@@ -934,11 +964,22 @@
       }
     }
     async function viewFile(path) {
-      const data = await fetch("/api/file?path=" + encodeURIComponent(path)).then(r => r.json());
-      currentFilePath = data.path || "";
-      document.getElementById("file-cur").textContent = currentFilePath || data.error || "";
-      document.getElementById("file-view").value = data.content || "";
-      browseDir(navCwd);
+      currentFilePath = path;
+      document.getElementById("file-cur").textContent = path;
+      const isImg = /\.(png|svg|gif|jpe?g)$/i.test(path);
+      const imgEl = document.getElementById("file-img");
+      const txtEl = document.getElementById("file-view");
+      if (isImg) {
+        txtEl.style.display = "none";
+        imgEl.style.display = "block";
+        imgEl.src = "/api/file/raw?path=" + encodeURIComponent(path);
+      } else {
+        imgEl.style.display = "none";
+        txtEl.style.display = "block";
+        const data = await fetch("/api/file?path=" + encodeURIComponent(path)).then(r => r.json());
+        txtEl.value = data.content || "";
+      }
+      renderNavEntries();
     }
     async function saveFile() {
       if (!currentFilePath) return;
@@ -1022,7 +1063,32 @@
       ctxMenu.style.left = Math.max(8, Math.min(e.clientX, innerWidth - 245)) + "px";
       ctxMenu.style.top = Math.max(40, Math.min(e.clientY, innerHeight - 310)) + "px";
     });
-    window.addEventListener("click", () => { hideCtx(); hidePower(); });
+    /* Interactive Calendar Widget */
+    let calDate = new Date();
+    function renderCalendar() {
+      const y = calDate.getFullYear(), m = calDate.getMonth();
+      const months = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+      document.getElementById("cal-title").textContent = `${months[m]} ${y}`;
+      const firstDay = (new Date(y, m, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const now = new Date();
+      let cells = Array(firstDay).fill("<span></span>");
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isToday = d === now.getDate() && m === now.getMonth() && y === now.getFullYear();
+        cells.push(`<span style="padding:5px;border-radius:6px;${isToday ? 'background:var(--rust);color:#fff;font-weight:700;' : ''}">${d}</span>`);
+      }
+      document.getElementById("cal-grid").innerHTML = cells.join("");
+    }
+    function toggleCalendar(e) {
+      e.stopPropagation();
+      const cp = document.getElementById("cal-popup");
+      const show = cp.style.display !== "flex";
+      cp.style.display = show ? "flex" : "none";
+      if (show) renderCalendar();
+    }
+    function shiftCalMonth(delta) { calDate.setMonth(calDate.getMonth() + delta); renderCalendar(); }
+
+    window.addEventListener("click", () => { hideCtx(); hidePower(); document.getElementById("cal-popup").style.display = "none"; });
     window.addEventListener("keydown", e => {
       if (e.key === "Escape") { hideCtx(); hidePower(); document.getElementById("launchpad").style.display = "none"; return; }
       const calcWin = document.getElementById("win-calc");

@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/wos-hw",
+    "crates/wos-sys",
+    "crates/wos-init",
+    "crates/wos-cli",
+    "crates/wos-desktop",
+    "crates/wos-browser",
+    "crates/wos-pkg",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["William Steve Rodriguez Villamizar <wisrovi.rodriguez@gmail.com>"]
+license = "MIT"
+repository = "https://github.com/wisrovi/wOS"

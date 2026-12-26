@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wos-runtime"
+version = "0.1.0"
+description = "Python 3.15.3 orchestration runtime and FastMCP server for wOS"
+requires-python = ">=3.13"
+authors = [{ name = "William Steve Rodriguez Villamizar", email = "wisrovi.rodriguez@gmail.com" }]
+
+[tool.setuptools.packages.find]
+where = ["."]
+
+[tool.setuptools.package-data]
+wos_runtime = ["static/*"]

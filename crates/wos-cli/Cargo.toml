@@ -1,0 +1,11 @@
+[package]
+name = "wos-cli"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Unified CLI for wOS (hardware discovery, driver verification, and Wisrovi project orchestration)"
+
+[dependencies]
+serde_json = "1.0"
+wos-hw = { path = "../wos-hw" }

@@ -1,0 +1,13 @@
+[project]
+name = "neuralforge-mlops"
+description = "NeuralForgeAI / wyolo distributed YOLO training & XAI forensic pipeline"
+category = "mlops-gpu"
+
+[hardware]
+required_capabilities = ["mlops_gpu_ready"]
+preferred_drivers = ["nvidia", "nvidia-modeset"]
+
+[runtime]
+python_min = "3.15"
+packages = ["wyolo", "wcontainer", "wpipe", "wredis", "wpostgresql"]
+entrypoint_probe = "python3 -c 'import wos_sys; gpus = wos_sys.get_gpus(); print(\"NeuralForge GPU Ready:\", gpus)'"

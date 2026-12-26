@@ -1,0 +1,13 @@
+[project]
+name = "data-fabric"
+description = "Distributed persistence & streaming (wkafka, wredis, wpostgresql, wclickhouse, wmongo, wsqlite)"
+category = "data-fabric"
+
+[hardware]
+required_capabilities = ["network_ready"]
+preferred_drivers = []
+
+[runtime]
+python_min = "3.15"
+packages = ["wkafka", "wredis", "wpostgresql", "wclickhouse", "wmongo", "wsqlite"]
+entrypoint_probe = "python3 -c 'import wos_sys; print(\"Data Fabric Network Ready:\", len(wos_sys.get_network_interfaces()), \"interfaces\")'"

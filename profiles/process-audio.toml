@@ -1,0 +1,13 @@
+[project]
+name = "process-audio"
+description = "ProcessAudio DSP, FFT, MFCC & Mel spectrogram Scikit-learn pipeline"
+category = "audio-dsp"
+
+[hardware]
+required_capabilities = ["audio_dsp_ready"]
+preferred_drivers = ["snd_hda_intel", "snd_usb_audio"]
+
+[runtime]
+python_min = "3.15"
+packages = ["ProcessAudio", "wisrovi-python", "wpipe"]
+entrypoint_probe = "python3 -c 'import wos_sys; print(\"Audio DSP Ready:\", wos_sys.get_audio_devices())'"

@@ -1,0 +1,17 @@
+[package]
+name = "wos-sys"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "PyO3 native Rust-to-Python 3.15.3 bridge for wOS hardware & driver discovery"
+
+[lib]
+name = "wos_sys"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.24", features = ["extension-module", "abi3-py312"] }
+serde = "1.0"
+serde_json = "1.0"
+wos-hw = { path = "../wos-hw" }

@@ -1,0 +1,13 @@
+[project]
+name = "esp32-aura-iot"
+description = "ESP32-AURA mmWave Mesh firmware & USB/UART hardware bridge"
+category = "iot-embedded"
+
+[hardware]
+required_capabilities = ["iot_serial_ready"]
+preferred_drivers = ["cdc_acm", "cp210x", "ch341", "ftdi_sio"]
+
+[runtime]
+python_min = "3.15"
+packages = ["wpipe", "wsqlite", "wutils"]
+entrypoint_probe = "python3 -c 'import wos_sys; print(\"IoT Serial Ready:\", wos_sys.get_serial_devices())'"

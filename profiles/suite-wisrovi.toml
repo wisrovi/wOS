@@ -1,0 +1,16 @@
+[project]
+name = "suite-wisrovi"
+description = "Core 23-package Wisrovi Python Suite & wpipe orchestrator"
+category = "orchestration"
+
+[hardware]
+required_capabilities = []
+preferred_drivers = []
+
+[runtime]
+python_min = "3.15"
+packages = [
+  "wpipe", "wpipe-steps", "wpipe-plugins", "wdecorators", "wutils",
+  "wauth", "wFabricSecurity", "wisrovi-python"
+]
+entrypoint_probe = "python3 -c 'import sys, wos_sys; print(\"suite-wisrovi OK on Python\", sys.version.split()[0], \"drivers:\", len(wos_sys.get_active_drivers()))'"

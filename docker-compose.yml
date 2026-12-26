@@ -1,0 +1,43 @@
+services:
+  wos:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: wisrovi/wos:0.1.0
+    container_name: wos-core
+    hostname: wos-node
+    restart: unless-stopped
+    privileged: true
+    network_mode: host
+    environment:
+      - WOS_LOG_LEVEL=info
+      - WOS_ENABLE_MCP=1
+      - WOS_GUI_PORT=8899
+      - WOS_SSH_PORT=2222
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility,video
+    volumes:
+      - /sys:/sys:ro
+      - /dev:/dev
+      - /run/udev:/run/udev:ro
+      - /lib/modules:/lib/modules:ro
+      - ./profiles:/opt/wos/profiles:ro
+      - wos_state:/run/wos
+      - wos_ssh:/root/.ssh
+      - wos_dropbear:/etc/dropbear
+      - wos_apps:/opt/wos/apps
+      - wos_pkg:/var/lib/wos-pkg
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  wos_state:
+  wos_ssh:
+  wos_dropbear:
+  wos_apps:
+  wos_pkg:

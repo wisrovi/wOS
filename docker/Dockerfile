@@ -182,7 +182,17 @@ RUN set -e; \
     done; \
     for so in /rootfs/usr/local/lib/python3.15/lib-dynload/*.so /rootfs/usr/local/lib/python3.15/site-packages/wos_sys/*.so; do \
       [ -f "$so" ] && copy_deps "$so"; \
-    done
+    done; \
+    # Prune heavy CPython test suite, static archives, docs, and strip debug symbols
+    rm -rf /rootfs/usr/local/lib/python3.15/test \
+           /rootfs/usr/local/lib/python3.15/idlelib \
+           /rootfs/usr/local/lib/python3.15/tkinter \
+           /rootfs/usr/local/lib/python3.15/turtledemo \
+           /rootfs/usr/local/lib/python3.15/pydoc_data \
+           /rootfs/usr/local/lib/python3.15/config-3.15-*/libpython*.a \
+           /rootfs/usr/share/man /rootfs/usr/share/doc /rootfs/usr/include; \
+    find /rootfs/usr/local/lib/python3.15 -type d -name "__pycache__" -exec rm -rf {} +; \
+    find /rootfs/usr/bin /rootfs/usr/sbin /rootfs/usr/local/bin /rootfs/usr/libexec -type f -exec strip --strip-unneeded {} + 2>/dev/null || true
 
 # -----------------------------------------------------------------------------
 # Stage 2: Pure FROM scratch wOS Operating System Image

@@ -14,6 +14,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 const INDEX_HTML: &str = include_str!("../../../python/wos_runtime/static/index.html");
 const LOGO_SVG: &[u8] = include_bytes!("../../../python/wos_runtime/static/logo.svg");
 const WALLPAPER_PNG: &[u8] = include_bytes!("../../../python/wos_runtime/static/wallpaper.png");
+const SPLASH_GIF: &[u8] = include_bytes!("../../../python/wos_runtime/static/splash.gif");
 
 fn embedded_icon(route: &str) -> Option<&'static [u8]> {
     match route {
@@ -105,6 +106,23 @@ fn notes_path() -> String {
     format!("{state_dir}/notes.txt")
 }
 
+fn strip_scripts_for_iframe(html: &str, base_url: &str) -> String {
+    let lower = html.to_ascii_lowercase();
+    let mut cleaned = String::with_capacity(html.len());
+    let mut pos = 0;
+    while let Some(s) = lower[pos..].find("<script") {
+        let abs = pos + s;
+        cleaned.push_str(&html[pos..abs]);
+        if let Some(e) = lower[abs..].find("</script>") {
+            pos = abs + e + 9;
+        } else {
+            break;
+        }
+    }
+    cleaned.push_str(&html[pos..]);
+    format!("<base href=\"{base_url}\" target=\"_blank\">{cleaned}")
+}
+
 fn handle_client(mut stream: TcpStream, token: &str) {
     let mut reader = BufReader::new(stream.try_clone().unwrap());
     let mut request_line = String::new();
@@ -172,6 +190,15 @@ fn handle_client(mut stream: TcpStream, token: &str) {
                     "Cache-Control: public, max-age=3600\r\n",
                 );
             }
+            "/static/splash.gif" => {
+                send_response(
+                    &mut stream,
+                    "200 OK",
+                    "image/gif",
+                    SPLASH_GIF,
+                    "Cache-Control: public, max-age=3600\r\n",
+                );
+            }
             r if embedded_icon(r).is_some() => {
                 send_response(
                     &mut stream,
@@ -224,6 +251,26 @@ fn handle_client(mut stream: TcpStream, token: &str) {
             "/api/packages" => {
                 let pkgs = wos_pkg::list_packages();
                 send_json(&mut stream, "200 OK", &json!({"packages": pkgs}));
+            }
+            "/api/browse/raw" => {
+                let raw_url = query_param(full_path, "url").unwrap_or_default();
+                match wos_browser::validate_url(&raw_url) {
+                    Ok(url) => {
+                        let out = Command::new("/usr/bin/curl")
+                            .args(["-fsSL", "--max-time", "10", "-A", "wOS-Browser/0.1.0", &url])
+                            .output();
+                        match out {
+                            Ok(o) if o.status.success() => {
+                                let html = String::from_utf8_lossy(&o.stdout).to_string();
+                                // Inject <base> and strip <script> tags for safe sandboxed visual rendering
+                                let safe_html = strip_scripts_for_iframe(&html, &url);
+                                send_response(&mut stream, "200 OK", "text/html; charset=utf-8", safe_html.as_bytes(), "");
+                            }
+                            _ => send_response(&mut stream, "502 Bad Gateway", "text/html; charset=utf-8", b"<h3>Failed to load page</h3>", ""),
+                        }
+                    }
+                    Err(e) => send_response(&mut stream, "400 Bad Request", "text/plain", e.as_bytes(), ""),
+                }
             }
             _ => send_json(&mut stream, "404 Not Found", &json!({"error": "Not found"})),
         }
@@ -335,6 +382,28 @@ fn handle_client(mut stream: TcpStream, token: &str) {
                         }
                     }
                     _ => send_json(&mut stream, "403 Forbidden", &json!({"error": "Cannot delete protected or invalid path"})),
+                }
+            }
+            "/api/file/copy" => {
+                let src = body.get("src").and_then(|v| v.as_str()).unwrap_or("");
+                let dst = body.get("dst").and_then(|v| v.as_str()).unwrap_or("");
+                match (files::resolve_safe_path(src), files::resolve_safe_path(dst)) {
+                    (Some(s), Some(d)) if s.is_file() => match fs::copy(&s, &d) {
+                        Ok(_) => send_json(&mut stream, "200 OK", &json!({"ok": true})),
+                        Err(e) => send_json(&mut stream, "400 Bad Request", &json!({"ok": false, "error": e.to_string()})),
+                    },
+                    _ => send_json(&mut stream, "403 Forbidden", &json!({"error": "Invalid source or destination"})),
+                }
+            }
+            "/api/file/move" => {
+                let src = body.get("src").and_then(|v| v.as_str()).unwrap_or("");
+                let dst = body.get("dst").and_then(|v| v.as_str()).unwrap_or("");
+                match (files::resolve_safe_path(src), files::resolve_safe_path(dst)) {
+                    (Some(s), Some(d)) if s.exists() => match fs::rename(&s, &d) {
+                        Ok(()) => send_json(&mut stream, "200 OK", &json!({"ok": true})),
+                        Err(e) => send_json(&mut stream, "400 Bad Request", &json!({"ok": false, "error": e.to_string()})),
+                    },
+                    _ => send_json(&mut stream, "403 Forbidden", &json!({"error": "Invalid source or destination"})),
                 }
             }
             "/api/run" => {

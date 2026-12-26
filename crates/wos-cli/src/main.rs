@@ -13,6 +13,7 @@ fn print_help() {
            wos run <profile>          Validate drivers and run a Wisrovi project profile\n\
            wos mcp                    Start the wos-mcp stdio server for LLM agents\n\
            wos info                   Show Desktop GUI & SSH access endpoints\n\
+           wos install --plan <disk>  Preview A/B bare-metal partition layout for <disk>\n\
            wos version                Show wOS version\n",
         env!("CARGO_PKG_VERSION")
     );
@@ -148,6 +149,14 @@ fn main() -> ExitCode {
             println!("wOS {} — Binary Universe OS", env!("CARGO_PKG_VERSION"));
             println!("  Desktop GUI: http://localhost:{gui_port}");
             println!("  SSH Access:  ssh -p {ssh_port} root@localhost");
+            ExitCode::SUCCESS
+        }
+        ["install", "--plan", disk] => {
+            println!("=== wOS Bare-Metal A/B Partition Plan for {disk} ===");
+            println!("  1. {disk}p1  512 MiB   FAT32   /boot/efi   (GRUB UEFI + splash.gif)");
+            println!("  2. {disk}p2  2.0 GiB   SquashFS Slot A     (wOS RootFS Active)");
+            println!("  3. {disk}p3  2.0 GiB   SquashFS Slot B     (wOS RootFS Rollback)");
+            println!("  4. {disk}p4  Rest      ext4    /var/lib/wos (Persistent apps, SSH, notes)");
             ExitCode::SUCCESS
         }
         _ => {

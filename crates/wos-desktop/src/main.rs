@@ -1,5 +1,6 @@
 mod calc;
 mod files;
+mod pty;
 
 use serde_json::{json, Value};
 use std::env;
@@ -15,6 +16,9 @@ const INDEX_HTML: &str = include_str!("../../../python/wos_runtime/static/index.
 const LOGO_SVG: &[u8] = include_bytes!("../../../python/wos_runtime/static/logo.svg");
 const WALLPAPER_PNG: &[u8] = include_bytes!("../../../python/wos_runtime/static/wallpaper.png");
 const SPLASH_GIF: &[u8] = include_bytes!("../../../python/wos_runtime/static/splash.gif");
+const XTERM_JS: &[u8] = include_bytes!("../../../python/wos_runtime/static/vendor/xterm.min.js");
+const XTERM_CSS: &[u8] = include_bytes!("../../../python/wos_runtime/static/vendor/xterm.min.css");
+const XTERM_FIT_JS: &[u8] = include_bytes!("../../../python/wos_runtime/static/vendor/addon-fit.min.js");
 
 fn embedded_icon(route: &str) -> Option<&'static [u8]> {
     match route {
@@ -139,6 +143,7 @@ fn handle_client(mut stream: TcpStream, token: &str) {
 
     let mut content_length = 0usize;
     let mut req_token = String::new();
+    let mut ws_key = String::new();
     loop {
         let mut line = String::new();
         if reader.read_line(&mut line).unwrap_or(0) == 0 || line == "\r\n" || line == "\n" {
@@ -151,8 +156,21 @@ fn handle_client(mut stream: TcpStream, token: &str) {
                 content_length = vt.parse().unwrap_or(0);
             } else if kl == "x-wos-token" {
                 req_token = vt.to_string();
+            } else if kl == "sec-websocket-key" {
+                ws_key = vt.to_string();
             }
         }
+    }
+
+    if method == "GET" && route == "/ws/terminal" {
+        let q_tok = query_param(full_path, "token").unwrap_or_default();
+        if q_tok != token || ws_key.is_empty() {
+            send_json(&mut stream, "403 Forbidden", &json!({"error": "Invalid WebSocket token"}));
+            return;
+        }
+        drop(reader);
+        pty::handle_terminal_ws(stream, &ws_key);
+        return;
     }
 
     let mut body_buf = vec![0u8; content_length.min(131_072)];
@@ -198,6 +216,15 @@ fn handle_client(mut stream: TcpStream, token: &str) {
                     SPLASH_GIF,
                     "Cache-Control: public, max-age=3600\r\n",
                 );
+            }
+            "/static/vendor/xterm.min.js" => {
+                send_response(&mut stream, "200 OK", "application/javascript", XTERM_JS, "Cache-Control: public, max-age=3600\r\n");
+            }
+            "/static/vendor/xterm.min.css" => {
+                send_response(&mut stream, "200 OK", "text/css", XTERM_CSS, "Cache-Control: public, max-age=3600\r\n");
+            }
+            "/static/vendor/addon-fit.min.js" => {
+                send_response(&mut stream, "200 OK", "application/javascript", XTERM_FIT_JS, "Cache-Control: public, max-age=3600\r\n");
             }
             r if embedded_icon(r).is_some() => {
                 send_response(

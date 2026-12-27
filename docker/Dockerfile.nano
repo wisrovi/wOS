@@ -19,26 +19,37 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /src
 
-# 1. Static BusyBox 1.37.0 (core UNIX, ash shell, vi, ip, ping, wget, ps)
+# 1. Static BusyBox 1.37.0 compiled with musl (tiny static binary, zero glibc bloat)
 RUN curl -fsSL https://busybox.net/downloads/busybox-1.37.0.tar.bz2 -o busybox.tar.bz2 \
     && tar -xjf busybox.tar.bz2 \
     && cd busybox-1.37.0 \
     && make defconfig \
     && sed -i 's/# CONFIG_STATIC is not set/CONFIG_STATIC=y/' .config \
     && sed -i 's/CONFIG_TC=y/# CONFIG_TC is not set/' .config \
-    && make -j"$(nproc)" \
-    && make CONFIG_PREFIX=/rootfs install \
+    && sed -i 's/CONFIG_HTTPD=y/# CONFIG_HTTPD is not set/' .config \
+    && sed -i 's/CONFIG_FTPD=y/# CONFIG_FTPD is not set/' .config \
+    && sed -i 's/CONFIG_TELNETD=y/# CONFIG_TELNETD is not set/' .config \
+    && sed -i 's/CONFIG_HUSH=y/# CONFIG_HUSH is not set/' .config \
+    && for d in linux asm-generic mtd scsi sound video; do [ -d "/usr/include/$d" ] && ln -sfn "/usr/include/$d" "/usr/include/x86_64-linux-musl/$d"; done \
+    && ln -sfn /usr/include/x86_64-linux-gnu/asm /usr/include/x86_64-linux-musl/asm \
+    && make CC=musl-gcc HOSTCC=gcc EXTRA_CFLAGS="-Os" -j"$(nproc)" \
+    && make CC=musl-gcc CONFIG_PREFIX=/rootfs install \
     && cd /src && rm -rf busybox*
 
-# 2. Static Dropbear 2024.86 compiled against musl (zero glibc)
+# 2. Static Dropbear 2024.86 multi-call binary (dropbearmulti) compiled against musl
 RUN curl -fsSL https://matt.ucc.asn.au/dropbear/releases/dropbear-2024.86.tar.bz2 -o dropbear.tar.bz2 \
     && tar -xjf dropbear.tar.bz2 \
     && cd dropbear-2024.86 \
-    && CC=musl-gcc ./configure --prefix=/usr --disable-zlib \
+    && CC=musl-gcc CFLAGS="-Os" ./configure --prefix=/usr --disable-zlib \
     && printf '#define DROPBEAR_SVR_PASSWORD_AUTH 0\n' > localoptions.h \
-    && make PROGRAMS="dropbear dbclient dropbearkey scp" LDFLAGS="-static" -j"$(nproc)" \
-    && make PROGRAMS="dropbear dbclient dropbearkey scp" DESTDIR=/rootfs install \
-    && ln -sf /usr/bin/dbclient /rootfs/usr/bin/ssh \
+    && make PROGRAMS="dropbear dbclient dropbearkey scp" MULTI=1 LDFLAGS="-static" -j"$(nproc)" \
+    && mkdir -p /rootfs/usr/bin /rootfs/usr/sbin \
+    && cp dropbearmulti /rootfs/usr/bin/dropbearmulti \
+    && ln -sf /usr/bin/dropbearmulti /rootfs/usr/sbin/dropbear \
+    && ln -sf /usr/bin/dropbearmulti /rootfs/usr/bin/dbclient \
+    && ln -sf /usr/bin/dropbearmulti /rootfs/usr/bin/dropbearkey \
+    && ln -sf /usr/bin/dropbearmulti /rootfs/usr/bin/scp \
+    && ln -sf /usr/bin/dropbearmulti /rootfs/usr/bin/ssh \
     && cd /src && rm -rf dropbear*
 
 # 3. Static Rust binaries (x86_64-unknown-linux-musl) — zero dynamic .so deps
@@ -57,7 +68,12 @@ RUN mkdir -p crates/wos-sys/src crates/wos-desktop/src crates/wos-browser/src \
     && printf '[package]\nname="wos-browser"\nversion="0.1.0"\nedition="2021"\n' > crates/wos-browser/Cargo.toml \
     && printf 'fn main() {}\n' > crates/wos-browser/src/main.rs \
     && cargo test --target x86_64-unknown-linux-musl -p wos-hw -p wos-pkg -p wos-cli -p wos-init \
-    && cargo build --release --target x86_64-unknown-linux-musl --bin wos-init --bin wos-cli --bin wos-pkg
+    && CARGO_PROFILE_RELEASE_OPT_LEVEL=z \
+       CARGO_PROFILE_RELEASE_LTO=fat \
+       CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 \
+       CARGO_PROFILE_RELEASE_PANIC=abort \
+       CARGO_PROFILE_RELEASE_STRIP=symbols \
+       cargo build --release --target x86_64-unknown-linux-musl --bin wos-init --bin wos-cli --bin wos-pkg
 
 COPY profiles /rootfs/opt/wos/profiles
 
@@ -77,7 +93,7 @@ RUN mkdir -p /rootfs/usr/local/bin /rootfs/opt/wos/apps /rootfs/var/lib/wos-pkg 
     && printf 'hosts: files dns\n' > /rootfs/etc/nsswitch.conf \
     && printf '127.0.0.1 localhost wos-nano\n' > /rootfs/etc/hosts \
     && printf 'export PATH="/usr/local/bin:/usr/bin:/bin:/sbin:/usr/sbin"\nexport WOS_PROFILES_DIR="/opt/wos/profiles"\nexport WOS_STATE_DIR="/run/wos"\nexport WOS_VERSION="0.1.0"\nexport WOS_HEADLESS="1"\n' > /rootfs/etc/profile \
-    && find /rootfs/usr/bin /rootfs/usr/sbin /rootfs/usr/local/bin -type f -exec strip --strip-unneeded {} + 2>/dev/null || true
+    && find /rootfs/usr/bin /rootfs/usr/sbin /rootfs/usr/local/bin /rootfs/bin -type f -exec strip --strip-all -R .comment -R .note* {} + 2>/dev/null || true
 
 # -----------------------------------------------------------------------------
 # Stage 2: Pure FROM scratch Static musl wOS Nano-Server

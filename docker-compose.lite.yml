@@ -1,0 +1,31 @@
+services:
+  wos-lite:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.lite
+    image: wisrovi/wos:v0.1.0-lite
+    container_name: wos-lite
+    hostname: wos-lite
+    restart: unless-stopped
+    privileged: true
+    network_mode: host
+    environment:
+      - WOS_HEADLESS=1
+      - WOS_SSH_PORT=2224
+    volumes:
+      - /sys:/sys:ro
+      - /dev:/dev
+      - /run/udev:/run/udev:ro
+      - ./profiles:/opt/wos/profiles:ro
+      - wos_lite_state:/run/wos
+      - wos_ssh:/root/.ssh
+      - wos_lite_dropbear:/etc/dropbear
+      - wos_lite_apps:/opt/wos/apps
+      - wos_lite_pkg:/var/lib/wos-pkg
+
+volumes:
+  wos_lite_state:
+  wos_ssh:
+  wos_lite_dropbear:
+  wos_lite_apps:
+  wos_lite_pkg:

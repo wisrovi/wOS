@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
-    image: wisrovi/wos:0.1.0
+    image: wisrovi/wos:v0.1.0-desktop
     container_name: wos-core
     hostname: wos-node
     restart: unless-stopped

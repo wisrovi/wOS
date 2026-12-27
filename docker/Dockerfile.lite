@@ -1,0 +1,208 @@
+# =============================================================================
+# wOS Lite-Server — Ultra-Minimal 100% Static musl FROM scratch Edition
+# Zero glibc, Zero .so shared libs, Zero Python, Zero GUI.
+# Static BusyBox 1.37.0 + Static Dropbear SSH + Static Rust (wos-init, wos, wos-pkg)
+# Author: William Steve Rodriguez Villamizar (Wisrovi)
+# =============================================================================
+
+FROM rust:1.85-bookworm AS wos-lite-builder
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    bzip2 \
+    curl \
+    git \
+    xz-utils \
+    ca-certificates \
+    musl-tools \
+    && rustup target add x86_64-unknown-linux-musl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+
+# 1. Static BusyBox 1.37.0 compiled with musl (tiny static binary, zero glibc bloat)
+RUN curl -fsSL https://busybox.net/downloads/busybox-1.37.0.tar.bz2 -o busybox.tar.bz2 \
+    && tar -xjf busybox.tar.bz2 \
+    && cd busybox-1.37.0 \
+    && make defconfig \
+    && sed -i 's/# CONFIG_STATIC is not set/CONFIG_STATIC=y/' .config \
+    && sed -i 's/CONFIG_TC=y/# CONFIG_TC is not set/' .config \
+    && sed -i 's/CONFIG_HTTPD=y/# CONFIG_HTTPD is not set/' .config \
+    && sed -i 's/CONFIG_FTPD=y/# CONFIG_FTPD is not set/' .config \
+    && sed -i 's/CONFIG_TELNETD=y/# CONFIG_TELNETD is not set/' .config \
+    && sed -i 's/CONFIG_HUSH=y/# CONFIG_HUSH is not set/' .config \
+    && for d in linux asm-generic mtd scsi sound video; do [ -d "/usr/include/$d" ] && ln -sfn "/usr/include/$d" "/usr/include/x86_64-linux-musl/$d"; done \
+    && ln -sfn /usr/include/x86_64-linux-gnu/asm /usr/include/x86_64-linux-musl/asm \
+    && make CC=musl-gcc HOSTCC=gcc EXTRA_CFLAGS="-Os" -j"$(nproc)" \
+    && make CC=musl-gcc CONFIG_PREFIX=/rootfs install \
+    && cd /src && rm -rf busybox*
+
+# 2. Static Dropbear 2024.86 multi-call binary (dropbearmulti) compiled against musl
+RUN curl -fsSL https://matt.ucc.asn.au/dropbear/releases/dropbear-2024.86.tar.bz2 -o dropbear.tar.bz2 \
+    && tar -xjf dropbear.tar.bz2 \
+    && cd dropbear-2024.86 \
+    && CC=musl-gcc CFLAGS="-Os" ./configure --prefix=/usr --disable-zlib \
+    && printf '#define DROPBEAR_SVR_PASSWORD_AUTH 0\n' > localoptions.h \
+    && make PROGRAMS="dropbear dbclient dropbearkey scp" MULTI=1 LDFLAGS="-static" -j"$(nproc)" \
+    && mkdir -p /rootfs/usr/bin /rootfs/usr/sbin \
+    && cp dropbearmulti /rootfs/usr/bin/dropbearmulti \
+    && ln -sf /usr/bin/dropbearmulti /rootfs/usr/sbin/dropbear \
+    && ln -sf /usr/bin/dropbearmulti /rootfs/usr/bin/dbclient \
+    && ln -sf /usr/bin/dropbearmulti /rootfs/usr/bin/dropbearkey \
+    && ln -sf /usr/bin/dropbearmulti /rootfs/usr/bin/scp \
+    && ln -sf /usr/bin/dropbearmulti /rootfs/usr/bin/ssh \
+    && cd /src && rm -rf dropbear*
+
+# 2b. Static ncursesw 6.5 + Static Zsh 5.9 + Static Nano 8.3 (100% musl, zero glibc)
+RUN curl -fsSL https://ftp.gnu.org/gnu/ncurses/ncurses-6.5.tar.gz -o ncurses.tar.gz \
+    && tar -xzf ncurses.tar.gz \
+    && cd ncurses-6.5 \
+    && CC=musl-gcc CFLAGS="-Os" ./configure \
+       --prefix=/opt/musl-deps \
+       --without-shared \
+       --with-normal \
+       --without-debug \
+       --without-ada \
+       --without-cxx-binding \
+       --enable-widec \
+       --with-termlib \
+       --with-default-terminfo-dir=/usr/share/terminfo \
+    && make -j"$(nproc)" && make install \
+    && mkdir -p /rootfs/lib /rootfs/usr/share/terminfo \
+    && for d in x s t l v r; do \
+         [ -d "/usr/share/terminfo/$d" ] && \
+         mkdir -p "/rootfs/usr/share/terminfo/$d" && \
+         cp -a /usr/share/terminfo/$d/* "/rootfs/usr/share/terminfo/$d/" 2>/dev/null || true; \
+       done \
+    && find /rootfs/usr/share/terminfo -type f ! -name 'xterm*' ! -name 'screen*' ! -name 'tmux*' ! -name 'linux*' ! -name 'vt100*' ! -name 'rxvt*' -delete \
+    && ln -sf /usr/share/terminfo /rootfs/lib/terminfo \
+    && cd /src && rm -rf ncurses*
+
+RUN curl -fsSL https://downloads.sourceforge.net/project/zsh/zsh/5.9/zsh-5.9.tar.xz -o zsh.tar.xz \
+    && tar -xJf zsh.tar.xz \
+    && cd zsh-5.9 \
+    && CC=musl-gcc \
+       CFLAGS="-Os -Wno-implicit-function-declaration -Wno-incompatible-pointer-types" \
+       CPPFLAGS="-I/opt/musl-deps/include -I/opt/musl-deps/include/ncursesw" \
+       LDFLAGS="-static -L/opt/musl-deps/lib" \
+       ./configure --prefix=/usr --bindir=/usr/bin --disable-dynamic --with-tcsetpgrp --enable-multibyte \
+    && make -j"$(nproc)" && make DESTDIR=/rootfs install.bin install.fns \
+    && cd /src && rm -rf zsh*
+
+RUN curl -fsSL https://www.nano-editor.org/dist/v8/nano-8.3.tar.xz -o nano.tar.xz \
+    && tar -xJf nano.tar.xz \
+    && cd nano-8.3 \
+    && CC=musl-gcc \
+       CFLAGS="-Os" \
+       CPPFLAGS="-I/opt/musl-deps/include -I/opt/musl-deps/include/ncursesw" \
+       LDFLAGS="-static -L/opt/musl-deps/lib" \
+       NCURSESW_CFLAGS="-I/opt/musl-deps/include/ncursesw" \
+       NCURSESW_LIBS="-lncursesw -ltinfow" \
+       ./configure --prefix=/usr --disable-nls \
+    && make -j"$(nproc)" \
+    && cp src/nano /rootfs/usr/bin/nano \
+    && mkdir -p /rootfs/usr/local/bin \
+    && ln -sf /usr/bin/nano /rootfs/usr/local/bin/edit \
+    && cd /src && rm -rf nano* /opt/musl-deps
+
+# 3. Static Rust binaries (x86_64-unknown-linux-musl) — zero dynamic .so deps
+WORKDIR /build
+COPY Cargo.toml ./
+COPY crates/wos-hw ./crates/wos-hw
+COPY crates/wos-init ./crates/wos-init
+COPY crates/wos-cli ./crates/wos-cli
+COPY crates/wos-pkg ./crates/wos-pkg
+COPY crates/wos-browser ./crates/wos-browser
+COPY crates/wos-tui ./crates/wos-tui
+
+RUN mkdir -p crates/wos-sys/src crates/wos-desktop/src \
+    && printf '[package]\nname="wos-sys"\nversion="0.1.0"\nedition="2021"\n' > crates/wos-sys/Cargo.toml \
+    && printf 'pub fn stub() {}\n' > crates/wos-sys/src/lib.rs \
+    && printf '[package]\nname="wos-desktop"\nversion="0.1.0"\nedition="2021"\n' > crates/wos-desktop/Cargo.toml \
+    && printf 'fn main() {}\n' > crates/wos-desktop/src/main.rs \
+    && cargo test --target x86_64-unknown-linux-musl -p wos-hw -p wos-pkg -p wos-cli -p wos-init -p wos-browser -p wos-tui \
+    && CARGO_PROFILE_RELEASE_OPT_LEVEL=z \
+       CARGO_PROFILE_RELEASE_LTO=fat \
+       CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 \
+       CARGO_PROFILE_RELEASE_PANIC=abort \
+       CARGO_PROFILE_RELEASE_STRIP=symbols \
+       cargo build --release --target x86_64-unknown-linux-musl --bin wos-init --bin wos-cli --bin wos-pkg --bin wos-tui
+
+COPY profiles /rootfs/opt/wos/profiles
+COPY scripts/wos-welcome.sh /rootfs/opt/wos/scripts/wos-welcome.sh
+
+# 3b. Install 9 static musl Rust TUI/CLI tools (zellij, bat, rg, fd, zoxide, btm, dust, gitui, xh)
+RUN set -e; mkdir -p /tmp/rusttools /rootfs/usr/local/bin; cd /tmp/rusttools; \
+    curl -fsSL https://github.com/zellij-org/zellij/releases/download/v0.46.2/zellij-no-web-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 zellij /rootfs/usr/local/bin/zellij; \
+    curl -fsSL https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 bat-v0.27.0-x86_64-unknown-linux-musl/bat /rootfs/usr/local/bin/bat; \
+    curl -fsSL https://github.com/BurntSushi/ripgrep/releases/download/v16.0.0/ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 ripgrep-16.0.0-x86_64-unknown-linux-musl/rg /rootfs/usr/local/bin/rg; \
+    curl -fsSL https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 fd-v10.5.2-x86_64-unknown-linux-musl/fd /rootfs/usr/local/bin/fd; \
+    curl -fsSL https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 zoxide /rootfs/usr/local/bin/zoxide; \
+    curl -fsSL https://github.com/ClementTsang/bottom/releases/download/0.16.1/bottom_x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 btm /rootfs/usr/local/bin/btm; \
+    curl -fsSL https://github.com/bootandy/dust/releases/download/v1.2.8/dust-v1.2.8-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 dust-v1.2.8-x86_64-unknown-linux-musl/dust /rootfs/usr/local/bin/dust; \
+    curl -fsSL https://github.com/gitui-org/gitui/releases/download/v0.28.1/gitui-linux-x86_64.tar.gz | tar -xz && install -m 755 gitui /rootfs/usr/local/bin/gitui; \
+    curl -fsSL https://github.com/ducaale/xh/releases/download/v0.26.3/xh-v0.26.3-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 xh-v0.26.3-x86_64-unknown-linux-musl/xh /rootfs/usr/local/bin/xh; \
+    rm -rf /tmp/rusttools
+
+# 3c. Pruned Oh My Zsh (jonathan + autosuggestions + syntax-highlighting) + wos-welcome.sh
+RUN git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git /rootfs/root/.oh-my-zsh \
+    && git clone --depth=1 https://github.com/zsh-users/zsh-autosuggestions /rootfs/root/.oh-my-zsh/custom/plugins/zsh-autosuggestions \
+    && git clone --depth=1 https://github.com/zsh-users/zsh-syntax-highlighting /rootfs/root/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting \
+    && cp /rootfs/root/.oh-my-zsh/templates/zshrc.zsh-template /rootfs/root/.zshrc \
+    && sed -i 's/^ZSH_THEME=.*/ZSH_THEME="jonathan"/' /rootfs/root/.zshrc \
+    && sed -i 's/^plugins=(git)/plugins=(git zsh-autosuggestions zsh-syntax-highlighting)/' /rootfs/root/.zshrc \
+    && rm -rf /rootfs/root/.oh-my-zsh/.git /rootfs/root/.oh-my-zsh/custom/plugins/*/.git \
+    && find /rootfs/root/.oh-my-zsh -type f \( -name '*.md' -o -name 'README*' -o -name 'LICENSE*' \) -delete \
+    && find /rootfs/root/.oh-my-zsh/themes -type f ! -name 'jonathan.zsh-theme' -delete \
+    && find /rootfs/root/.oh-my-zsh/plugins -mindepth 1 -maxdepth 1 ! -name 'git' -exec rm -rf {} + \
+    && printf '\nexport PATH="/usr/local/bin:/usr/bin:/bin:/sbin:/usr/sbin"\nalias ll="ls -lah"\nalias cat="bat --paging=never"\nalias help="sh /opt/wos/scripts/wos-welcome.sh"\neval "$(zoxide init zsh)"\n[ -t 1 ] && sh /opt/wos/scripts/wos-welcome.sh\n' >> /rootfs/root/.zshrc
+
+RUN mkdir -p /rootfs/usr/local/bin /rootfs/opt/wos/apps /rootfs/var/lib/wos-pkg /rootfs/run/wos /rootfs/var/log/wos /rootfs/etc/wos /rootfs/etc/dropbear /rootfs/root/.ssh /rootfs/tmp /rootfs/etc/ssl/certs \
+    && cp /etc/ssl/certs/ca-certificates.crt /rootfs/etc/ssl/certs/ca-certificates.crt \
+    && chmod 1777 /rootfs/tmp && chmod 700 /rootfs/root/.ssh \
+    && cp /build/target/x86_64-unknown-linux-musl/release/wos-init /rootfs/usr/local/bin/wos-init \
+    && cp /build/target/x86_64-unknown-linux-musl/release/wos-cli /rootfs/usr/local/bin/wos \
+    && cp /build/target/x86_64-unknown-linux-musl/release/wos-pkg /rootfs/usr/local/bin/wos-pkg \
+    && cp /build/target/x86_64-unknown-linux-musl/release/wos-tui /rootfs/usr/local/bin/wos-tui \
+    && ln -sf /usr/local/bin/wos /rootfs/usr/bin/wos \
+    && ln -sf /usr/local/bin/wos-pkg /rootfs/usr/bin/wos-pkg \
+    && ln -sf /usr/local/bin/wos-tui /rootfs/usr/bin/wos-tui \
+    && printf 'NAME="wOS Lite"\nVERSION="0.1.0"\nID=wos-lite\nVERSION_ID="0.1.0"\nPRETTY_NAME="wOS Lite 0.1.0 (Static musl From Scratch)"\nHOME_URL="https://wisrovi.dev"\n' > /rootfs/etc/os-release \
+    && printf 'root:x:0:0:Wisrovi Root:/root:/usr/bin/zsh\n' > /rootfs/etc/passwd \
+    && printf 'root:*:19000:0:99999:7:::\n' > /rootfs/etc/shadow \
+    && chmod 600 /rootfs/etc/shadow \
+    && printf 'root:x:0:\n' > /rootfs/etc/group \
+    && printf '/usr/bin/zsh\n/bin/sh\n/bin/ash\n' > /rootfs/etc/shells \
+    && printf 'hosts: files dns\n' > /rootfs/etc/nsswitch.conf \
+    && printf '127.0.0.1 localhost wos-lite\n' > /rootfs/etc/hosts \
+    && printf 'export PATH="/usr/local/bin:/usr/bin:/bin:/sbin:/usr/sbin"\nexport WOS_PROFILES_DIR="/opt/wos/profiles"\nexport WOS_STATE_DIR="/run/wos"\nexport WOS_VERSION="0.1.0"\nexport WOS_HEADLESS="1"\n' > /rootfs/etc/zshenv \
+    && cp /rootfs/etc/zshenv /rootfs/etc/profile \
+    && find /rootfs/usr/bin /rootfs/usr/sbin /rootfs/usr/local/bin /rootfs/bin -type f -exec strip --strip-all -R .comment -R .note* {} + 2>/dev/null || true
+
+# -----------------------------------------------------------------------------
+# Stage 2: Pure FROM scratch Static musl wOS Lite-Server
+# -----------------------------------------------------------------------------
+FROM scratch AS wos-lite-runtime
+
+LABEL org.opencontainers.image.title="wOS Lite" \
+      org.opencontainers.image.description="Ultra-Minimal Static musl FROM scratch Server OS (Rust PID 1 + BusyBox + Dropbear SSH)" \
+      org.opencontainers.image.authors="William Steve Rodriguez Villamizar <wisrovi.rodriguez@gmail.com>" \
+      org.opencontainers.image.version="0.1.0"
+
+COPY --from=wos-lite-builder /rootfs /
+
+ENV WOS_VERSION="0.1.0" \
+    WOS_HEADLESS="1" \
+    WOS_PROFILES_DIR="/opt/wos/profiles" \
+    WOS_STATE_DIR="/run/wos" \
+    PATH="/usr/local/bin:/usr/bin:/bin:/sbin:/usr/sbin" \
+    HOME="/root" \
+    SHELL="/usr/bin/zsh" \
+    TERM="xterm-256color"
+
+WORKDIR /opt/wos
+EXPOSE 2224
+
+ENTRYPOINT ["/usr/local/bin/wos-init"]
+CMD ["serve"]

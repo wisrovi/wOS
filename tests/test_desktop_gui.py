@@ -3,12 +3,20 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
 
+import pytest
+
 from wos_runtime.desktop import create_handler
+
+pytestmark = pytest.mark.skipif(
+    os.environ.get("WOS_HEADLESS") == "1",
+    reason="GUI tests skipped in wOS Server headless edition",
+)
 
 
 def _start_test_server(token: str = "test-secret-token") -> tuple[ThreadingHTTPServer, int]:

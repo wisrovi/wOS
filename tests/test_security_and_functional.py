@@ -137,8 +137,15 @@ def test_functional_os_essentials_and_zsh_jonathan() -> None:
     for forbidden_distro in ["ubuntu", "debian", "alpine"]:
         assert forbidden_distro not in os_release.lower()
 
-    for tool in ["zsh", "vi", "nano", "curl", "git", "dropbear", "dbclient", "dropbearkey", "scp", "ip", "ping", "wget", "ps", "python3", "pip3", "wos", "wos-desktop", "wos-browser", "wos-pkg"]:
+    headless = os.environ.get("WOS_HEADLESS", "0") == "1"
+    tools = ["zsh", "vi", "nano", "curl", "git", "dropbear", "dbclient", "dropbearkey", "scp", "ip", "ping", "wget", "ps", "python3", "pip3", "wos", "wos-pkg"]
+    if not headless:
+        tools.extend(["wos-desktop", "wos-browser"])
+    for tool in tools:
         assert shutil.which(tool) is not None, f"Essential OS tool missing: {tool}"
+    if headless:
+        assert shutil.which("wos-desktop") is None, "GUI binary must not exist in Server edition"
+        assert shutil.which("wos-browser") is None, "GUI browser must not exist in Server edition"
 
     pkg_list = subprocess.run(["wos-pkg", "list"], capture_output=True, text=True, check=True)
     assert "wpokemon-kids" in pkg_list.stdout

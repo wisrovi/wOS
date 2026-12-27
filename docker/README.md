@@ -1,15 +1,16 @@
-# `docker/` — Imagen Multi-Stage de wOS
+# `docker/` — Imágenes Multi-Stage `FROM scratch` de wOS
 
-Compila el workspace completo en **Rust** (`wos-init`, `wos-cli`, wheel `wos-sys` con Maturin/PyO3) sobre el ABI de **Python 3.15.3** y empaqueta la imagen runtime final con utilidades de introspección de hardware (`udev`, `pciutils`, `usbutils`, `alsa-utils`, `iproute2`).
+Compila desde código fuente (BusyBox 1.37.0, Zsh 5.9 + Oh My Zsh `jonathan`, nano 8.3, curl 8.11.1, git 2.47.1, Dropbear 2024.86, Python 3.15.3 y los binarios en **Rust** + wheel `wos-sys` vía Maturin/PyO3) en dos ediciones independientes:
+
+- **`Dockerfile`** (`docker-compose.yml` -> `wisrovi/wos:0.1.0`): Edición **Desktop** completa con `wos-desktop` (`:8899`), `wos-browser`, `wos-pkg` y SSH (`:2222`).
+- **`Dockerfile.server`** (`docker-compose.server.yml` -> `wisrovi/wos-server:0.1.0`): Edición **Server Headless** (`WOS_HEADLESS=1`), sin `wos-desktop`, sin `wos-browser` ni assets web estáticos, con `wos-init` (PID 1), `wos` CLI, `wos-pkg`, Python 3.15.3 y SSH (`:2223`).
 
 ```mermaid
 flowchart LR
-    S1["Stage 1: rust:1.85-bookworm<br/>+ python:3.15-slim headers"] -->|"cargo build + maturin"| ART["Binarios Rust + Wheel wos_sys"]
-    ART --> S2["Stage 2: python:3.15-slim-bookworm<br/>+ udev / pciutils / alsa-utils"]
-    S2 --> RUN["ENTRYPOINT wos-init (PID 1)"]
+    S1["Stage 1: Toolchain Builder<br/>BusyBox + Zsh + Python 3.15.3 + Rust"] -->|"Desktop (GUI)"| D["Dockerfile -> FROM scratch<br/>wos-desktop (:8899) + SSH (:2222)"]
+    S1 -->|"Server (Headless)"| S["Dockerfile.server -> FROM scratch<br/>WOS_HEADLESS=1 + SSH (:2223)"]
 
     style S1 fill:#1e293b,color:#fff,stroke:#f97316,stroke-width:2px
-    style ART fill:#1e293b,color:#fff,stroke:#a855f7,stroke-width:2px
-    style S2 fill:#1e293b,color:#fff,stroke:#3b82f6,stroke-width:2px
-    style RUN fill:#1e293b,color:#fff,stroke:#10b981,stroke-width:2px
+    style D fill:#1e293b,color:#fff,stroke:#3b82f6,stroke-width:2px
+    style S fill:#1e293b,color:#fff,stroke:#10b981,stroke-width:2px
 ```

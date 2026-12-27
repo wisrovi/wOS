@@ -118,8 +118,18 @@ fn main() -> ExitCode {
         };
     }
 
-    // Supervisor loop: keep Rust wos-desktop, Python 3.15.3 orchestrator & Dropbear SSH alive
-    let mut desktop_child = spawn_desktop_daemon();
+    // Supervisor loop: keep Rust wos-desktop (unless headless), Python 3.15.3 orchestrator & Dropbear SSH alive
+    let headless = env::var("WOS_HEADLESS")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+        || !Path::new("/usr/local/bin/wos-desktop").exists();
+
+    let mut desktop_child = if headless {
+        println!("[wos-init] headless Server mode active (wos-desktop disabled)");
+        None
+    } else {
+        spawn_desktop_daemon()
+    };
     let mut child = spawn_python_daemon();
     let mut ssh_child = configure_and_spawn_ssh();
     let mut tick: u64 = 0;
@@ -128,13 +138,15 @@ fn main() -> ExitCode {
         thread::sleep(Duration::from_secs(2));
         tick += 1;
 
-        if let Some(ref mut d) = desktop_child {
-            if let Ok(Some(status)) = d.try_wait() {
-                eprintln!("[wos-init] wos-desktop exited ({status}), restarting...");
+        if !headless {
+            if let Some(ref mut d) = desktop_child {
+                if let Ok(Some(status)) = d.try_wait() {
+                    eprintln!("[wos-init] wos-desktop exited ({status}), restarting...");
+                    desktop_child = spawn_desktop_daemon();
+                }
+            } else if tick % 5 == 0 {
                 desktop_child = spawn_desktop_daemon();
             }
-        } else if tick % 5 == 0 {
-            desktop_child = spawn_desktop_daemon();
         }
 
         if let Some(ref mut c) = child {

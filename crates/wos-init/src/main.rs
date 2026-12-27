@@ -124,13 +124,19 @@ fn main() -> ExitCode {
         .unwrap_or(false)
         || !Path::new("/usr/local/bin/wos-desktop").exists();
 
+    let has_python = Path::new("/usr/local/bin/python3").exists() || Path::new("/usr/bin/python3").exists();
     let mut desktop_child = if headless {
         println!("[wos-init] headless Server mode active (wos-desktop disabled)");
         None
     } else {
         spawn_desktop_daemon()
     };
-    let mut child = spawn_python_daemon();
+    let mut child = if has_python {
+        spawn_python_daemon()
+    } else {
+        println!("[wos-init] pure-Rust Nano mode active (no Python runtime)");
+        None
+    };
     let mut ssh_child = configure_and_spawn_ssh();
     let mut tick: u64 = 0;
 
@@ -149,18 +155,20 @@ fn main() -> ExitCode {
             }
         }
 
-        if let Some(ref mut c) = child {
-            match c.try_wait() {
-                Ok(Some(status)) => {
-                    eprintln!("[wos-init] wos_runtime exited ({status}), restarting in 2s...");
-                    thread::sleep(Duration::from_secs(2));
-                    child = spawn_python_daemon();
+        if has_python {
+            if let Some(ref mut c) = child {
+                match c.try_wait() {
+                    Ok(Some(status)) => {
+                        eprintln!("[wos-init] wos_runtime exited ({status}), restarting in 2s...");
+                        thread::sleep(Duration::from_secs(2));
+                        child = spawn_python_daemon();
+                    }
+                    Ok(None) => {}
+                    Err(e) => eprintln!("[wos-init] error checking child: {e}"),
                 }
-                Ok(None) => {}
-                Err(e) => eprintln!("[wos-init] error checking child: {e}"),
+            } else if tick % 5 == 0 {
+                child = spawn_python_daemon();
             }
-        } else if tick % 5 == 0 {
-            child = spawn_python_daemon();
         }
 
         if let Some(ref mut s) = ssh_child {

@@ -1,16 +1,19 @@
 # `docker/` — Imágenes Multi-Stage `FROM scratch` de wOS
 
-Compila desde código fuente (BusyBox 1.37.0, Zsh 5.9 + Oh My Zsh `jonathan`, nano 8.3, curl 8.11.1, git 2.47.1, Dropbear 2024.86, Python 3.15.3 y los binarios en **Rust** + wheel `wos-sys` vía Maturin/PyO3) en dos ediciones independientes:
+Compila desde código fuente en **tres ediciones independientes** (`FROM scratch`):
 
-- **`Dockerfile`** (`docker-compose.yml` -> `wisrovi/wos:0.1.0`): Edición **Desktop** completa con `wos-desktop` (`:8899`), `wos-browser`, `wos-pkg` y SSH (`:2222`).
-- **`Dockerfile.server`** (`docker-compose.server.yml` -> `wisrovi/wos-server:0.1.0`): Edición **Server Headless** (`WOS_HEADLESS=1`), sin `wos-desktop`, sin `wos-browser` ni assets web estáticos, con `wos-init` (PID 1), `wos` CLI, `wos-pkg`, Python 3.15.3 y SSH (`:2223`).
+- **`Dockerfile`** (`docker-compose.yml` -> `wisrovi/wos:0.1.0`, **1.09 GB**): Edición **Desktop** completa con `wos-desktop` (`:8899`), `wos-browser`, `wos-pkg`, Python 3.15.3, Zsh (`jonathan`) y SSH (`:2222`).
+- **`Dockerfile.server`** (`docker-compose.server.yml` -> `wisrovi/wos-server:0.1.0`, **138 MB / 35.3 MB gz**): Edición **Server Headless** (`WOS_HEADLESS=1`) con Python 3.15.3 (`python315.zip`), Zsh (`jonathan`), `git`, `curl`, `nano`, `wos-pkg` y SSH (`:2223`), sin `wos-desktop` ni `wos-browser`.
+- **`Dockerfile.nano`** (`docker-compose.nano.yml` -> `wisrovi/wos-nano:0.1.0`, **8.37 MB / 2.56 MB gz**): Edición **Nano-Server** 100% estática con `musl` (sin `glibc`, sin `.so`, sin Python): Rust (`wos-init` PID 1, `wos`, `wos-pkg`) + BusyBox 1.37.0 + Dropbear SSH (`:2224`, solo clave pública).
 
 ```mermaid
 flowchart LR
-    S1["Stage 1: Toolchain Builder<br/>BusyBox + Zsh + Python 3.15.3 + Rust"] -->|"Desktop (GUI)"| D["Dockerfile -> FROM scratch<br/>wos-desktop (:8899) + SSH (:2222)"]
-    S1 -->|"Server (Headless)"| S["Dockerfile.server -> FROM scratch<br/>WOS_HEADLESS=1 + SSH (:2223)"]
+    S1["Upstream Sources<br/>BusyBox + Dropbear + Rust"] -->|"Full GUI"| D["Dockerfile -> wOS Desktop<br/>1.09 GB | :8899 + :2222"]
+    S1 -->|"Python 3.15.3 + Zsh"| S["Dockerfile.server -> wOS Server<br/>138 MB (35.3 MB gz) | :2223"]
+    S1 -->|"Static musl Pure Rust"| N["Dockerfile.nano -> wOS Nano<br/>8.37 MB (2.56 MB gz) | :2224"]
 
     style S1 fill:#1e293b,color:#fff,stroke:#f97316,stroke-width:2px
     style D fill:#1e293b,color:#fff,stroke:#3b82f6,stroke-width:2px
     style S fill:#1e293b,color:#fff,stroke:#10b981,stroke-width:2px
+    style N fill:#1e293b,color:#fff,stroke:#a855f7,stroke-width:2px
 ```

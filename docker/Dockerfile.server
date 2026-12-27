@@ -202,8 +202,18 @@ RUN set -e; \
            /rootfs/usr/local/lib/python3.15/config-3.15-*/libpython*.a \
            /rootfs/usr/share/man /rootfs/usr/share/doc /rootfs/usr/include \
            /rootfs/usr/share/locale /rootfs/usr/share/info /rootfs/usr/share/aclocal \
+           /rootfs/usr/share/zsh/5.9/functions/Completion/Darwin \
+           /rootfs/usr/share/zsh/5.9/functions/Completion/BSD \
+           /rootfs/usr/share/zsh/5.9/functions/Completion/Solaris \
+           /rootfs/usr/share/zsh/5.9/functions/Completion/AIX \
+           /rootfs/usr/share/zsh/5.9/functions/Completion/Cygwin \
+           /rootfs/usr/share/zsh/5.9/functions/Completion/openSUSE \
+           /rootfs/usr/share/zsh/5.9/functions/Completion/Redhat \
+           /rootfs/usr/share/zsh/5.9/functions/Completion/Mandriva \
            /rootfs/usr/lib/pkgconfig /rootfs/usr/lib/*.la /rootfs/usr/lib/*.a; \
     find /rootfs/usr/local/lib/python3.15 -type d -name "__pycache__" -exec rm -rf {} +; \
+    python3 -c 'import zipfile, pathlib; root=pathlib.Path("/rootfs/usr/local/lib/python3.15"); zf=zipfile.ZipFile("/rootfs/usr/local/lib/python315.zip","w",zipfile.ZIP_DEFLATED,compresslevel=9); [zf.write(p, p.relative_to(root)) for p in root.rglob("*.py") if "site-packages" not in p.parts and "lib-dynload" not in p.parts]; zf.close()' && \
+    find /rootfs/usr/local/lib/python3.15 -maxdepth 1 -mindepth 1 ! -name 'site-packages' ! -name 'lib-dynload' ! -name 'os.py' ! -name 'encodings' -exec rm -rf {} +; \
     find /rootfs/usr/bin /rootfs/usr/sbin /rootfs/usr/local/bin /rootfs/usr/libexec -type f -exec strip --strip-unneeded {} + 2>/dev/null || true; \
     find /rootfs/usr/local/lib /rootfs/usr/lib /rootfs/lib -name "*.so*" -type f -exec strip --strip-unneeded {} + 2>/dev/null || true
 

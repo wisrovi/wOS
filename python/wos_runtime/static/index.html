@@ -114,6 +114,50 @@
     }
     .win.hidden { display: none; }
 
+    /* Authentic Per-App Visual Themes (matching each parent OS/App) */
+    /* 1. KDE Dolphin (Breeze Dark) */
+    #win-files { background: rgba(35, 38, 41, 0.96); border-color: #3daee9; }
+    #win-files .win-header { background: #2a2e32; border-bottom-color: #3daee9; }
+    #win-files .card { background: #1b1e20; border-color: #31363b; }
+    #win-files .sys-btn { background: #31363b; border-color: #4d545c; }
+    /* 2. Brave Browser */
+    #win-browser { background: rgba(28, 30, 38, 0.97); border-color: rgba(251, 84, 43, 0.55); }
+    #win-browser .win-header { background: linear-gradient(90deg, #252734, #1c1e26); }
+    #win-browser .btn-primary { background: linear-gradient(135deg, #fb542b, #e11d48); }
+    /* 3. GNOME Terminator */
+    #win-term { background: #1b0916; border-color: #cc0000; }
+    #win-term .win-header { background: #2d0c23; border-bottom-color: #77216f; }
+    /* 4. Windows 11 Calculator (Fluent Mica) */
+    #win-calc { background: rgba(32, 32, 32, 0.96); border-color: rgba(255,255,255,0.14); border-radius: 10px; }
+    #win-calc .win-header { background: #202020; border-bottom: none; }
+    #win-calc .card { background: #2d2d2d; border: 1px solid rgba(255,255,255,0.06); border-radius: 6px; font-size: 15px; font-weight: 600; }
+    #win-calc .card:hover { background: #383838; }
+    #win-calc .btn-primary { background: #60cdff; color: #000; border-radius: 6px; font-size: 18px; }
+    #win-calc #calc-disp { background: transparent; border: none; font-size: 36px !important; color: #fff; }
+    /* 5. Notepad++ (Classic Crisp Light IDE) */
+    #win-notes { background: #f3f3f3; color: #1e293b; border-color: #cbd5e1; }
+    #win-notes .win-header { background: #e2e8f0; border-bottom-color: #cbd5e1; }
+    #win-notes .win-title, #win-notes .sub { color: #334155; }
+    #win-notes .sys-btn, #win-notes #npp-lang { background: #ffffff !important; color: #0f172a !important; border-color: #cbd5e1; }
+    #win-notes #notes-area { background: #ffffff; color: #0f172a; }
+    #win-notes #npp-gutter { background: #e4e4e4; color: #64748b; border-right-color: #cbd5e1; }
+    #win-notes .tab-pill { background: #e2e8f0; color: #334155; border-color: #cbd5e1; }
+    #win-notes .tab-pill.active { background: #ffffff; color: #0f172a; border-color: #16a34a; border-top: 2px solid #16a34a; }
+    /* 6. Ubuntu Settings About (GNOME Adwaita/Yaru) */
+    #win-about { background: #242424; border-color: #3d3d3d; }
+    #win-about .win-header { background: #2d2d2d; border-bottom-color: #3d3d3d; }
+    #win-about .card { background: #303030; border-color: #3e3e3e; }
+    /* 7. Ubuntu App Center (Yaru) */
+    #win-pkg { background: #262626; border-color: #e95420; }
+    #win-pkg .win-header { background: #2c2c2c; border-bottom-color: #e95420; }
+    #win-pkg .btn-primary { background: #26a269; color: #fff; }
+    #win-pkg .card { background: #323232; border-color: #424242; }
+    /* 8. LibreOffice Suite */
+    #win-office { background: #e8edf3; color: #0f172a; border-color: #0369a3; }
+    #win-office .win-header { background: #1e293b; }
+    #win-office .sub { color: #475569; }
+    #win-office .sys-btn { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
+
     /* Applications Launchpad Overlay */
     .launchpad {
       position: fixed; inset: 34px 0 84px 0; z-index: 1500;
@@ -203,6 +247,7 @@
     .dock-wrap { position: fixed; bottom: 12px; left: 0; right: 0; z-index: 120; display: flex; justify-content: center; pointer-events: none; }
     .dock {
       pointer-events: auto; display: flex; gap: 8px; padding: 7px 14px;
+      max-width: calc(100vw - 24px); overflow-x: auto;
       background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(24px);
       border: 1px solid var(--glass-border); border-radius: 18px;
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
@@ -233,7 +278,7 @@
     <div class="topbar-right">
       <span id="drv-pill" class="pill">Drivers: --</span>
       <button class="sys-btn" id="clock" onclick="toggleCalendar(event)" title="Abrir Calendario">--:--:--</button>
-      <button class="sys-btn" id="power-btn" onclick="togglePowerMenu(event)" title="Menú de Sistema y Energía">⏻ Sistema ▾</button>
+      <button class="sys-btn" id="power-btn" onclick="togglePowerMenu(event)" title="Ubuntu Quick Settings: Wi-Fi, BLE y Energía">📶 🔵 ⏻ Sistema ▾</button>
     </div>
   </header>
 
@@ -250,14 +295,35 @@
     <div id="cal-grid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:3px; text-align:center; font-size:12px;"></div>
   </div>
 
-  <div class="power-menu" id="power-menu">
-    <div class="ctx-item" onclick="sysAction('lock')">🔒 Bloquear Pantalla</div>
-    <div class="ctx-item" onclick="sysAction('sleep')">🌙 Suspender Sesión</div>
+  <!-- Evolved Ubuntu Quick Settings (Wi-Fi + BLE + Power Control Center in Rust) -->
+  <div class="power-menu" id="power-menu" style="width:320px; padding:14px; gap:10px;" onclick="event.stopPropagation()">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div class="card" style="padding:8px 10px; cursor:pointer; border-color:var(--ok);" onclick="loadQuickNet()">
+        <div style="font-weight:700; font-size:12px;">📶 Wi-Fi</div>
+        <div class="sub" id="qs-wifi-state" style="margin:0;">Detectando...</div>
+      </div>
+      <div class="card" style="padding:8px 10px; cursor:pointer; border-color:var(--accent);" onclick="loadQuickNet()">
+        <div style="font-weight:700; font-size:12px;">🔵 Bluetooth LE</div>
+        <div class="sub" id="qs-ble-state" style="margin:0;">Detectando...</div>
+      </div>
+    </div>
+    <div id="qs-wifi-list" style="display:flex; flex-direction:column; gap:5px; max-height:130px; overflow:auto;"></div>
+    <div id="qs-wifi-auth" style="display:none; flex-direction:column; gap:6px; padding:8px; background:rgba(2,6,23,0.7); border-radius:8px; border:1px solid var(--glass-border);">
+      <strong id="qs-sel-ssid" style="font-size:12px;">Conectar a Wi-Fi</strong>
+      <div style="display:flex; gap:4px;">
+        <input id="qs-wifi-pass" type="password" class="term-input" style="padding:5px 8px;" placeholder="Clave WPA2/WPA3..." />
+        <button class="sys-btn" onclick="const p=document.getElementById('qs-wifi-pass'); p.type=p.type==='password'?'text':'password';">👁</button>
+      </div>
+      <button class="btn-primary" style="padding:5px 10px;" onclick="connectQuickWifi()">Conectar</button>
+    </div>
+    <div id="qs-net-msg" class="sub" style="margin:0;"></div>
     <div class="ctx-sep"></div>
-    <div class="ctx-item" onclick="sysAction('restart')">🔄 Reiniciar Servicios wOS</div>
-    <div class="ctx-item" style="color:var(--err);" onclick="sysAction('poweroff')">⏻ Apagar Sistema</div>
-    <div class="ctx-sep"></div>
-    <div class="ctx-item" onclick="hidePower(); openAbout();"><img src="/static/logo.svg" style="width:16px;height:16px;" /> Acerca de wOS</div>
+    <div style="display:flex; justify-content:space-between; gap:6px;">
+      <button class="sys-btn" style="flex:1;" onclick="sysAction('lock')">🔒 Bloquear</button>
+      <button class="sys-btn" style="flex:1;" onclick="sysAction('sleep')">🌙 Suspender</button>
+      <button class="sys-btn" style="flex:1; color:var(--err);" onclick="sysAction('poweroff')">⏻ Apagar</button>
+    </div>
+    <div class="ctx-item" onclick="hidePower(); openAbout();"><img src="/static/logo.svg" style="width:16px;height:16px;" /> Configuración · Acerca de wOS</div>
   </div>
 
   <div class="os-overlay" id="os-overlay">
@@ -267,17 +333,45 @@
     <button class="btn-primary" style="padding:10px 24px;font-size:14px;" onclick="wakeOS()">Encender / Desbloquear</button>
   </div>
 
+  <!-- Evolved Ubuntu Super Speed + Windows 11 Start Beauty Launcher -->
   <div class="launchpad" id="launchpad" onclick="if(event.target===this) toggleLaunchpad()">
-    <input id="lp-search" class="term-input" style="max-width:420px; font-size:15px; padding:10px 16px; border-radius:999px; text-align:center;" placeholder="Buscar aplicación en wOS..." oninput="filterLaunchpad()" />
-    <div class="lp-grid" id="lp-grid">
-      <div class="lp-item" data-name="navegador browser web internet" onclick="lpOpen(openBrowser)"><img src="/static/icons/browser.svg" /><span>wOS Browser</span></div>
-      <div class="lp-item" data-name="archivos files navigator carpetas" onclick="lpOpen(openFiles)"><img src="/static/icons/files.svg" /><span>wOS Navigator</span></div>
-      <div class="lp-item" data-name="terminal consola zsh bash ssh" onclick="lpOpen(() => focusWin('win-term'))"><img src="/static/icons/terminal.svg" /><span>Terminal zsh</span></div>
-      <div class="lp-item" data-name="paquetes tienda store wos-pkg wpokemon" onclick="lpOpen(openPackages)"><img src="/static/icons/packages.svg" /><span>wOS Store</span></div>
-      <div class="lp-item" data-name="calculadora calc matematicas" onclick="lpOpen(() => focusWin('win-calc'))"><img src="/static/icons/calc.svg" /><span>Calculadora</span></div>
-      <div class="lp-item" data-name="notas bloc editor texto" onclick="lpOpen(() => focusWin('win-notes'))"><img src="/static/icons/notes.svg" /><span>Bloc de Notas</span></div>
-      <div class="lp-item" data-name="hardware drivers gpu nvidia esp32" onclick="lpOpen(() => focusWin('win-hw'))"><img src="/static/icons/hardware.svg" /><span>Hardware &amp; Drivers</span></div>
-      <div class="lp-item" data-name="proyectos wisrovi lanzador mlops" onclick="lpOpen(() => focusWin('win-apps'))"><img src="/static/icons/launcher.svg" /><span>Proyectos Wisrovi</span></div>
+    <div style="width:680px; max-width:94vw; background:rgba(15,23,42,0.88); backdrop-filter:blur(28px); border:1px solid rgba(255,255,255,0.16); border-radius:20px; padding:20px; box-shadow:0 28px 70px rgba(0,0,0,0.75); display:flex; flex-direction:column; gap:16px;" onclick="event.stopPropagation()">
+      <div style="display:flex; align-items:center; gap:10px; background:rgba(2,6,23,0.75); border:1px solid rgba(56,189,248,0.4); border-radius:12px; padding:6px 14px;">
+        <span style="font-size:16px;">🔍</span>
+        <input id="lp-search" style="flex:1; background:transparent; border:none; outline:none; color:var(--text); font-size:15px; padding:6px 0;" placeholder="Buscar apps, archivos en Rust, paquetes o perfiles (Super / Alt+Space)..." oninput="filterLaunchpad()" onkeydown="if(event.key==='Enter') launchFirstMatch()" />
+        <span class="badge badge-drv">Rust Instant Search</span>
+      </div>
+      <div>
+        <div style="font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:8px;">Aplicaciones Ancladas</div>
+        <div class="lp-grid" id="lp-grid" style="max-width:100%; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:10px;">
+          <div class="lp-item" data-name="brave navegador browser web internet shields" onclick="lpOpen(openBrowser)"><img src="/static/icons/browser.svg" /><span>wOS Brave</span></div>
+          <div class="lp-item" data-name="dolphin archivos files navigator carpetas" onclick="lpOpen(openFiles)"><img src="/static/icons/files.svg" /><span>wOS Dolphin</span></div>
+          <div class="lp-item" data-name="terminator terminal consola zsh bash ssh" onclick="lpOpen(() => focusWin('win-term'))"><img src="/static/icons/terminal.svg" /><span>Terminator</span></div>
+          <div class="lp-item" data-name="store paquetes tienda app center wos-pkg wpokemon" onclick="lpOpen(openPackages)"><img src="/static/icons/packages.svg" /><span>App Center</span></div>
+          <div class="lp-item" data-name="calculadora calc windows cientifica programador" onclick="lpOpen(() => focusWin('win-calc'))"><img src="/static/icons/calc.svg" /><span>wOS Calc</span></div>
+          <div class="lp-item" data-name="notepad++ notas bloc editor texto" onclick="lpOpen(() => focusWin('win-notes'))"><img src="/static/icons/notes.svg" /><span>Notepad++</span></div>
+          <div class="lp-item" data-name="office libreoffice writer calc impress documento hoja presentacion" onclick="lpOpen(openOffice)"><img src="/static/icons/office.svg" /><span>wOS Office</span></div>
+          <div class="lp-item" data-name="hardware drivers gpu nvidia esp32" onclick="lpOpen(() => focusWin('win-hw'))"><img src="/static/icons/hardware.svg" /><span>Hardware</span></div>
+          <div class="lp-item" data-name="proyectos wisrovi lanzador mlops" onclick="lpOpen(() => focusWin('win-apps'))"><img src="/static/icons/launcher.svg" /><span>Proyectos</span></div>
+          <div class="lp-item" data-name="acerca de ubuntu configuracion sistema wos" onclick="lpOpen(openAbout)"><img src="/static/logo.svg" /><span>Acerca de</span></div>
+        </div>
+      </div>
+      <div id="lp-rust-results" style="display:none; flex-direction:column; gap:6px;">
+        <div style="font-size:11px; color:var(--accent); text-transform:uppercase; letter-spacing:0.6px;">Resultados en Tiempo Real (Rust)</div>
+        <div id="lp-rust-list" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;"></div>
+      </div>
+      <!-- Windows 11 Start Footer: User Profile + Power Actions -->
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid rgba(255,255,255,0.1); font-size:12px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <img src="/static/logo.svg" style="width:24px; height:24px; border-radius:999px;" />
+          <strong>William Rodriguez (Wisrovi)</strong>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="sys-btn" onclick="lpOpen(() => sysAction('lock'))" title="Bloquear">🔒</button>
+          <button class="sys-btn" onclick="lpOpen(() => sysAction('restart'))" title="Reiniciar Servicios">🔄</button>
+          <button class="sys-btn" style="color:var(--err);" onclick="lpOpen(() => sysAction('poweroff'))" title="Apagar">⏻</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -338,164 +432,274 @@
           <button class="win-btn btn-min" onclick="toggleWin('win-term')"></button>
           <button class="win-btn btn-max" onclick="maxWin('win-term')"></button>
         </div>
-        <div class="win-title">Terminal — zsh (jonathan · PTY Real)</div>
+        <div class="win-title">wOS Terminator — Terminal Multi-Panel (Rust PTY · zsh jonathan)</div>
         <div></div>
       </div>
-      <div class="win-body" style="display:flex; padding:6px; background:#1b0c16;">
-        <div id="xterm-box" style="flex:1; width:100%; height:100%; overflow:hidden;"></div>
+      <div class="win-body" style="display:flex; flex-direction:column; gap:6px; padding:6px; background:#140810;">
+        <!-- Terminator Toolbar & Tabs -->
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; background:rgba(2,6,23,0.72); padding:5px 8px; border-radius:8px; border:1px solid var(--glass-border);">
+          <div id="term-tabs" style="display:flex; gap:5px; align-items:center; overflow:auto;"></div>
+          <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+            <button class="sys-btn" onclick="termSplit('row')" title="Dividir Vertical (Ctrl+Shift+E)">◫ Dividir V</button>
+            <button class="sys-btn" onclick="termSplit('col')" title="Dividir Horizontal (Ctrl+Shift+O)">⬓ Dividir H</button>
+            <button class="sys-btn" id="btn-term-zoom" onclick="termToggleZoom()" title="Zoom panel activo">⛶ Zoom</button>
+            <button class="sys-btn" id="btn-term-bcast" onclick="termToggleBroadcast()" title="Enviar teclado a todos los paneles">📡 Broadcast: OFF</button>
+            <button class="sys-btn" style="color:var(--err);" onclick="termCloseActivePane()" title="Cerrar panel activo">× Panel</button>
+          </div>
+        </div>
+        <!-- Recursive Split Container -->
+        <div id="xterm-box" style="flex:1; display:flex; width:100%; height:100%; min-height:0; overflow:hidden; gap:4px;"></div>
       </div>
     </section>
 
-    <!-- Window 4: Pro wOS Navigator (Copy/Cut/Paste/Rename/Grid-List) -->
-    <section class="win hidden" id="win-files" style="top: 46px; left: 130px; width: 980px; height: 540px;">
+    <!-- Window 4: Evolved KDE Dolphin-inspired wOS Navigator (Rust) -->
+    <section class="win hidden" id="win-files" style="top: 40px; left: 110px; width: 1080px; height: 590px;">
       <div class="win-header">
         <div class="win-controls">
           <button class="win-btn btn-close" onclick="toggleWin('win-files')"></button>
           <button class="win-btn btn-min" onclick="toggleWin('win-files')"></button>
           <button class="win-btn btn-max" onclick="maxWin('win-files')"></button>
         </div>
-        <div class="win-title">wOS Navigator — Gestor de Archivos Nativo</div>
+        <div class="win-title">wOS Navigator — Explorador Evolucionado (Rust · Split View &amp; Inspector)</div>
         <div></div>
       </div>
       <div class="win-body" style="display:flex; flex-direction:column; gap:8px; padding:10px;">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; background:rgba(2,6,23,0.6); padding:7px 10px; border-radius:10px; border:1px solid var(--glass-border);">
-          <div style="display:flex; align-items:center; gap:6px; overflow:auto;">
-            <button class="sys-btn" onclick="navUp()">⬆ Subir</button>
-            <div id="nav-crumbs" style="display:flex; align-items:center; gap:4px; font-size:12px; font-weight:600;"></div>
+        <!-- Dolphin Main Toolbar -->
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; background:rgba(2,6,23,0.65); padding:7px 10px; border-radius:10px; border:1px solid var(--glass-border);">
+          <div style="display:flex; align-items:center; gap:5px; flex:1; min-width:260px;">
+            <button class="sys-btn" onclick="navBack()" title="Atrás">◀</button>
+            <button class="sys-btn" onclick="navFwd()" title="Adelante">▶</button>
+            <button class="sys-btn" onclick="navUp()" title="Subir">⬆</button>
+            <div id="nav-crumbs" style="display:flex; align-items:center; gap:4px; font-size:12px; font-weight:600; flex:1; overflow:auto; padding:3px 8px; background:rgba(15,23,42,0.7); border-radius:7px; border:1px solid var(--glass-border);"></div>
+            <input id="nav-path-input" class="term-input" style="display:none; flex:1; padding:4px 8px; font-size:12px;" onkeydown="if(event.key==='Enter'){togglePathEdit(false);browseDir(this.value);}else if(event.key==='Escape'){togglePathEdit(false);}" />
+            <button class="sys-btn" onclick="togglePathEdit()" title="Editar ruta (Ctrl+L)">✎</button>
           </div>
           <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
-            <input id="nav-filter" class="term-input" style="padding:4px 8px; max-width:130px;" placeholder="Buscar..." oninput="renderNavEntries()" />
-            <button class="sys-btn" onclick="toggleNavView()">☰ Vista</button>
+            <input id="nav-filter" class="term-input" style="padding:4px 8px; max-width:120px;" placeholder="Filtrar..." oninput="renderAllPanes()" />
+            <button class="sys-btn" id="btn-view-mode" onclick="cycleNavView()" title="Cambiar vista">⊞ Iconos</button>
+            <button class="sys-btn" id="btn-split" onclick="toggleSplitView()" title="Vista dividida tipo Dolphin (F3)">◫ Dividir</button>
+            <button class="sys-btn" id="btn-hidden" onclick="toggleHiddenFiles()" title="Archivos ocultos">👁 Ocultos</button>
+            <button class="sys-btn" id="btn-info-pane" onclick="toggleInfoPane()" title="Panel de información">ℹ Info</button>
             <button class="sys-btn" onclick="navNewFile()">+ Archivo</button>
             <button class="sys-btn" onclick="navMkdir()">+ Carpeta</button>
-            <button class="sys-btn" onclick="navClip('copy')">📋 Copiar</button>
-            <button class="sys-btn" onclick="navClip('cut')">✂️ Cortar</button>
-            <button class="sys-btn" id="btn-paste" onclick="navPaste()">📥 Pegar</button>
-            <button class="sys-btn" onclick="navRename()">✏️ Renombrar</button>
-            <button class="sys-btn" onclick="openCwdInTerm()">⌨ Terminal</button>
+            <button class="sys-btn" onclick="navClip('copy')" title="Copiar">📋</button>
+            <button class="sys-btn" onclick="navClip('cut')" title="Cortar">✂️</button>
+            <button class="sys-btn" onclick="navPaste()" title="Pegar">📥</button>
+            <button class="sys-btn" id="btn-send-other" style="display:none; color:var(--accent);" onclick="transferToOtherPane('copy')" title="Copiar al panel opuesto">⇵ Al otro panel</button>
+            <button class="sys-btn" onclick="navRename()" title="Renombrar">✏️</button>
+            <button class="sys-btn" onclick="openCwdInTerm()" title="Terminal aquí">⌨</button>
           </div>
         </div>
-        <div style="display:flex; gap:10px; flex:1; min-height:0;">
-          <div style="width:160px; background:rgba(2,6,23,0.5); border:1px solid var(--glass-border); border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:4px; font-size:12px;">
-            <div style="font-size:10px; color:var(--muted); text-transform:uppercase; padding:4px;">Ubicaciones</div>
+        <!-- Dolphin 3-Column Workspace: Places | Pane(s) | Information/Editor -->
+        <div style="display:flex; gap:8px; flex:1; min-height:0;">
+          <div style="width:155px; background:rgba(2,6,23,0.55); border:1px solid var(--glass-border); border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:4px; font-size:12px; overflow:auto;">
+            <div style="font-size:10px; color:var(--muted); text-transform:uppercase; padding:4px; letter-spacing:0.6px;">Lugares</div>
             <div class="card" style="padding:6px 8px; cursor:pointer;" onclick="browseDir('/opt/wos')">🏠 /opt/wos</div>
             <div class="card" style="padding:6px 8px; cursor:pointer;" onclick="browseDir('/opt/wos/profiles')">⚙️ profiles</div>
             <div class="card" style="padding:6px 8px; cursor:pointer;" onclick="browseDir('/opt/wos/python/wos_runtime')">🐍 wos_runtime</div>
             <div class="card" style="padding:6px 8px; cursor:pointer;" onclick="browseDir('/opt/wos/apps')">📦 apps</div>
             <div class="card" style="padding:6px 8px; cursor:pointer;" onclick="browseDir('/opt/wos/tests')">🧪 tests</div>
+            <div style="font-size:10px; color:var(--muted); text-transform:uppercase; padding:6px 4px 2px; letter-spacing:0.6px;">Sistema</div>
             <div class="card" style="padding:6px 8px; cursor:pointer;" onclick="browseDir('/run/wos')">💾 /run/wos</div>
             <div class="card" style="padding:6px 8px; cursor:pointer;" onclick="browseDir('/etc/wos')">🔒 /etc/wos</div>
           </div>
-          <div id="file-list" style="flex:1; overflow:auto; background:rgba(2,6,23,0.45); border:1px solid var(--glass-border); border-radius:10px; padding:10px; display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); grid-auto-rows:max-content; gap:8px;"></div>
-          <div style="width:340px; display:flex; flex-direction:column; gap:6px;">
+          <!-- Split View Panes Container -->
+          <div id="nav-panes" style="flex:1; display:flex; gap:8px; min-width:0; min-height:0;">
+            <div id="pane-0" class="card" onclick="setActivePane(0)" style="flex:1; display:flex; flex-direction:column; padding:8px; min-width:0; border-color:var(--accent); overflow:hidden;">
+              <div id="pane-0-hdr" class="sub" style="display:none; margin:0 0 6px 0; font-weight:700; color:var(--accent);">Panel Izquierdo: /opt/wos</div>
+              <div id="file-list-0" style="flex:1; overflow:auto;"></div>
+            </div>
+            <div id="pane-1" class="card" onclick="setActivePane(1)" style="flex:1; display:none; flex-direction:column; padding:8px; min-width:0; overflow:hidden;">
+              <div id="pane-1-hdr" class="sub" style="margin:0 0 6px 0; font-weight:700; color:var(--muted);">Panel Derecho: /opt/wos/profiles</div>
+              <div id="file-list-1" style="flex:1; overflow:auto;"></div>
+            </div>
+          </div>
+          <!-- Dolphin Information & Live Editor Panel -->
+          <div id="nav-info-pane" style="width:320px; display:flex; flex-direction:column; gap:6px; background:rgba(2,6,23,0.45); border:1px solid var(--glass-border); border-radius:10px; padding:8px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-              <span id="file-cur" class="sub" style="margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Selecciona un archivo...</span>
+              <span id="file-cur" class="sub" style="margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; color:var(--text);">Inspector Dolphin</span>
               <div style="display:flex; gap:4px;">
                 <button class="sys-btn" style="color:var(--err);" onclick="deleteCurFile()" title="Eliminar">🗑️</button>
-                <button class="btn-primary" style="padding:5px 12px;" onclick="saveFile()">Guardar</button>
+                <button class="btn-primary" style="padding:4px 10px;" onclick="saveFile()">Guardar</button>
               </div>
             </div>
-            <img id="file-img" style="display:none; max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; border:1px solid var(--glass-border); background:#020617;" />
-            <textarea id="file-view" class="term-out" style="flex:1; resize:none;"></textarea>
-            <div id="nav-status" class="sub" style="margin:0;">Listo</div>
+            <div id="file-meta" class="sub" style="margin:0; font-size:11px; line-height:1.4; padding:6px 8px; background:rgba(15,23,42,0.6); border-radius:6px; border:1px solid var(--glass-border);">Selecciona un archivo o carpeta para ver permisos, tamaño y fecha.</div>
+            <img id="file-img" style="display:none; max-width:100%; max-height:180px; object-fit:contain; border-radius:8px; border:1px solid var(--glass-border); background:#020617;" />
+            <textarea id="file-view" class="term-out" style="flex:1; resize:none; font-size:12px;"></textarea>
+          </div>
+        </div>
+        <!-- Dolphin Status Bar + Zoom -->
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 8px; font-size:11px; color:var(--muted); background:rgba(2,6,23,0.5); border-radius:8px; border:1px solid var(--glass-border);">
+          <span id="nav-status">Listo</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span>Zoom:</span>
+            <input id="nav-zoom" type="range" min="18" max="42" value="26" oninput="navIconZoom=Number(this.value); renderAllPanes();" style="width:90px; accent-color:var(--accent);" />
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Window 5: Pro Scientific Calculator -->
-    <section class="win hidden" id="win-calc" style="top: 80px; left: 420px; width: 350px; min-width: 320px; height: 470px;">
+    <!-- Window 5: Evolved Windows 11 Calculator Replica (Rust) -->
+    <section class="win hidden" id="win-calc" style="top: 48px; left: 390px; width: 420px; min-width: 360px; height: 610px;">
       <div class="win-header">
         <div class="win-controls">
           <button class="win-btn btn-close" onclick="toggleWin('win-calc')"></button>
           <button class="win-btn btn-min" onclick="toggleWin('win-calc')"></button>
           <button class="win-btn btn-max" onclick="maxWin('win-calc')"></button>
         </div>
-        <div class="win-title">Calculadora Científica (Rust)</div>
+        <div class="win-title">wOS Calc — Calculadora (Rust)</div>
         <div></div>
       </div>
-      <div class="win-body" style="display:flex; flex-direction:column; gap:8px;">
-        <div id="calc-tape" class="sub" style="height:36px; overflow:auto; text-align:right; font-family:monospace;"></div>
-        <input id="calc-disp" class="term-input" style="font-size:24px; text-align:right; padding:10px 14px; font-weight:700;" value="0" readonly />
-        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; flex:1;">
-          <button class="card" style="cursor:pointer;color:var(--warn);font-weight:700;" onclick="calcClear()">C</button>
-          <button class="card" style="cursor:pointer;color:var(--muted);font-weight:700;" onclick="calcBack()">⌫</button>
-          <button class="card" style="cursor:pointer;color:var(--accent);" onclick="calcUnary('sqrt')">√x</button>
-          <button class="card" style="cursor:pointer;color:var(--rust);font-weight:700;" onclick="calcKey('/')">÷</button>
-          <button class="card" style="cursor:pointer;color:var(--accent);" onclick="calcKey('(')">(</button>
-          <button class="card" style="cursor:pointer;color:var(--accent);" onclick="calcKey(')')">)</button>
-          <button class="card" style="cursor:pointer;color:var(--accent);" onclick="calcUnary('sq')">x²</button>
-          <button class="card" style="cursor:pointer;color:var(--rust);font-weight:700;" onclick="calcKey('*')">×</button>
-          <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('7')">7</button>
-          <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('8')">8</button>
-          <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('9')">9</button>
-          <button class="card" style="cursor:pointer;color:var(--rust);font-weight:700;" onclick="calcKey('-')">−</button>
-          <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('4')">4</button>
-          <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('5')">5</button>
-          <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('6')">6</button>
-          <button class="card" style="cursor:pointer;color:var(--rust);font-weight:700;" onclick="calcKey('+')">+</button>
-          <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('1')">1</button>
-          <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('2')">2</button>
-          <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('3')">3</button>
-          <button class="card" style="cursor:pointer;color:var(--accent);" onclick="calcKey('3.14159')">π</button>
-          <button class="card" style="cursor:pointer;color:var(--text);grid-column:span 2;" onclick="calcKey('0')">0</button>
-          <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('.')">.</button>
-          <button class="btn-primary" onclick="calcEval()">=</button>
+      <div class="win-body" style="display:flex; flex-direction:column; gap:7px; padding:10px;">
+        <!-- Mode Switcher & History Toggle -->
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <div style="display:flex; gap:4px;">
+            <button class="sys-btn" id="calc-m-std" onclick="setCalcMode('std')" style="border-color:var(--accent);">Estándar</button>
+            <button class="sys-btn" id="calc-m-sci" onclick="setCalcMode('sci')">Científica</button>
+            <button class="sys-btn" id="calc-m-prg" onclick="setCalcMode('prg')">Programador</button>
+          </div>
+          <button class="sys-btn" onclick="toggleCalcHistory()" title="Historial">🕒</button>
+        </div>
+        <div id="calc-tape" class="sub" style="height:22px; overflow:hidden; text-align:right; font-family:monospace; margin:0;"></div>
+        <input id="calc-disp" class="term-input" style="font-size:26px; text-align:right; padding:10px 12px; font-weight:700;" value="0" readonly />
+        <!-- Programmer Live Bases Strip -->
+        <div id="calc-prg-bases" style="display:none; flex-direction:column; gap:3px; font-family:monospace; font-size:11px; padding:6px 8px; background:rgba(2,6,23,0.65); border:1px solid var(--glass-border); border-radius:8px;">
+          <div><span style="color:var(--accent);font-weight:700;">HEX</span> <span id="prg-hex">0</span></div>
+          <div><span style="color:var(--ok);font-weight:700;">DEC</span> <span id="prg-dec">0</span></div>
+          <div><span style="color:var(--muted);font-weight:700;">OCT</span> <span id="prg-oct">0</span></div>
+          <div><span style="color:#a855f7;font-weight:700;">BIN</span> <span id="prg-bin" style="word-break:break-all;">0</span></div>
+        </div>
+        <!-- Memory Strip -->
+        <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:4px; font-size:11px;">
+          <button class="sys-btn" onclick="calcMem('MC')">MC</button>
+          <button class="sys-btn" onclick="calcMem('MR')">MR</button>
+          <button class="sys-btn" onclick="calcMem('M+')">M+</button>
+          <button class="sys-btn" onclick="calcMem('M-')">M-</button>
+          <button class="sys-btn" onclick="calcMem('MS')">MS <span id="calc-mem-dot" style="color:var(--accent);"></span></button>
+        </div>
+        <!-- Scientific Extra Row -->
+        <div id="calc-sci-row" style="display:none; grid-template-columns:repeat(5,1fr); gap:5px;">
+          <button class="card" style="cursor:pointer;padding:6px;color:var(--accent);" onclick="calcKey('sin(')">sin</button>
+          <button class="card" style="cursor:pointer;padding:6px;color:var(--accent);" onclick="calcKey('cos(')">cos</button>
+          <button class="card" style="cursor:pointer;padding:6px;color:var(--accent);" onclick="calcKey('tan(')">tan</button>
+          <button class="card" style="cursor:pointer;padding:6px;color:var(--accent);" onclick="calcKey('log(')">log</button>
+          <button class="card" style="cursor:pointer;padding:6px;color:var(--accent);" onclick="calcKey('ln(')">ln</button>
+          <button class="card" style="cursor:pointer;padding:6px;color:var(--accent);" onclick="calcKey('fact(')">n!</button>
+          <button class="card" style="cursor:pointer;padding:6px;color:var(--accent);" onclick="calcKey('^')">xʸ</button>
+          <button class="card" style="cursor:pointer;padding:6px;color:var(--accent);" onclick="calcKey('%')">mod</button>
+          <button class="card" style="cursor:pointer;padding:6px;color:var(--accent);" onclick="calcKey('pi')">π</button>
+          <button class="card" style="cursor:pointer;padding:6px;color:var(--accent);" onclick="calcKey('e')">e</button>
+        </div>
+        <!-- Main Keypad + History Drawer -->
+        <div style="display:flex; gap:8px; flex:1; min-height:0;">
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px; flex:1;">
+            <button class="card" style="cursor:pointer;color:var(--warn);font-weight:700;" onclick="calcClear()">C</button>
+            <button class="card" style="cursor:pointer;color:var(--muted);font-weight:700;" onclick="calcBack()">⌫</button>
+            <button class="card" style="cursor:pointer;color:var(--accent);" onclick="calcUnary('sqrt')">√x</button>
+            <button class="card" style="cursor:pointer;color:var(--rust);font-weight:700;" onclick="calcKey('/')">÷</button>
+            <button class="card" style="cursor:pointer;color:var(--accent);" onclick="calcKey('(')">(</button>
+            <button class="card" style="cursor:pointer;color:var(--accent);" onclick="calcKey(')')">)</button>
+            <button class="card" style="cursor:pointer;color:var(--accent);" onclick="calcUnary('sq')">x²</button>
+            <button class="card" style="cursor:pointer;color:var(--rust);font-weight:700;" onclick="calcKey('*')">×</button>
+            <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('7')">7</button>
+            <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('8')">8</button>
+            <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('9')">9</button>
+            <button class="card" style="cursor:pointer;color:var(--rust);font-weight:700;" onclick="calcKey('-')">−</button>
+            <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('4')">4</button>
+            <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('5')">5</button>
+            <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('6')">6</button>
+            <button class="card" style="cursor:pointer;color:var(--rust);font-weight:700;" onclick="calcKey('+')">+</button>
+            <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('1')">1</button>
+            <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('2')">2</button>
+            <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('3')">3</button>
+            <button class="card" style="cursor:pointer;color:var(--accent);" onclick="calcUnary('inv')">1/x</button>
+            <button class="card" style="cursor:pointer;color:var(--text);grid-column:span 2;" onclick="calcKey('0')">0</button>
+            <button class="card" style="cursor:pointer;color:var(--text);" onclick="calcKey('.')">.</button>
+            <button class="btn-primary" onclick="calcEval()">=</button>
+          </div>
+          <div id="calc-hist-drawer" style="display:none; width:135px; overflow:auto; background:rgba(2,6,23,0.65); border:1px solid var(--glass-border); border-radius:8px; padding:6px; flex-direction:column; gap:4px; font-size:11px;">
+            <div style="font-weight:700; color:var(--muted);">Historial</div>
+            <div id="calc-hist-list" style="display:flex; flex-direction:column; gap:4px;"></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Window 6: Pro Notepad -->
-    <section class="win hidden" id="win-notes" style="top: 90px; left: 260px; width: 540px; height: 420px;">
+    <!-- Window 6: Evolved Notepad++ Replica -->
+    <section class="win hidden" id="win-notes" style="top: 70px; left: 210px; width: 700px; height: 490px;">
       <div class="win-header">
         <div class="win-controls">
           <button class="win-btn btn-close" onclick="toggleWin('win-notes')"></button>
           <button class="win-btn btn-min" onclick="toggleWin('win-notes')"></button>
           <button class="win-btn btn-max" onclick="maxWin('win-notes')"></button>
         </div>
-        <div class="win-title">wOS Notes — Editor de Notas</div>
+        <div class="win-title">wOS Notepad++ — Editor Multi-Pestaña (Rust)</div>
         <div></div>
       </div>
-      <div class="win-body" style="display:flex; flex-direction:column; gap:8px; padding:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div style="display:flex; gap:6px;">
-            <button class="sys-btn" onclick="notesNew()">Nuevo</button>
-            <button class="sys-btn" onclick="notesSaveNow()">Guardar</button>
-            <button class="sys-btn" onclick="notesDownload()">⬇ Exportar .txt</button>
-            <button class="sys-btn" onclick="notesToggleFont()">Aa Fuente</button>
+      <div class="win-body" style="display:flex; flex-direction:column; gap:6px; padding:10px;">
+        <div class="tab-bar" id="npp-tabs"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; background:rgba(2,6,23,0.55); padding:5px 8px; border-radius:8px; border:1px solid var(--glass-border);">
+          <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+            <button class="sys-btn" onclick="nppNewTab()">+ Nuevo</button>
+            <button class="sys-btn" onclick="notesSaveNow()">💾 Guardar</button>
+            <button class="sys-btn" onclick="nppToggleFind()">🔍 Buscar/Reemplazar</button>
+            <button class="sys-btn" onclick="notesToggleWrap()">↩ Ajuste</button>
+            <button class="sys-btn" onclick="notesDownload()">⬇ .txt</button>
+            <select id="npp-lang" class="sys-btn" onchange="nppSetLang(this.value)" style="background:#0f172a;">
+              <option value="Text">Texto Plano</option>
+              <option value="Python">Python 3.15</option>
+              <option value="Rust">Rust</option>
+              <option value="TOML">TOML</option>
+              <option value="Shell">Zsh / Bash</option>
+            </select>
           </div>
           <span id="notes-status" class="sub" style="margin:0;">Sincronizado con Rust</span>
         </div>
-        <textarea id="notes-area" class="term-out" style="flex:1; resize:none; line-height:1.55;" placeholder="Escribe tus notas aquí..."></textarea>
+        <!-- Notepad++ Find & Replace Bar -->
+        <div id="npp-find-bar" style="display:none; gap:6px; align-items:center; background:rgba(15,23,42,0.85); padding:6px 8px; border-radius:8px; border:1px solid var(--glass-border);">
+          <input id="npp-find-q" class="term-input" style="max-width:180px; padding:4px 8px;" placeholder="Buscar..." />
+          <input id="npp-repl-q" class="term-input" style="max-width:180px; padding:4px 8px;" placeholder="Reemplazar con..." />
+          <button class="sys-btn" onclick="nppFindNext()">Buscar</button>
+          <button class="btn-primary" style="padding:4px 10px;" onclick="nppReplaceAll()">Reemplazar todo</button>
+        </div>
+        <!-- Gutter (Line Numbers) + Editor -->
+        <div style="flex:1; display:flex; min-height:0; border:1px solid var(--glass-border); border-radius:8px; overflow:hidden; background:#020617;">
+          <pre id="npp-gutter" style="margin:0; padding:10px 8px; text-align:right; color:var(--muted); background:rgba(15,23,42,0.75); border-right:1px solid var(--glass-border); font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.55; user-select:none; overflow:hidden;">1</pre>
+          <textarea id="notes-area" class="term-out" style="flex:1; border:none; border-radius:0; resize:none; line-height:1.55; font-size:12px;" placeholder="Escribe tu código o notas aquí..."></textarea>
+        </div>
         <div id="notes-stats" class="sub" style="margin:0; display:flex; justify-content:space-between;">
           <span>Líneas: 1 · Palabras: 0 · Caracteres: 0</span>
-          <span>/run/wos/notes.txt</span>
+          <span id="npp-encoding">UTF-8 · LF · Texto Plano · /run/wos/notes.txt</span>
         </div>
       </div>
     </section>
 
-    <!-- Window 7: Comprehensive About wOS -->
-    <section class="win hidden" id="win-about" style="top: 90px; left: 390px; width: 520px; height: 440px;">
+    <!-- Window 7: Evolved Ubuntu Settings -> About Replica -->
+    <section class="win hidden" id="win-about" style="top: 68px; left: 320px; width: 600px; height: 500px;">
       <div class="win-header">
         <div class="win-controls">
           <button class="win-btn btn-close" onclick="toggleWin('win-about')"></button>
           <button class="win-btn btn-min" onclick="toggleWin('win-about')"></button>
           <button class="win-btn btn-max" onclick="maxWin('win-about')"></button>
         </div>
-        <div class="win-title">Acerca de wOS — Especificaciones del Sistema</div>
+        <div class="win-title">Configuración del Sistema — Acerca de wOS</div>
         <div></div>
       </div>
-      <div class="win-body" style="display:flex; flex-direction:column; gap:12px;">
-        <div style="display:flex; align-items:center; gap:16px;">
-          <img src="/static/logo.svg" alt="wOS" style="width:68px; height:68px; border-radius:16px;" />
-          <div>
-            <div style="font-size:22px; font-weight:800;">wOS 0.1.0 <span class="badge badge-ok">FROM scratch</span></div>
-            <div class="sub">Binary Universe OS · Rust Userland + Python 3.15.3</div>
+      <div class="win-body" style="display:flex; flex-direction:column; gap:10px; overflow:auto;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px; border-radius:12px; background:linear-gradient(135deg, rgba(249,115,22,0.14), rgba(56,189,248,0.10)); border:1px solid var(--glass-border);">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <img src="/static/logo.svg" alt="wOS" style="width:64px; height:64px; border-radius:16px;" />
+            <div>
+              <div style="font-size:22px; font-weight:800;">wOS 0.1.0 <span class="badge badge-ok">FROM scratch</span></div>
+              <div class="sub" style="margin:0;">Binary Universe OS · Pure Rust Userland + Python 3.15.3</div>
+            </div>
           </div>
+          <span class="badge badge-drv">64-bit x86_64</span>
         </div>
-        <div id="about-specs" class="grid" style="grid-template-columns:1fr 1fr; gap:8px;"></div>
+        <!-- Ubuntu Settings Key-Value Hardware & System Table -->
+        <div id="about-specs" style="display:flex; flex-direction:column; gap:6px;"></div>
         <div class="card">
-          <h4>Autoría &amp; Investigación</h4>
+          <h4>Autoría &amp; Licencia</h4>
           <div style="font-size:12px;"><strong>William Steve Rodriguez Villamizar (Wisrovi)</strong></div>
           <div class="sub">Principal Software Engineer &amp; AI Solutions Architect · ORCID: 0009-0005-0710-1861</div>
           <div class="sub">wisrovi.rodriguez@gmail.com · https://wisrovi.dev · Licencia MIT</div>
@@ -503,33 +707,63 @@
       </div>
     </section>
 
-    <!-- Window 8: Multi-Tab Visual wOS Browser (Rust) -->
-    <section class="win hidden" id="win-browser" style="top: 44px; left: 150px; width: 960px; height: 545px;">
+    <!-- Window 8: Evolved Brave-inspired wOS Browser with Rust Shields -->
+    <section class="win hidden" id="win-browser" style="top: 40px; left: 120px; width: 1020px; height: 580px;">
       <div class="win-header">
         <div class="win-controls">
           <button class="win-btn btn-close" onclick="toggleWin('win-browser')"></button>
           <button class="win-btn btn-min" onclick="toggleWin('win-browser')"></button>
           <button class="win-btn btn-max" onclick="maxWin('win-browser')"></button>
         </div>
-        <div class="win-title">wOS Browser — Navegador Web Multi-Pestaña (Rust)</div>
+        <div class="win-title">wOS Brave — Navegador Privado con Shields (Rust)</div>
         <div></div>
       </div>
-      <div class="win-body" style="display:flex; flex-direction:column; gap:8px; padding:10px;">
+      <div class="win-body" style="display:flex; flex-direction:column; gap:7px; padding:10px; position:relative;">
         <div class="tab-bar" id="br-tabs"></div>
+        <!-- Brave Address + Shields + Bookmarks Toolbar -->
         <div style="display:flex; gap:6px; align-items:center;">
-          <button class="sys-btn" onclick="browserBack()">⬅</button>
-          <button class="sys-btn" onclick="browseUrl()">↻</button>
-          <input id="br-url" class="term-input" value="https://wisrovi.dev" onkeydown="if(event.key==='Enter') browseUrl()" />
+          <button class="sys-btn" onclick="browserBack()" title="Atrás">⬅</button>
+          <button class="sys-btn" onclick="browserFwd()" title="Adelante">➡</button>
+          <button class="sys-btn" onclick="browseUrl()" title="Recargar">↻</button>
+          <button class="sys-btn" onclick="showBraveNewTab()" title="Inicio Brave">🏠</button>
+          <div style="flex:1; display:flex; align-items:center; background:rgba(2,6,23,0.75); border:1px solid var(--glass-border); border-radius:8px; padding:0 8px; gap:6px;">
+            <span id="br-https-icon" title="Conexión HTTPS segura" style="font-size:12px;">🔒</span>
+            <input id="br-url" style="flex:1; background:transparent; border:none; outline:none; color:var(--text); padding:6px 0; font-size:13px;" value="https://wisrovi.dev" onkeydown="if(event.key==='Enter') browseUrl()" />
+            <button id="br-star-btn" class="sys-btn" style="border:none; background:transparent; padding:2px 6px;" onclick="toggleBookmark()" title="Añadir a marcadores">☆</button>
+          </div>
           <button class="btn-primary" onclick="browseUrl()">Ir</button>
+          <button class="sys-btn" id="br-shields-btn" onclick="toggleShieldsPop(event)" style="border-color:rgba(249,115,22,0.6); color:#fb923c; font-weight:700;" title="Brave Shields en Rust">🦁 0</button>
           <button class="sys-btn" id="br-mode-btn" onclick="toggleBrowserMode()">Modo: Visual</button>
         </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; font-size:11px;">
-          <span class="pill" style="cursor:pointer;" onclick="browseUrl('https://wisrovi.dev')">wisrovi.dev</span>
-          <span class="pill" style="cursor:pointer;" onclick="browseUrl('https://www.python.org')">python.org</span>
-          <span class="pill" style="cursor:pointer;" onclick="browseUrl('https://www.rust-lang.org')">rust-lang.org</span>
-          <span class="pill" style="cursor:pointer;" onclick="browseUrl('https://example.com')">example.com</span>
+        <!-- Brave Shields Popover -->
+        <div id="br-shields-pop" class="power-menu" style="display:none; top:86px; right:110px; width:290px; padding:14px; gap:8px;" onclick="event.stopPropagation()">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:13px; color:#fb923c;">🦁 wOS Brave Shields</strong>
+            <span class="badge badge-ok" id="sh-status-badge">ACTIVO</span>
+          </div>
+          <div class="sub" id="sh-host" style="margin:0;">wisrovi.dev</div>
+          <div class="card" style="padding:8px; display:flex; justify-content:space-between;"><span>Rastreadores bloqueados</span><strong id="sh-trackers" style="color:#fb923c;">0</strong></div>
+          <div class="card" style="padding:8px; display:flex; justify-content:space-between;"><span>Scripts bloqueados</span><strong id="sh-scripts" style="color:#38bdf8;">0</strong></div>
+          <div class="card" style="padding:8px; display:flex; justify-content:space-between;"><span>HTTPS Everywhere</span><strong id="sh-https" style="color:var(--ok);">ON</strong></div>
+          <div class="sub" style="margin:0;">Motor Rust anti-fingerprinting &amp; bloqueo en tiempo real.</div>
         </div>
+        <!-- Brave Bookmarks Bar -->
+        <div id="br-bookmarks" style="display:flex; gap:6px; flex-wrap:wrap; font-size:11px; align-items:center;"></div>
+        <!-- Content Area: New Tab Dashboard | Shielded Visual Iframe | Reader Mode + Links -->
         <div style="display:flex; gap:10px; flex:1; min-height:0;">
+          <div id="br-newtab" style="display:none; flex:1; overflow:auto; padding:24px; border:1px solid var(--glass-border); border-radius:10px; background:radial-gradient(circle at top right, rgba(249,115,22,0.16), rgba(2,6,23,0.85)); flex-direction:column; gap:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <div>
+                <h2 style="margin:0; font-size:22px;">🦁 wOS Brave — Privacidad Nativa en Rust</h2>
+                <div class="sub">Bloqueo de rastreadores, scripts maliciosos y mejora automática a HTTPS</div>
+              </div>
+              <div style="display:flex; gap:12px;">
+                <div class="card" style="padding:10px 14px; text-align:center;"><div style="font-size:20px; font-weight:800; color:#fb923c;" id="nt-blocked">0</div><div class="sub" style="margin:0;">Bloqueados</div></div>
+                <div class="card" style="padding:10px 14px; text-align:center;"><div style="font-size:20px; font-weight:800; color:var(--ok);" id="nt-https">0</div><div class="sub" style="margin:0;">Mejoras HTTPS</div></div>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:10px;" id="br-speeddials"></div>
+          </div>
           <iframe id="br-frame" sandbox="" style="flex:1; border:1px solid var(--glass-border); border-radius:8px; background:#fff;"></iframe>
           <div id="br-content" class="term-out" style="flex:1; display:none; line-height:1.5;"></div>
           <div style="width:230px; overflow:auto; background:rgba(2,6,23,0.55); border:1px solid var(--glass-border); border-radius:8px; padding:10px;">
@@ -540,20 +774,110 @@
       </div>
     </section>
 
-    <!-- Window 9: Pure-Rust Package Manager (wos-pkg) -->
-    <section class="win hidden" id="win-pkg" style="top: 64px; left: 250px; width: 700px; height: 470px;">
+    <!-- Window 9: Evolved Ubuntu App Center Replica (Rust wos-pkg) -->
+    <section class="win hidden" id="win-pkg" style="top: 52px; left: 190px; width: 880px; height: 540px;">
       <div class="win-header">
         <div class="win-controls">
           <button class="win-btn btn-close" onclick="toggleWin('win-pkg')"></button>
           <button class="win-btn btn-min" onclick="toggleWin('win-pkg')"></button>
           <button class="win-btn btn-max" onclick="maxWin('win-pkg')"></button>
         </div>
-        <div class="win-title">wOS Store — Gestor de Paquetes (Rust wos-pkg)</div>
+        <div class="win-title">wOS App Center — Tienda de Software (Rust wos-pkg)</div>
         <div></div>
       </div>
-      <div class="win-body" style="display:flex; flex-direction:column; gap:10px;">
-        <div id="pkg-log" class="sub" style="margin:0;">Selecciona un paquete (ej. wpokemon-kids) para instalar bajo demanda con wos-pkg.</div>
-        <div id="pkg-list" style="overflow:auto; flex:1;">Cargando catálogo...</div>
+      <div class="win-body" style="display:flex; gap:12px; padding:12px;">
+        <!-- Ubuntu Software Categories Sidebar -->
+        <div style="width:170px; display:flex; flex-direction:column; gap:5px; background:rgba(2,6,23,0.55); border:1px solid var(--glass-border); border-radius:10px; padding:8px; font-size:12px;">
+          <div style="font-size:10px; color:var(--muted); text-transform:uppercase; padding:4px;">Explorar</div>
+          <div class="card pkg-cat" style="padding:7px 10px; cursor:pointer; border-color:var(--accent);" onclick="setPkgCat('all', this)">🏠 Todas las Apps</div>
+          <div class="card pkg-cat" style="padding:7px 10px; cursor:pointer;" onclick="setPkgCat('games-kids', this)">🎮 Juegos &amp; Niños</div>
+          <div class="card pkg-cat" style="padding:7px 10px; cursor:pointer;" onclick="setPkgCat('mlops-gpu', this)">🧠 MLOps &amp; IA</div>
+          <div class="card pkg-cat" style="padding:7px 10px; cursor:pointer;" onclick="setPkgCat('audio-dsp', this)">🎵 Audio &amp; DSP</div>
+          <div class="card pkg-cat" style="padding:7px 10px; cursor:pointer;" onclick="setPkgCat('databases', this)">🗄️ Datos &amp; Fabric</div>
+          <div class="card pkg-cat" style="padding:7px 10px; cursor:pointer;" onclick="setPkgCat('orchestration', this)">⚙️ Suite Core</div>
+          <div class="card pkg-cat" style="padding:7px 10px; cursor:pointer;" onclick="setPkgCat('installed', this)">✅ Instaladas</div>
+        </div>
+        <!-- Main Store Area -->
+        <div style="flex:1; display:flex; flex-direction:column; gap:10px; min-width:0;">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input id="pkg-search" class="term-input" placeholder="Buscar aplicaciones (ej. wpokemon-kids, neuralforge)..." oninput="renderPackages()" />
+            <button class="sys-btn" onclick="openPackages()">↻ Actualizar</button>
+          </div>
+          <!-- Featured App Banner (Ubuntu App Center Hero) -->
+          <div style="padding:12px 16px; border-radius:12px; background:linear-gradient(120deg, rgba(249,115,22,0.22), rgba(168,85,247,0.18)); border:1px solid rgba(249,115,22,0.4); display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <div style="font-size:10px; text-transform:uppercase; color:#fb923c; font-weight:700;">Destacado de la Semana</div>
+              <div style="font-size:16px; font-weight:800;">wpokemon-kids · Edutainment Wisrovi</div>
+              <div class="sub" style="margin:0;">Instalación bajo demanda sin ocupar espacio en la ISO base.</div>
+            </div>
+            <button class="btn-primary" onclick="pkgAction('install','wpokemon-kids')">Instalar Destacado</button>
+          </div>
+          <div id="pkg-list" style="overflow:auto; flex:1; display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); grid-auto-rows:max-content; gap:8px;">Cargando catálogo...</div>
+          <div id="pkg-log" class="sub" style="margin:0; padding:6px 8px; background:rgba(2,6,23,0.55); border-radius:8px; border:1px solid var(--glass-border);">Listo — Motor nativo wos-pkg (Rust)</div>
+        </div>
+      </div>
+    </section>
+    <!-- Window 10: Evolved LibreOffice Suite Replica (Writer + Calc + Impress in Rust) -->
+    <section class="win hidden" id="win-office" style="top: 44px; left: 140px; width: 980px; height: 560px;">
+      <div class="win-header">
+        <div class="win-controls">
+          <button class="win-btn btn-close" onclick="toggleWin('win-office')"></button>
+          <button class="win-btn btn-min" onclick="toggleWin('win-office')"></button>
+          <button class="win-btn btn-max" onclick="maxWin('win-office')"></button>
+        </div>
+        <div class="win-title">wOS Office — Suite Ofimática (Writer · Calc · Impress · Motor Rust)</div>
+        <div></div>
+      </div>
+      <div class="win-body" style="display:flex; flex-direction:column; gap:8px; padding:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:rgba(2,6,23,0.65); padding:6px 10px; border-radius:10px; border:1px solid var(--glass-border);">
+          <div style="display:flex; gap:6px;">
+            <button class="sys-btn" id="off-tab-writer" onclick="setOfficeApp('writer')" style="border-color:var(--accent);">📄 Writer</button>
+            <button class="sys-btn" id="off-tab-calc" onclick="setOfficeApp('calc')">📊 Calc</button>
+            <button class="sys-btn" id="off-tab-impress" onclick="setOfficeApp('impress')">📽️ Impress</button>
+          </div>
+          <div id="off-status" class="sub" style="margin:0;">LibreOffice Rust Edition · Listo</div>
+        </div>
+        <!-- Writer View -->
+        <div id="off-writer" style="flex:1; display:flex; flex-direction:column; gap:8px; min-height:0;">
+          <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+            <button class="sys-btn" onclick="document.execCommand('bold')"><b>B</b></button>
+            <button class="sys-btn" onclick="document.execCommand('italic')"><i>I</i></button>
+            <button class="sys-btn" onclick="document.execCommand('underline')"><u>U</u></button>
+            <button class="sys-btn" onclick="document.execCommand('formatBlock',false,'h2')">H2</button>
+            <button class="sys-btn" onclick="document.execCommand('insertUnorderedList')">• Lista</button>
+            <button class="btn-primary" style="padding:4px 10px;" onclick="officeSaveWriter()">💾 Guardar en /opt/wos</button>
+            <button class="sys-btn" onclick="officeExportWriter()">⬇ .html</button>
+          </div>
+          <div id="off-doc" contenteditable="true" style="flex:1; overflow:auto; padding:24px 32px; background:#f8fafc; color:#0f172a; border-radius:10px; line-height:1.65; font-size:14px; outline:none;">
+            <h1>Documento wOS Office Writer</h1>
+            <p>Suite ofimática nativa diseñada mediante REA de LibreOffice para <strong>wOS 0.1.0</strong> (Rust + Python 3.15.3).</p>
+          </div>
+        </div>
+        <!-- Calc Spreadsheet View (Rust-evaluated formulas) -->
+        <div id="off-calc" style="display:none; flex:1; flex-direction:column; gap:8px; min-height:0;">
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span id="off-cell-ref" class="badge badge-drv">A1</span>
+            <input id="off-formula-bar" class="term-input" placeholder="Valor o fórmula (=A1+B1, =SUM(A1:A5), =2^10)..." onkeydown="if(event.key==='Enter') applyOfficeFormula()" />
+            <button class="btn-primary" style="padding:5px 12px;" onclick="applyOfficeFormula()">Aplicar</button>
+            <button class="sys-btn" onclick="officeExportCsv()">⬇ .csv</button>
+          </div>
+          <div id="off-sheet" style="flex:1; overflow:auto; border:1px solid var(--glass-border); border-radius:8px; background:rgba(2,6,23,0.6);"></div>
+        </div>
+        <!-- Impress Slides View -->
+        <div id="off-impress" style="display:none; flex:1; gap:10px; min-height:0;">
+          <div style="width:180px; display:flex; flex-direction:column; gap:6px; overflow:auto;">
+            <button class="btn-primary" onclick="officeAddSlide()">+ Diapositiva</button>
+            <div id="off-slides-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; gap:8px; min-width:0;">
+            <div style="display:flex; gap:6px;">
+              <input id="off-slide-title" class="term-input" placeholder="Título de la diapositiva..." oninput="officeUpdateSlide()" />
+              <button class="sys-btn" onclick="officePresent()">▶ Presentar</button>
+            </div>
+            <textarea id="off-slide-body" class="term-out" style="height:80px; resize:none;" oninput="officeUpdateSlide()"></textarea>
+            <div id="off-slide-preview" style="flex:1; border-radius:12px; padding:28px; display:flex; flex-direction:column; justify-content:center; background:linear-gradient(135deg, #0f172a, #1e1b4b); border:1px solid rgba(56,189,248,0.35);"></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -562,20 +886,22 @@
     <div class="dock">
       <div class="dock-item" onclick="focusWin('win-hw')"><img src="/static/icons/hardware.svg" alt="Hardware" style="width:30px;height:30px;" /><span class="dock-label">Hardware</span></div>
       <div class="dock-item" onclick="focusWin('win-apps')"><img src="/static/icons/launcher.svg" alt="Proyectos" style="width:30px;height:30px;" /><span class="dock-label">Proyectos</span></div>
-      <div class="dock-item" onclick="focusWin('win-term')"><img src="/static/icons/terminal.svg" alt="Terminal" style="width:30px;height:30px;" /><span class="dock-label">Terminal zsh</span></div>
-      <div class="dock-item" onclick="openFiles()"><img src="/static/icons/files.svg" alt="Archivos" style="width:30px;height:30px;" /><span class="dock-label">Archivos</span></div>
-      <div class="dock-item" onclick="openBrowser()"><img src="/static/icons/browser.svg" alt="Navegador" style="width:30px;height:30px;" /><span class="dock-label">Navegador</span></div>
-      <div class="dock-item" onclick="openPackages()"><img src="/static/icons/packages.svg" alt="Paquetes" style="width:30px;height:30px;" /><span class="dock-label">Paquetes</span></div>
+      <div class="dock-item" onclick="focusWin('win-term')"><img src="/static/icons/terminal.svg" alt="Terminal" style="width:30px;height:30px;" /><span class="dock-label">Terminator</span></div>
+      <div class="dock-item" onclick="openFiles()"><img src="/static/icons/files.svg" alt="Archivos" style="width:30px;height:30px;" /><span class="dock-label">Dolphin</span></div>
+      <div class="dock-item" onclick="openBrowser()"><img src="/static/icons/browser.svg" alt="Navegador" style="width:30px;height:30px;" /><span class="dock-label">Brave</span></div>
+      <div class="dock-item" onclick="openPackages()"><img src="/static/icons/packages.svg" alt="Paquetes" style="width:30px;height:30px;" /><span class="dock-label">App Center</span></div>
       <div class="dock-item" onclick="focusWin('win-calc')"><img src="/static/icons/calc.svg" alt="Calculadora" style="width:30px;height:30px;" /><span class="dock-label">Calculadora</span></div>
-      <div class="dock-item" onclick="focusWin('win-notes')"><img src="/static/icons/notes.svg" alt="Notas" style="width:30px;height:30px;" /><span class="dock-label">Notas</span></div>
+      <div class="dock-item" onclick="focusWin('win-notes')"><img src="/static/icons/notes.svg" alt="Notas" style="width:30px;height:30px;" /><span class="dock-label">Notepad++</span></div>
+      <div class="dock-item" onclick="openOffice()"><img src="/static/icons/office.svg" alt="Office" style="width:30px;height:30px;" /><span class="dock-label">wOS Office</span></div>
       <div class="dock-item" onclick="refreshAll()"><img src="/static/icons/refresh.svg" alt="Refrescar" style="width:30px;height:30px;" /><span class="dock-label">Refrescar</span></div>
     </div>
   </nav>
 
   <div class="ctx-menu" id="ctx-menu">
-    <div class="ctx-item" onclick="ctxAct(() => focusWin('win-term'))"><img src="/static/icons/terminal.svg" style="width:18px;height:18px;" /> Abrir Terminal zsh</div>
-    <div class="ctx-item" onclick="ctxAct(() => openFiles())"><img src="/static/icons/files.svg" style="width:18px;height:18px;" /> Abrir wOS Navigator</div>
-    <div class="ctx-item" onclick="ctxAct(() => openBrowser())"><img src="/static/icons/browser.svg" style="width:18px;height:18px;" /> Abrir wOS Browser</div>
+    <div class="ctx-item" onclick="ctxAct(() => focusWin('win-term'))"><img src="/static/icons/terminal.svg" style="width:18px;height:18px;" /> Abrir Terminator</div>
+    <div class="ctx-item" onclick="ctxAct(() => openFiles())"><img src="/static/icons/files.svg" style="width:18px;height:18px;" /> Abrir wOS Dolphin</div>
+    <div class="ctx-item" onclick="ctxAct(() => openBrowser())"><img src="/static/icons/browser.svg" style="width:18px;height:18px;" /> Abrir wOS Brave</div>
+    <div class="ctx-item" onclick="ctxAct(() => openOffice())"><img src="/static/icons/office.svg" style="width:18px;height:18px;" /> Abrir wOS Office</div>
     <div class="ctx-item" onclick="ctxAct(() => openPackages())"><img src="/static/icons/packages.svg" style="width:18px;height:18px;" /> Gestor de Paquetes (wos-pkg)</div>
     <div class="ctx-item" onclick="ctxAct(() => focusWin('win-apps'))"><img src="/static/icons/launcher.svg" style="width:18px;height:18px;" /> Lanzador de Proyectos</div>
     <div class="ctx-item" onclick="ctxAct(() => focusWin('win-hw'))"><img src="/static/icons/hardware.svg" style="width:18px;height:18px;" /> Hardware &amp; Drivers</div>
@@ -598,6 +924,12 @@
       el.classList.remove("hidden");
       el.classList.add("active");
       el.style.zIndex = ++zTop;
+      if (el.offsetLeft + el.offsetWidth > window.innerWidth - 8) {
+        el.style.left = Math.max(8, window.innerWidth - el.offsetWidth - 12) + "px";
+      }
+      if (el.offsetTop + el.offsetHeight > window.innerHeight - 100) {
+        el.style.top = Math.max(8, window.innerHeight - el.offsetHeight - 108) + "px";
+      }
       if (id === "win-term") setTimeout(() => { if (window.wosTerm) { window.wosFit?.fit(); window.wosTerm.focus(); } }, 30);
     }
     function selectIcon(el) {
@@ -616,11 +948,43 @@
       }
     }
     function lpOpen(fn) { document.getElementById("launchpad").style.display = "none"; fn(); }
+    let lpSearchSeq = 0;
     function filterLaunchpad() {
-      const q = (document.getElementById("lp-search").value || "").toLowerCase();
+      const q = (document.getElementById("lp-search").value || "").toLowerCase().trim();
       document.querySelectorAll("#lp-grid .lp-item").forEach(el => {
         el.style.display = !q || el.dataset.name.includes(q) ? "flex" : "none";
       });
+      const wrap = document.getElementById("lp-rust-results");
+      const list = document.getElementById("lp-rust-list");
+      if (!q) { wrap.style.display = "none"; list.innerHTML = ""; return; }
+      const seq = ++lpSearchSeq;
+      fetch("/api/search?q=" + encodeURIComponent(q)).then(r => r.json()).then(d => {
+        if (seq !== lpSearchSeq) return;
+        const res = d.results || [];
+        wrap.style.display = res.length ? "flex" : "none";
+        list.innerHTML = res.map(r => {
+          const icon = r.kind === "package" ? "📦" : r.kind === "folder" ? "📁" : r.kind === "profile" ? "⚙️" : "📄";
+          return `<div class="card lp-rust-hit" style="padding:7px 10px; cursor:pointer; display:flex; align-items:center; gap:8px;" data-kind="${r.kind}" data-target="${r.target.replace(/"/g, '&quot;')}">
+            <span>${icon}</span>
+            <div style="min-width:0;"><div style="font-size:12px;font-weight:700;">${r.title}</div><div class="sub" style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.subtitle}</div></div>
+          </div>`;
+        }).join("");
+        list.querySelectorAll(".lp-rust-hit").forEach(card => {
+          card.onclick = () => {
+            const k = card.dataset.kind, t = card.dataset.target;
+            document.getElementById("launchpad").style.display = "none";
+            if (k === "package") openPackages();
+            else if (k === "folder") { openFiles(); browseDir(t); }
+            else { openFiles(); viewFile(t); }
+          };
+        });
+      }).catch(() => {});
+    }
+    function launchFirstMatch() {
+      const app = Array.from(document.querySelectorAll("#lp-grid .lp-item")).find(el => el.style.display !== "none");
+      if (app) { app.click(); return; }
+      const hit = document.querySelector("#lp-rust-list .lp-rust-hit");
+      if (hit) hit.click();
     }
     function toggleWin(id) { document.getElementById(id).classList.toggle("hidden"); }
     function maxWin(id) {
@@ -662,9 +1026,43 @@
       });
     });
 
-    /* Power & System Menu */
+    /* Power & Ubuntu Quick Settings (Wi-Fi + BLE) */
     const powerMenu = document.getElementById("power-menu");
-    function togglePowerMenu(e) { e.stopPropagation(); powerMenu.style.display = powerMenu.style.display === "flex" ? "none" : "flex"; }
+    let qsSelectedSsid = "";
+    function togglePowerMenu(e) {
+      e.stopPropagation();
+      const show = powerMenu.style.display !== "flex";
+      powerMenu.style.display = show ? "flex" : "none";
+      if (show) loadQuickNet();
+    }
+    async function loadQuickNet() {
+      try {
+        const d = await fetch("/api/net/status").then(r => r.json());
+        document.getElementById("qs-wifi-state").textContent = d.wifi_iface ? `${d.wifi_iface} (${d.wifi_state})` : "Sin adaptador";
+        document.getElementById("qs-ble-state").textContent = d.ble_available ? `${d.ble_adapters[0].name} (${d.ble_adapters[0].address})` : "No detectado";
+        document.getElementById("qs-wifi-list").innerHTML = (d.wifi_networks || []).map(w => `
+          <div class="card" style="padding:6px 8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;" onclick="selectQuickWifi('${w.ssid.replace(/'/g, "\\'")}')">
+            <span style="font-size:12px; font-weight:600;">${w.in_use ? "🟢" : "📶"} ${w.ssid}</span>
+            <span class="sub" style="margin:0;">${w.signal} · ${w.security}</span>
+          </div>
+        `).join("") || `<div class="sub">No hay redes Wi-Fi visibles</div>`;
+      } catch {}
+    }
+    function selectQuickWifi(ssid) {
+      qsSelectedSsid = ssid;
+      document.getElementById("qs-sel-ssid").textContent = "Clave para: " + ssid;
+      document.getElementById("qs-wifi-auth").style.display = "flex";
+      document.getElementById("qs-wifi-pass").focus();
+    }
+    async function connectQuickWifi() {
+      if (!qsSelectedSsid) return;
+      const password = document.getElementById("qs-wifi-pass").value;
+      const r = await fetch("/api/net/wifi/connect", {
+        method: "POST", headers: { "Content-Type": "application/json", "X-WOS-Token": WOS_TOKEN },
+        body: JSON.stringify({ ssid: qsSelectedSsid, password })
+      }).then(x => x.json());
+      document.getElementById("qs-net-msg").textContent = r.ok ? r.message : r.error;
+    }
     function hidePower() { powerMenu.style.display = "none"; }
     function sysAction(act) {
       hidePower();
@@ -712,30 +1110,76 @@
       document.getElementById("hw-body").innerHTML = `<div class="grid">${blocks.join("")}</div><div class="card" style="margin-top:10px;"><h4>Drivers de Kernel Activos (${drvs.length})</h4><div>${drvBadges}</div></div>`;
     }
 
-    /* About wOS */
+    /* Evolved Ubuntu Settings -> About Replica */
     function openAbout() {
       focusWin("win-about");
       const gpu = lastHw?.gpus?.find(g => g.cuda_ready) || lastHw?.gpus?.[0];
-      document.getElementById("about-specs").innerHTML = `
-        <div class="card"><h4>Kernel &amp; Arch</h4><div>${lastHw?.kernel_release || "?"} (${lastHw?.architecture || "x86_64"})</div></div>
-        <div class="card"><h4>Runtime Python</h4><div>Python ${lastSt?.python_version || "3.15.3"} + PyO3</div></div>
-        <div class="card"><h4>GPU Principal</h4><div>${gpu ? gpu.name + " (" + (gpu.vram_mb || "?") + " MB)" : "Integrada"}</div></div>
-        <div class="card"><h4>Servicios Activos</h4><div>wos-init · wos-desktop · Dropbear :2222</div></div>
-      `;
+      const disks = (lastHw?.block_devices || []).map(b => `/dev/${b.name} (${(b.size_bytes / (1024**3)).toFixed(0)} GB)`).join(" · ") || "?";
+      const rows = [
+        ["Nombre del Dispositivo", "wos-node (Binary Universe)"],
+        ["Sistema Operativo", "wOS 0.1.0 (Built From Scratch · Rust + Python 3.15.3)"],
+        ["Tipo de SO / Arquitectura", `64-bit (${lastHw?.architecture || "x86_64"})`],
+        ["Kernel Linux", lastHw?.kernel_release || "?"],
+        ["Gráficos (GPU)", gpu ? `${gpu.name} · ${gpu.vram_mb || "?"} MB (${gpu.cuda_ready ? "CUDA READY" : gpu.kernel_driver || "i915"})` : "Integrada"],
+        ["Capacidad de Disco", disks],
+        ["Drivers Activos (wos-hw)", `${lastHw?.readiness?.active_driver_count || 24} drivers · ${lastHw?.serial_devices?.length || 0} ESP32 · ${lastHw?.audio_devices?.length || 0} ALSA`],
+        ["Servicios Activos", "wos-init (PID 1) · wos-desktop (:8899) · Dropbear (:2222)"],
+      ];
+      document.getElementById("about-specs").innerHTML = rows.map(([k, v]) => `
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 12px;">
+          <span class="sub" style="margin:0; font-weight:600;">${k}</span>
+          <span style="font-size:12px; text-align:right; font-weight:600;">${v}</span>
+        </div>
+      `).join("");
     }
 
-    /* Calculator */
-    let calcExpr = "";
+    /* Evolved Windows 11 Calculator Replica (Standard / Scientific / Programmer + Memory + History) */
+    let calcExpr = "", calcMemory = 0, calcHistory = [];
+    function setCalcMode(mode) {
+      ["std","sci","prg"].forEach(m => {
+        document.getElementById("calc-m-" + m).style.borderColor = m === mode ? "var(--accent)" : "var(--glass-border)";
+      });
+      document.getElementById("calc-sci-row").style.display = mode === "sci" ? "grid" : "none";
+      document.getElementById("calc-prg-bases").style.display = mode === "prg" ? "flex" : "none";
+    }
+    function toggleCalcHistory() {
+      const dr = document.getElementById("calc-hist-drawer");
+      dr.style.display = dr.style.display === "flex" ? "none" : "flex";
+    }
+    function renderCalcHistory() {
+      document.getElementById("calc-hist-list").innerHTML = calcHistory.slice(0, 15).map(h =>
+        `<div class="card" style="padding:5px; cursor:pointer;" onclick="calcExpr='${String(h.res)}';document.getElementById('calc-disp').value=calcExpr;"><div class="sub" style="margin:0;">${h.expr}</div><strong>${h.res}</strong></div>`
+      ).join("") || `<span class="sub">Sin historial</span>`;
+    }
+    function calcMem(op) {
+      const cur = parseFloat(document.getElementById("calc-disp").value) || 0;
+      if (op === "MC") calcMemory = 0;
+      else if (op === "MR") { calcExpr = String(calcMemory); document.getElementById("calc-disp").value = calcExpr; }
+      else if (op === "M+") calcMemory += cur;
+      else if (op === "M-") calcMemory -= cur;
+      else if (op === "MS") calcMemory = cur;
+      document.getElementById("calc-mem-dot").textContent = calcMemory !== 0 ? "●" : "";
+    }
+    function updatePrgBases(val, hex, oct, bin) {
+      document.getElementById("prg-dec").textContent = String(val);
+      if (hex !== undefined) {
+        document.getElementById("prg-hex").textContent = hex;
+        document.getElementById("prg-oct").textContent = oct;
+        document.getElementById("prg-bin").textContent = bin;
+      }
+    }
     function calcKey(k) { calcExpr += k; document.getElementById("calc-disp").value = calcExpr; }
-    function calcClear() { calcExpr = ""; document.getElementById("calc-disp").value = "0"; }
+    function calcClear() { calcExpr = ""; document.getElementById("calc-disp").value = "0"; updatePrgBases(0, "0", "0", "0"); }
     function calcBack() { calcExpr = calcExpr.slice(0, -1); document.getElementById("calc-disp").value = calcExpr || "0"; }
     function calcUnary(op) {
       const v = parseFloat(document.getElementById("calc-disp").value);
       if (isNaN(v)) return;
-      const res = op === "sqrt" ? Math.sqrt(v) : v * v;
+      const res = op === "sqrt" ? Math.sqrt(v) : op === "inv" ? (v === 0 ? NaN : 1 / v) : v * v;
       document.getElementById("calc-tape").textContent = `${op}(${v}) = ${res}`;
       calcExpr = String(res);
       document.getElementById("calc-disp").value = calcExpr;
+      calcHistory.unshift({ expr: `${op}(${v})`, res });
+      renderCalcHistory();
     }
     async function calcEval() {
       try {
@@ -748,19 +1192,99 @@
           document.getElementById("calc-tape").textContent = `${expr} = ${data.result}`;
           calcExpr = String(data.result);
           document.getElementById("calc-disp").value = calcExpr;
+          updatePrgBases(data.result, data.hex, data.oct, data.bin);
+          calcHistory.unshift({ expr, res: data.result });
+          renderCalcHistory();
         } else { document.getElementById("calc-disp").value = "Error"; calcExpr = ""; }
       } catch { document.getElementById("calc-disp").value = "Error"; calcExpr = ""; }
     }
 
-    /* Pro Notes */
+    /* Evolved Notepad++ Replica (Multi-Tab, Line Numbers Gutter, Find & Replace, Language Selector) */
     const notesEl = document.getElementById("notes-area");
+    let nppTabs = [{ id: 1, title: "notes.txt", content: "", lang: "Text" }];
+    let nppActiveId = 1, nppSeq = 2, nppWrap = true;
+
+    function renderNppTabs() {
+      const bar = document.getElementById("npp-tabs");
+      if (!bar) return;
+      bar.innerHTML = nppTabs.map(t => `
+        <div class="tab-pill ${t.id === nppActiveId ? "active" : ""}" onclick="nppSwitch(${t.id})">
+          <span>${t.title}</span>
+          ${nppTabs.length > 1 ? `<span onclick="nppClose(event,${t.id})" style="color:var(--muted);">×</span>` : ""}
+        </div>
+      `).join("") + `<button class="sys-btn" onclick="nppNewTab()">+</button>`;
+    }
+    function nppSwitch(id) {
+      const cur = nppTabs.find(t => t.id === nppActiveId);
+      if (cur) cur.content = notesEl.value;
+      nppActiveId = id;
+      const next = nppTabs.find(t => t.id === id);
+      if (next) {
+        notesEl.value = next.content;
+        document.getElementById("npp-lang").value = next.lang;
+        nppSetLang(next.lang);
+      }
+      renderNppTabs();
+      updateNoteStats();
+    }
+    function nppNewTab() {
+      const cur = nppTabs.find(t => t.id === nppActiveId);
+      if (cur) cur.content = notesEl.value;
+      const id = nppSeq++;
+      nppTabs.push({ id, title: `nuevo_${id}.txt`, content: "", lang: "Text" });
+      nppActiveId = id;
+      notesEl.value = "";
+      renderNppTabs();
+      updateNoteStats();
+    }
+    function nppClose(e, id) {
+      e.stopPropagation();
+      const idx = nppTabs.findIndex(t => t.id === id);
+      if (idx < 0 || nppTabs.length <= 1) return;
+      nppTabs.splice(idx, 1);
+      if (nppActiveId === id) nppActiveId = nppTabs[0].id;
+      nppSwitch(nppActiveId);
+    }
+    function nppSetLang(lang) {
+      const cur = nppTabs.find(t => t.id === nppActiveId);
+      if (cur) cur.lang = lang;
+      document.getElementById("npp-encoding").textContent = `UTF-8 · LF · ${lang} · /run/wos/notes.txt`;
+    }
+    function nppToggleFind() {
+      const fb = document.getElementById("npp-find-bar");
+      fb.style.display = fb.style.display === "flex" ? "none" : "flex";
+    }
+    function nppFindNext() {
+      const q = document.getElementById("npp-find-q").value;
+      if (!q) return;
+      const idx = notesEl.value.indexOf(q, notesEl.selectionEnd || 0);
+      const pos = idx >= 0 ? idx : notesEl.value.indexOf(q);
+      if (pos >= 0) { notesEl.focus(); notesEl.setSelectionRange(pos, pos + q.length); }
+    }
+    function nppReplaceAll() {
+      const q = document.getElementById("npp-find-q").value, r = document.getElementById("npp-repl-q").value;
+      if (!q) return;
+      notesEl.value = notesEl.value.split(q).join(r);
+      updateNoteStats();
+      notesSaveNow();
+    }
+    function notesToggleWrap() { nppWrap = !nppWrap; notesEl.style.whiteSpace = nppWrap ? "pre-wrap" : "pre"; }
     function updateNoteStats() {
       const txt = notesEl.value;
       const lines = txt ? txt.split("\n").length : 1;
       const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
       document.getElementById("notes-stats").firstElementChild.textContent = `Líneas: ${lines} · Palabras: ${words} · Caracteres: ${txt.length}`;
+      const gut = document.getElementById("npp-gutter");
+      if (gut) gut.textContent = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
     }
-    fetch("/api/notes").then(r => r.json()).then(d => { if (d.content) { notesEl.value = d.content; updateNoteStats(); } }).catch(() => {});
+    notesEl.addEventListener("scroll", () => {
+      const gut = document.getElementById("npp-gutter");
+      if (gut) gut.scrollTop = notesEl.scrollTop;
+    });
+    renderNppTabs();
+    fetch("/api/notes").then(r => r.json()).then(d => {
+      if (d.content) { notesEl.value = d.content; nppTabs[0].content = d.content; updateNoteStats(); }
+    }).catch(() => {});
     let noteTimer = null;
     function notesSaveNow() {
       document.getElementById("notes-status").textContent = "Guardando...";
@@ -770,29 +1294,52 @@
       }).then(() => { document.getElementById("notes-status").textContent = "Guardado ✓"; }).catch(() => {});
     }
     notesEl.addEventListener("input", () => { updateNoteStats(); clearTimeout(noteTimer); noteTimer = setTimeout(notesSaveNow, 300); });
-    function notesNew() { notesEl.value = ""; updateNoteStats(); notesSaveNow(); }
+    function notesNew() { nppNewTab(); }
     function notesToggleFont() { notesEl.style.fontFamily = notesEl.style.fontFamily.includes("sans-serif") ? '"JetBrains Mono", monospace' : "system-ui, sans-serif"; }
     function notesDownload() {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([notesEl.value], { type: "text/plain" }));
-      a.download = "wos-notes.txt"; a.click();
+      a.download = nppTabs.find(t => t.id === nppActiveId)?.title || "wos-notes.txt"; a.click();
     }
 
-    /* Packages Store */
+    /* Evolved Ubuntu App Center Replica (Rust wos-pkg) */
+    let pkgCatalog = [], pkgCat = "all";
+    function setPkgCat(cat, el) {
+      pkgCat = cat;
+      document.querySelectorAll(".pkg-cat").forEach(c => c.style.borderColor = "var(--glass-border)");
+      if (el) el.style.borderColor = "var(--accent)";
+      renderPackages();
+    }
+    function renderPackages() {
+      const q = (document.getElementById("pkg-search")?.value || "").toLowerCase();
+      const filtered = pkgCatalog.filter(p => {
+        const catOk = pkgCat === "all" || (pkgCat === "installed" ? p.installed : p.category === pkgCat);
+        const qOk = !q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+      document.getElementById("pkg-list").innerHTML = filtered.map(p => `
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px; padding:12px;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <strong style="font-size:14px;">${p.name}</strong>
+              <span class="badge ${p.installed ? "badge-ok" : "badge-drv"}">${p.installed ? "INSTALADO" : p.version}</span>
+            </div>
+            <div class="sub" style="margin:6px 0 0 0;">${p.description}</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="sub" style="margin:0;">Fuente: ${p.source_type} · ★ 4.9</span>
+            ${p.installed
+              ? `<button class="sys-btn" style="color:var(--err);font-weight:700;" onclick="pkgAction('remove','${p.name}')">Desinstalar</button>`
+              : `<button class="btn-primary" style="padding:5px 12px;" onclick="pkgAction('install','${p.name}')">Instalar</button>`}
+          </div>
+        </div>
+      `).join("") || `<div class="sub">No hay aplicaciones en esta categoría.</div>`;
+    }
     async function openPackages() {
       focusWin("win-pkg");
       const data = await fetch("/api/packages").then(r => r.json());
-      document.getElementById("pkg-list").innerHTML = (data.packages || []).map(p => `
-        <div class="card" style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
-          <div>
-            <strong>${p.name}</strong> <span class="badge ${p.installed ? "badge-ok" : "badge-drv"}">${p.installed ? "INSTALADO" : "DISPONIBLE"}</span>
-            <div class="sub">${p.description} (${p.source_type}: ${p.version})</div>
-          </div>
-          ${p.installed
-            ? `<button class="sys-btn" style="color:var(--err);font-weight:700;" onclick="pkgAction('remove','${p.name}')">Desinstalar</button>`
-            : `<button class="btn-primary" onclick="pkgAction('install','${p.name}')">Instalar</button>`}
-        </div>
-      `).join("");
+      pkgCatalog = data.packages || [];
+      renderPackages();
     }
     async function pkgAction(action, name) {
       const log = document.getElementById("pkg-log");
@@ -805,27 +1352,74 @@
       openPackages();
     }
 
-    /* Multi-Tab Visual wOS Browser */
-    const brTabs = [{ id: 1, title: "wisrovi.dev", url: "https://wisrovi.dev", history: [] }];
+    /* Evolved Brave-inspired wOS Browser with Rust Shields, Bookmarks & New Tab Dashboard */
+    const brTabs = [{ id: 1, title: "wisrovi.dev", url: "https://wisrovi.dev", history: ["https://wisrovi.dev"], hIdx: 0 }];
     let activeTabId = 1, nextTabId = 2, brVisualMode = true;
+    let brTotalBlocked = 0, brTotalHttps = 0;
+    let brBookmarks = JSON.parse(localStorage.getItem("wos_brave_bm") || '[{"title":"wisrovi.dev","url":"https://wisrovi.dev"},{"title":"GitHub Wisrovi","url":"https://github.com/wisrovi"},{"title":"Python.org","url":"https://www.python.org"},{"title":"Rust-Lang","url":"https://www.rust-lang.org"},{"title":"Example","url":"https://example.com"}]');
+
+    function renderBookmarks() {
+      const bar = document.getElementById("br-bookmarks");
+      if (bar) {
+        bar.innerHTML = `<span style="color:var(--muted); font-size:11px;">★ Marcadores:</span>` + brBookmarks.map(b =>
+          `<span class="pill" style="cursor:pointer;" onclick="browseUrl('${b.url.replace(/'/g, "\\'")}')">${b.title}</span>`
+        ).join("");
+      }
+      const dials = document.getElementById("br-speeddials");
+      if (dials) {
+        dials.innerHTML = brBookmarks.map(b => `
+          <div class="card" style="cursor:pointer; padding:12px; display:flex; flex-direction:column; gap:4px;" onclick="browseUrl('${b.url.replace(/'/g, "\\'")}')">
+            <strong style="color:var(--accent);">🌐 ${b.title}</strong>
+            <span class="sub" style="margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${b.url}</span>
+          </div>
+        `).join("");
+      }
+      const cur = document.getElementById("br-url")?.value?.trim();
+      const star = document.getElementById("br-star-btn");
+      if (star) star.textContent = brBookmarks.some(b => b.url === cur) ? "★" : "☆";
+    }
+    function toggleBookmark() {
+      const url = document.getElementById("br-url").value.trim();
+      if (!url || url === "wos://newtab") return;
+      const idx = brBookmarks.findIndex(b => b.url === url);
+      if (idx >= 0) brBookmarks.splice(idx, 1);
+      else brBookmarks.push({ title: url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0], url });
+      localStorage.setItem("wos_brave_bm", JSON.stringify(brBookmarks));
+      renderBookmarks();
+    }
+    function toggleShieldsPop(e) {
+      if (e) e.stopPropagation();
+      const pop = document.getElementById("br-shields-pop");
+      pop.style.display = pop.style.display === "flex" ? "none" : "flex";
+    }
+    function showBraveNewTab() {
+      document.getElementById("br-url").value = "wos://newtab";
+      document.getElementById("br-frame").style.display = "none";
+      document.getElementById("br-content").style.display = "none";
+      document.getElementById("br-newtab").style.display = "flex";
+      document.getElementById("nt-blocked").textContent = brTotalBlocked;
+      document.getElementById("nt-https").textContent = brTotalHttps;
+      renderBookmarks();
+    }
     function renderTabs() {
       document.getElementById("br-tabs").innerHTML = brTabs.map(t => `
         <div class="tab-pill ${t.id === activeTabId ? "active" : ""}" onclick="switchTab(${t.id})">
           <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.title}</span>
           ${brTabs.length > 1 ? `<span onclick="closeTab(event,${t.id})" style="color:var(--muted);">×</span>` : ""}
         </div>
-      `).join("") + `<button class="sys-btn" onclick="newTab()">+</button>`;
+      `).join("") + `<button class="sys-btn" onclick="newTab()" title="Nueva pestaña Brave">+</button>`;
     }
     function newTab() {
       const id = nextTabId++;
-      brTabs.push({ id, title: "Nueva pestaña", url: "https://wisrovi.dev", history: [] });
-      activeTabId = id; renderTabs(); browseUrl("https://wisrovi.dev");
+      brTabs.push({ id, title: "Nueva pestaña", url: "wos://newtab", history: ["wos://newtab"], hIdx: 0 });
+      activeTabId = id; renderTabs(); showBraveNewTab();
     }
     function switchTab(id) {
       activeTabId = id;
       const tab = brTabs.find(t => t.id === id);
       renderTabs();
-      if (tab) browseUrl(tab.url);
+      if (!tab || tab.url === "wos://newtab") showBraveNewTab();
+      else browseUrl(tab.url, false);
     }
     function closeTab(e, id) {
       e.stopPropagation();
@@ -837,22 +1431,40 @@
     function toggleBrowserMode() {
       brVisualMode = !brVisualMode;
       document.getElementById("br-mode-btn").textContent = "Modo: " + (brVisualMode ? "Visual" : "Lector");
-      document.getElementById("br-frame").style.display = brVisualMode ? "block" : "none";
-      document.getElementById("br-content").style.display = brVisualMode ? "none" : "block";
+      if (document.getElementById("br-url").value !== "wos://newtab") {
+        document.getElementById("br-frame").style.display = brVisualMode ? "block" : "none";
+        document.getElementById("br-content").style.display = brVisualMode ? "none" : "block";
+      }
     }
     function openBrowser() {
-      focusWin("win-browser"); renderTabs();
-      if (document.getElementById("br-links").children.length === 0) browseUrl("https://wisrovi.dev");
+      focusWin("win-browser"); renderTabs(); renderBookmarks();
+      if (document.getElementById("br-links").children.length === 0) browseUrl("https://wisrovi.dev", false);
     }
     function browserBack() {
       const tab = brTabs.find(t => t.id === activeTabId);
-      if (tab && tab.history.length > 1) { tab.history.pop(); browseUrl(tab.history.pop()); }
+      if (tab && tab.hIdx > 0) {
+        tab.hIdx--;
+        const u = tab.history[tab.hIdx];
+        if (u === "wos://newtab") showBraveNewTab(); else browseUrl(u, false);
+      }
     }
-    async function browseUrl(explicitUrl) {
+    function browserFwd() {
+      const tab = brTabs.find(t => t.id === activeTabId);
+      if (tab && tab.hIdx < tab.history.length - 1) {
+        tab.hIdx++;
+        const u = tab.history[tab.hIdx];
+        if (u === "wos://newtab") showBraveNewTab(); else browseUrl(u, false);
+      }
+    }
+    async function browseUrl(explicitUrl, pushHist = true) {
       const inp = document.getElementById("br-url");
       const url = explicitUrl || inp.value.trim();
       if (!url) return;
+      if (url === "wos://newtab") { showBraveNewTab(); return; }
       inp.value = url;
+      document.getElementById("br-newtab").style.display = "none";
+      document.getElementById("br-frame").style.display = brVisualMode ? "block" : "none";
+      document.getElementById("br-content").style.display = brVisualMode ? "none" : "block";
       const tab = brTabs.find(t => t.id === activeTabId);
       if (tab) tab.url = url;
       document.getElementById("br-frame").src = "/api/browse/raw?url=" + encodeURIComponent(url);
@@ -862,19 +1474,41 @@
       }).then(r => r.json());
       if (data.error) { document.getElementById("br-content").textContent = "Error: " + data.error; return; }
       if (tab) {
-        if (tab.history[tab.history.length - 1] !== data.url) tab.history.push(data.url);
+        if (pushHist && tab.history[tab.hIdx] !== data.url) {
+          tab.history = tab.history.slice(0, tab.hIdx + 1);
+          tab.history.push(data.url);
+          tab.hIdx = tab.history.length - 1;
+        }
+        tab.url = data.url;
         tab.title = (data.title || data.url).slice(0, 20);
         renderTabs();
       }
       inp.value = data.url;
+      document.getElementById("br-https-icon").textContent = data.url.startsWith("https://") ? "🔒" : "⚠️";
+      const sh = data.shields || { blocked_scripts: 0, blocked_trackers: 0, https_upgraded: false };
+      const total = (sh.blocked_scripts || 0) + (sh.blocked_trackers || 0);
+      brTotalBlocked += total;
+      if (sh.https_upgraded) brTotalHttps += 1;
+      document.getElementById("br-shields-btn").textContent = `🦁 ${total}`;
+      document.getElementById("sh-host").textContent = data.url.replace(/^https?:\/\//, "").split("/")[0];
+      document.getElementById("sh-trackers").textContent = sh.blocked_trackers || 0;
+      document.getElementById("sh-scripts").textContent = sh.blocked_scripts || 0;
+      document.getElementById("sh-https").textContent = sh.https_upgraded ? "ON" : "HTTP";
+      renderBookmarks();
       document.getElementById("br-content").textContent = `[${data.title}]\n${data.url}\n${"=".repeat(48)}\n\n${data.text}`;
       document.getElementById("br-links").innerHTML = (data.links || []).map(l =>
         `<div style="cursor:pointer; color:var(--accent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${l.href}" onclick="browseUrl('${l.href.replace(/'/g, "\\'")}')">↗ ${l.text}</div>`
       ).join("") || `<span class="sub">Sin enlaces</span>`;
     }
 
-    /* Pro wOS Navigator (Copy/Cut/Paste/Rename/Grid-List/Image Preview) */
-    let currentFilePath = "", navCwd = "/opt/wos", navParent = null, navListMode = false, clipboard = null, navEntries = [];
+    /* Evolved KDE Dolphin-inspired wOS Navigator (Split View, 3 View Modes, History, Info Panel) */
+    let currentFilePath = "", navViewMode = "icons", navSplit = false, navShowHidden = false, navInfoOpen = true, navIconZoom = 26, clipboard = null;
+    let activePane = 0;
+    const panes = [
+      { cwd: "/opt/wos", parent: null, entries: [], history: ["/opt/wos"], hIdx: 0 },
+      { cwd: "/opt/wos/profiles", parent: "/opt/wos", entries: [], history: ["/opt/wos/profiles"], hIdx: 0 }
+    ];
+    let navCwd = "/opt/wos";
     function fileIcon(e) {
       if (e.is_dir) return "📁";
       if ([".png",".jpg",".jpeg",".svg",".gif"].includes(e.ext)) return "🖼️";
@@ -884,61 +1518,171 @@
       if (e.ext === ".sh") return "📜";
       return "📄";
     }
-    function fmtSize(b) { return b < 1024 ? b + " B" : (b / 1024).toFixed(1) + " KB"; }
-    async function openFiles() { focusWin("win-files"); await browseDir(navCwd); }
-    function toggleNavView() { navListMode = !navListMode; renderNavEntries(); }
-    function renderNavEntries() {
+    function fmtSize(b) { return b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(2) + " MB"; }
+    function fmtDate(epoch) {
+      if (!epoch) return "—";
+      return new Date(epoch * 1000).toLocaleString("es-ES", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+    async function openFiles() {
+      focusWin("win-files");
+      await browseDir(panes[0].cwd, 0, false);
+      if (navSplit) await browseDir(panes[1].cwd, 1, false);
+    }
+    function setActivePane(idx) {
+      activePane = idx;
+      navCwd = panes[idx].cwd;
+      document.getElementById("pane-0").style.borderColor = idx === 0 ? "var(--accent)" : "var(--glass-border)";
+      document.getElementById("pane-1").style.borderColor = idx === 1 ? "var(--accent)" : "var(--glass-border)";
+      updateNavHeader();
+      renderAllPanes();
+    }
+    function toggleSplitView() {
+      navSplit = !navSplit;
+      document.getElementById("pane-1").style.display = navSplit ? "flex" : "none";
+      document.getElementById("pane-0-hdr").style.display = navSplit ? "block" : "none";
+      document.getElementById("btn-send-other").style.display = navSplit ? "inline-flex" : "none";
+      document.getElementById("btn-split").style.borderColor = navSplit ? "var(--accent)" : "var(--glass-border)";
+      if (navSplit) browseDir(panes[1].cwd, 1, false);
+      else setActivePane(0);
+    }
+    function cycleNavView() {
+      const modes = ["icons", "details", "compact"];
+      navViewMode = modes[(modes.indexOf(navViewMode) + 1) % modes.length];
+      const labels = { icons: "⊞ Iconos", details: "☰ Detalles", compact: "▤ Compacto" };
+      document.getElementById("btn-view-mode").textContent = labels[navViewMode];
+      renderAllPanes();
+    }
+    function toggleHiddenFiles() {
+      navShowHidden = !navShowHidden;
+      document.getElementById("btn-hidden").style.borderColor = navShowHidden ? "var(--accent)" : "var(--glass-border)";
+      renderAllPanes();
+    }
+    function toggleInfoPane() {
+      navInfoOpen = !navInfoOpen;
+      document.getElementById("nav-info-pane").style.display = navInfoOpen ? "flex" : "none";
+    }
+    function togglePathEdit(force) {
+      const cr = document.getElementById("nav-crumbs"), inp = document.getElementById("nav-path-input");
+      const edit = force !== undefined ? force : inp.style.display === "none";
+      cr.style.display = edit ? "none" : "flex";
+      inp.style.display = edit ? "block" : "none";
+      if (edit) { inp.value = panes[activePane].cwd; inp.focus(); inp.select(); }
+    }
+    function updateNavHeader() {
+      const p = panes[activePane];
+      const parts = p.cwd.split("/").filter(Boolean);
+      let acc = "";
+      document.getElementById("nav-crumbs").innerHTML = parts.map(part => {
+        acc += "/" + part; const t = acc;
+        return `<span style="color:var(--muted);">/</span><span style="cursor:pointer; color:var(--accent);" onclick="browseDir('${t}')">${part}</span>`;
+      }).join("");
+      document.getElementById("pane-0-hdr").textContent = `Panel Izquierdo: ${panes[0].cwd}`;
+      document.getElementById("pane-1-hdr").textContent = `Panel Derecho: ${panes[1].cwd}`;
+    }
+    function renderAllPanes() {
+      renderPane(0);
+      if (navSplit) renderPane(1);
+    }
+    function renderPane(idx) {
+      const p = panes[idx];
       const q = (document.getElementById("nav-filter")?.value || "").toLowerCase();
-      const filtered = navEntries.filter(e => !q || e.name.toLowerCase().includes(q));
-      const fl = document.getElementById("file-list");
-      fl.style.display = navListMode ? "flex" : "grid";
-      fl.style.flexDirection = "column";
-      fl.innerHTML = filtered.map(e => `
-        <div class="card nav-entry" data-path="${e.path.replace(/"/g, '&quot;')}" data-dir="${e.is_dir ? '1' : '0'}" style="padding:${navListMode ? '6px 10px' : '10px'}; cursor:pointer; display:flex; flex-direction:${navListMode ? 'row' : 'column'}; justify-content:${navListMode ? 'space-between' : 'center'}; align-items:center; text-align:center; gap:6px; border-color:${currentFilePath === e.path ? 'var(--accent)' : 'var(--glass-border)'};">
-          <div style="display:flex;align-items:center;gap:6px;flex-direction:${navListMode ? 'row' : 'column'};">
-            <span style="font-size:${navListMode ? '16px' : '24px'};">${fileIcon(e)}</span>
-            <span style="font-size:12px; font-weight:600; word-break:break-word;">${e.name}</span>
-          </div>
-          <span class="sub" style="margin:0;">${e.is_dir ? "Carpeta" : fmtSize(e.size)}</span>
-        </div>
-      `).join("") || `<div class="sub">Sin resultados</div>`;
+      const filtered = p.entries.filter(e => (navShowHidden || !e.is_hidden) && (!q || e.name.toLowerCase().includes(q)));
+      const fl = document.getElementById(`file-list-${idx}`);
+      if (!fl) return;
+      if (navViewMode === "details") {
+        fl.style.display = "flex"; fl.style.flexDirection = "column"; fl.style.gap = "4px"; fl.style.overflowX = "auto";
+        const cols = navSplit ? "minmax(120px,1fr) 64px 82px" : "minmax(160px,1fr) 76px 86px 96px";
+        fl.innerHTML = `<div style="display:grid;grid-template-columns:${cols};gap:6px;padding:4px 8px;font-size:10px;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--glass-border);min-width:max-content;"><span>Nombre</span><span>Tamaño</span><span>Permisos</span>${navSplit ? "" : "<span>Modificado</span>"}</div>` +
+          (filtered.map(e => `
+            <div class="card nav-entry" data-pane="${idx}" data-path="${e.path.replace(/"/g, '&quot;')}" data-dir="${e.is_dir ? '1' : '0'}" style="padding:5px 8px;cursor:pointer;display:grid;grid-template-columns:${cols};gap:6px;align-items:center;font-size:12px;min-width:max-content;border-color:${currentFilePath === e.path ? 'var(--accent)' : 'var(--glass-border)'};">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;">${fileIcon(e)} ${e.name}</span>
+              <span class="sub" style="margin:0;">${e.is_dir ? (e.items_count ?? 0) + " elem." : fmtSize(e.size)}</span>
+              <span class="sub" style="margin:0;font-family:monospace;">${e.mode_str || "-"}</span>
+              ${navSplit ? "" : `<span class="sub" style="margin:0;">${fmtDate(e.modified_epoch)}</span>`}
+            </div>`).join("") || `<div class="sub" style="padding:8px;">Carpeta vacía</div>`);
+      } else {
+        const minW = navViewMode === "compact" ? 150 : Math.max(96, navIconZoom * 3.6);
+        fl.style.display = "grid";
+        fl.style.gridTemplateColumns = `repeat(auto-fill, minmax(${minW}px, 1fr))`;
+        fl.style.gridAutoRows = "max-content";
+        fl.style.gap = "8px";
+        fl.innerHTML = filtered.map(e => `
+          <div class="card nav-entry" data-pane="${idx}" data-path="${e.path.replace(/"/g, '&quot;')}" data-dir="${e.is_dir ? '1' : '0'}" style="padding:${navViewMode === 'compact' ? '6px 8px' : '10px'}; cursor:pointer; display:flex; flex-direction:${navViewMode === 'compact' ? 'row' : 'column'}; justify-content:${navViewMode === 'compact' ? 'flex-start' : 'center'}; align-items:center; text-align:${navViewMode === 'compact' ? 'left' : 'center'}; gap:6px; border-color:${currentFilePath === e.path ? 'var(--accent)' : 'var(--glass-border)'};">
+            <span style="font-size:${navViewMode === 'compact' ? 18 : navIconZoom}px; line-height:1;">${fileIcon(e)}</span>
+            <div style="min-width:0;">
+              <div style="font-size:12px; font-weight:600; word-break:break-word;">${e.name}</div>
+              <div class="sub" style="margin:0;">${e.is_dir ? (e.items_count ?? 0) + " elem." : fmtSize(e.size)}</div>
+            </div>
+          </div>`).join("") || `<div class="sub" style="padding:8px;">Carpeta vacía</div>`;
+      }
       fl.querySelectorAll(".nav-entry").forEach(card => {
-        card.onclick = () => {
-          const p = card.dataset.path;
-          if (card.dataset.dir === "1") { currentFilePath = p; document.getElementById("file-cur").textContent = "Carpeta seleccionada: " + p; renderNavEntries(); }
-          else viewFile(p);
+        card.onclick = ev => {
+          ev.stopPropagation();
+          const pIdx = Number(card.dataset.pane);
+          if (activePane !== pIdx) setActivePane(pIdx);
+          const path = card.dataset.path;
+          const entry = panes[pIdx].entries.find(x => x.path === path);
+          if (card.dataset.dir === "1") {
+            currentFilePath = path;
+            document.getElementById("file-cur").textContent = path;
+            if (entry) document.getElementById("file-meta").innerHTML = `<strong>Carpeta</strong> · ${entry.items_count ?? 0} elementos<br/>Permisos: <code>${entry.mode_str}</code> · ${fmtDate(entry.modified_epoch)}`;
+            renderAllPanes();
+          } else {
+            viewFile(path, entry);
+          }
         };
-        card.ondblclick = () => {
-          const p = card.dataset.path;
-          if (card.dataset.dir === "1") browseDir(p);
-          else viewFile(p);
+        card.ondblclick = ev => {
+          ev.stopPropagation();
+          const pIdx = Number(card.dataset.pane);
+          const path = card.dataset.path;
+          if (card.dataset.dir === "1") browseDir(path, pIdx);
+          else viewFile(path);
         };
       });
-      document.getElementById("nav-status").textContent = `${filtered.length} elementos en ${navCwd}`;
+      if (idx === activePane) {
+        const dirs = filtered.filter(e => e.is_dir).length;
+        const files = filtered.length - dirs;
+        const bytes = filtered.reduce((a, b) => a + (b.size || 0), 0);
+        document.getElementById("nav-status").textContent = `${filtered.length} elementos (${dirs} carpetas, ${files} archivos · ${fmtSize(bytes)}) en ${p.cwd}`;
+      }
     }
-    async function browseDir(dirPath) {
+    async function browseDir(dirPath, paneIdx = activePane, pushHist = true) {
       const data = await fetch("/api/files?dir=" + encodeURIComponent(dirPath)).then(r => r.json());
       if (data.error) { document.getElementById("nav-status").textContent = data.error; return; }
-      navCwd = data.cwd; navParent = data.parent; navEntries = data.entries || [];
-      const parts = navCwd.split("/").filter(Boolean);
-      let acc = "";
-      document.getElementById("nav-crumbs").innerHTML = parts.map(p => {
-        acc += "/" + p; const t = acc;
-        return `<span style="color:var(--muted);">/</span><span style="cursor:pointer; color:var(--accent);" onclick="browseDir('${t}')">${p}</span>`;
-      }).join("");
-      renderNavEntries();
+      const p = panes[paneIdx];
+      p.cwd = data.cwd; p.parent = data.parent; p.entries = data.entries || [];
+      if (pushHist && p.history[p.hIdx] !== p.cwd) {
+        p.history = p.history.slice(0, p.hIdx + 1);
+        p.history.push(p.cwd);
+        p.hIdx = p.history.length - 1;
+      }
+      if (paneIdx === activePane) navCwd = p.cwd;
+      updateNavHeader();
+      renderAllPanes();
     }
-    function navUp() { if (navParent) browseDir(navParent); }
+    function navBack() { const p = panes[activePane]; if (p.hIdx > 0) { p.hIdx--; browseDir(p.history[p.hIdx], activePane, false); } }
+    function navFwd() { const p = panes[activePane]; if (p.hIdx < p.history.length - 1) { p.hIdx++; browseDir(p.history[p.hIdx], activePane, false); } }
+    function navUp() { const p = panes[activePane]; if (p.parent) browseDir(p.parent, activePane); else document.getElementById("nav-status").textContent = "Ya estás en la raíz permitida (" + p.cwd + ")"; }
     function navClip(mode) { if (!currentFilePath) return; clipboard = { mode, path: currentFilePath }; document.getElementById("file-cur").textContent = `${mode === "copy" ? "Copiado" : "Cortado"}: ${currentFilePath.split("/").pop()}`; }
     async function navPaste() {
       if (!clipboard) return;
       const base = clipboard.path.split("/").pop();
-      let dst = navCwd.replace(/\/$/, "") + "/" + base;
-      if (clipboard.mode === "copy" && dst === clipboard.path) dst = navCwd.replace(/\/$/, "") + "/copy_" + base;
+      let dst = panes[activePane].cwd.replace(/\/$/, "") + "/" + base;
+      if (clipboard.mode === "copy" && dst === clipboard.path) dst = panes[activePane].cwd.replace(/\/$/, "") + "/copy_" + base;
       const ep = clipboard.mode === "copy" ? "/api/file/copy" : "/api/file/move";
       await fetch(ep, { method: "POST", headers: { "Content-Type": "application/json", "X-WOS-Token": WOS_TOKEN }, body: JSON.stringify({ src: clipboard.path, dst }) });
       if (clipboard.mode === "cut") clipboard = null;
-      browseDir(navCwd);
+      browseDir(panes[activePane].cwd, activePane, false);
+    }
+    async function transferToOtherPane(mode) {
+      if (!navSplit || !currentFilePath) return;
+      const dstPane = activePane === 0 ? 1 : 0;
+      const base = currentFilePath.split("/").pop();
+      const dst = panes[dstPane].cwd.replace(/\/$/, "") + "/" + base;
+      const ep = mode === "copy" ? "/api/file/copy" : "/api/file/move";
+      await fetch(ep, { method: "POST", headers: { "Content-Type": "application/json", "X-WOS-Token": WOS_TOKEN }, body: JSON.stringify({ src: currentFilePath, dst }) });
+      browseDir(panes[dstPane].cwd, dstPane, false);
+      if (mode === "move") browseDir(panes[activePane].cwd, activePane, false);
     }
     function wosDialog({ title, placeholder, defaultValue = "", confirmOnly = false }) {
       return new Promise(resolve => {
@@ -964,40 +1708,44 @@
       const oldName = currentFilePath.split("/").pop();
       const name = await wosDialog({ title: `Renombrar ${oldName}`, defaultValue: oldName });
       if (!name || /[\\/]/.test(name)) return;
-      const dst = navCwd.replace(/\/$/, "") + "/" + name.trim();
+      const dst = panes[activePane].cwd.replace(/\/$/, "") + "/" + name.trim();
       await fetch("/api/file/move", { method: "POST", headers: { "Content-Type": "application/json", "X-WOS-Token": WOS_TOKEN }, body: JSON.stringify({ src: currentFilePath, dst }) });
       currentFilePath = dst;
-      browseDir(navCwd);
+      browseDir(panes[activePane].cwd, activePane, false);
     }
     async function navNewFile() {
-      const name = await wosDialog({ title: `Nuevo archivo en ${navCwd}`, placeholder: "ejemplo.py" });
+      const cwd = panes[activePane].cwd;
+      const name = await wosDialog({ title: `Nuevo archivo en ${cwd}`, placeholder: "ejemplo.py" });
       if (!name || /[\\/]/.test(name)) return;
-      const full = navCwd.replace(/\/$/, "") + "/" + name.trim();
+      const full = cwd.replace(/\/$/, "") + "/" + name.trim();
       await fetch("/api/file/save", { method: "POST", headers: { "Content-Type": "application/json", "X-WOS-Token": WOS_TOKEN }, body: JSON.stringify({ path: full, content: "# Nuevo archivo en wOS\n" }) });
-      await browseDir(navCwd); await viewFile(full);
+      await browseDir(cwd, activePane, false); await viewFile(full);
     }
     async function navMkdir() {
-      const name = await wosDialog({ title: `Nueva carpeta en ${navCwd}`, placeholder: "mi_carpeta" });
+      const cwd = panes[activePane].cwd;
+      const name = await wosDialog({ title: `Nueva carpeta en ${cwd}`, placeholder: "mi_carpeta" });
       if (!name || /[\\/]/.test(name)) return;
-      await fetch("/api/file/mkdir", { method: "POST", headers: { "Content-Type": "application/json", "X-WOS-Token": WOS_TOKEN }, body: JSON.stringify({ path: navCwd.replace(/\/$/, "") + "/" + name.trim() }) });
-      browseDir(navCwd);
+      await fetch("/api/file/mkdir", { method: "POST", headers: { "Content-Type": "application/json", "X-WOS-Token": WOS_TOKEN }, body: JSON.stringify({ path: cwd.replace(/\/$/, "") + "/" + name.trim() }) });
+      browseDir(cwd, activePane, false);
     }
     async function deleteCurFile() {
       if (!currentFilePath) return;
       const ok = await wosDialog({ title: `¿Eliminar ${currentFilePath.split("/").pop()}?`, confirmOnly: true });
       if (!ok) return;
       const res = await fetch("/api/file/delete", { method: "POST", headers: { "Content-Type": "application/json", "X-WOS-Token": WOS_TOKEN }, body: JSON.stringify({ path: currentFilePath }) }).then(r => r.json());
-      if (res.ok) { currentFilePath = ""; document.getElementById("file-cur").textContent = "Eliminado"; document.getElementById("file-view").value = ""; browseDir(navCwd); }
+      if (res.ok) { currentFilePath = ""; document.getElementById("file-cur").textContent = "Eliminado"; document.getElementById("file-view").value = ""; browseDir(panes[activePane].cwd, activePane, false); }
     }
     function openCwdInTerm() {
       focusWin("win-term");
       if (window.wosTermWs && window.wosTermWs.readyState === 1) {
-        window.wosTermWs.send(`cd '${navCwd.replace(/'/g, "'\\''")}'\r`);
+        window.wosTermWs.send(`cd '${panes[activePane].cwd.replace(/'/g, "'\\''")}'\r`);
       }
     }
-    async function viewFile(path) {
+    async function viewFile(path, entryObj = null) {
       currentFilePath = path;
       document.getElementById("file-cur").textContent = path;
+      const entry = entryObj || panes[activePane].entries.find(x => x.path === path);
+      if (entry) document.getElementById("file-meta").innerHTML = `<strong>Archivo ${entry.ext || "texto"}</strong> · ${fmtSize(entry.size)}<br/>Permisos: <code>${entry.mode_str}</code> · ${fmtDate(entry.modified_epoch)}`;
       const isImg = /\.(png|svg|gif|jpe?g)$/i.test(path);
       const imgEl = document.getElementById("file-img");
       const txtEl = document.getElementById("file-view");
@@ -1011,7 +1759,7 @@
         const data = await fetch("/api/file?path=" + encodeURIComponent(path)).then(r => r.json());
         txtEl.value = data.content || "";
       }
-      renderNavEntries();
+      renderAllPanes();
     }
     async function saveFile() {
       if (!currentFilePath) return;
@@ -1046,9 +1794,28 @@
       await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json", "X-WOS-Token": WOS_TOKEN }, body: JSON.stringify({ profile: name }) });
     }
 
-    /* Real xterm.js + Rust PTY WebSocket Terminal */
-    function initRealTerminal() {
-      if (typeof Terminal === "undefined") return;
+    /* Evolved GNOME Terminator Replica (Recursive Splits, Tabs, Zoom, Broadcast Input, Rust PTY) */
+    let termTabSeq = 1, termPaneSeq = 1, termBroadcast = false, termZoomed = false;
+    const termTabs = [];
+    let activeTermTabId = null;
+
+    function createTermPane() {
+      const id = termPaneSeq++;
+      const el = document.createElement("div");
+      el.className = "term-pane";
+      el.dataset.paneId = id;
+      el.style.cssText = "flex:1; display:flex; flex-direction:column; min-width:0; min-height:0; border:1px solid rgba(249,115,22,0.45); border-radius:6px; overflow:hidden; background:#1b0c16;";
+
+      const hdr = document.createElement("div");
+      hdr.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:2px 8px; font-size:10px; background:rgba(124,45,18,0.45); color:#fed7aa; user-select:none;";
+      hdr.innerHTML = `<span>zsh · jonathan · PTY #${id}</span><span style="cursor:pointer; font-weight:700;" title="Cerrar panel">×</span>`;
+      hdr.querySelector("span:last-child").onclick = ev => { ev.stopPropagation(); closeTermPaneById(id); };
+
+      const host = document.createElement("div");
+      host.style.cssText = "flex:1; min-height:0; overflow:hidden; padding:3px;";
+      el.appendChild(hdr);
+      el.appendChild(host);
+
       const term = new Terminal({
         cursorBlink: true,
         fontSize: 13,
@@ -1057,25 +1824,169 @@
       });
       const fitAddon = new FitAddon.FitAddon();
       term.loadAddon(fitAddon);
-      term.open(document.getElementById("xterm-box"));
-      fitAddon.fit();
-      window.wosTerm = term;
-      window.wosFit = fitAddon;
+      term.open(host);
 
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
       const ws = new WebSocket(`${proto}//${location.host}/ws/terminal?token=${encodeURIComponent(WOS_TOKEN)}`);
-      window.wosTermWs = ws;
+      const pane = { id, el, hdr, host, term, fitAddon, ws };
+
       ws.onopen = () => {
         fitAddon.fit();
         ws.send(JSON.stringify({ type: "resize", cols: term.cols, rows: term.rows }));
       };
       ws.onmessage = ev => term.write(ev.data);
       ws.onclose = () => term.writeln("\r\n[wOS PTY session closed]");
-      term.onData(d => { if (ws.readyState === 1) ws.send(d); });
-
+      term.onData(d => {
+        if (termBroadcast) {
+          const tab = termTabs.find(t => t.id === activeTermTabId);
+          (tab?.panes || []).forEach(p => { if (p.ws.readyState === 1) p.ws.send(d); });
+        } else if (ws.readyState === 1) {
+          ws.send(d);
+        }
+      });
+      el.addEventListener("mousedown", () => setActiveTermPane(id));
       new ResizeObserver(() => {
         fitAddon.fit();
         if (ws.readyState === 1) ws.send(JSON.stringify({ type: "resize", cols: term.cols, rows: term.rows }));
+      }).observe(host);
+
+      return pane;
+    }
+
+    function setActiveTermPane(paneId) {
+      const tab = termTabs.find(t => t.id === activeTermTabId);
+      if (!tab) return;
+      tab.activePaneId = paneId;
+      tab.panes.forEach(p => {
+        const act = p.id === paneId;
+        p.el.style.borderColor = act ? "#f97316" : "rgba(148,163,184,0.22)";
+        p.hdr.style.background = act ? "rgba(194,65,12,0.75)" : "rgba(30,41,59,0.7)";
+        if (act) {
+          window.wosTerm = p.term;
+          window.wosFit = p.fitAddon;
+          window.wosTermWs = p.ws;
+        }
+      });
+    }
+
+    function renderTermTabs() {
+      const bar = document.getElementById("term-tabs");
+      if (!bar) return;
+      bar.innerHTML = termTabs.map(t => `
+        <div class="tab-pill ${t.id === activeTermTabId ? "active" : ""}" onclick="switchTermTab(${t.id})">
+          <span>${t.title} (${t.panes.length})</span>
+          ${termTabs.length > 1 ? `<span onclick="closeTermTab(event,${t.id})" style="color:var(--muted);">×</span>` : ""}
+        </div>
+      `).join("") + `<button class="sys-btn" onclick="newTermTab()" title="Nueva pestaña Terminator">+</button>`;
+    }
+
+    function newTermTab() {
+      const pane = createTermPane();
+      const tab = { id: termTabSeq++, title: `Terminal ${termTabSeq - 1}`, panes: [pane], activePaneId: pane.id, rootEl: pane.el };
+      termTabs.push(tab);
+      switchTermTab(tab.id);
+    }
+
+    function switchTermTab(tabId) {
+      activeTermTabId = tabId;
+      termZoomed = false;
+      const box = document.getElementById("xterm-box");
+      box.innerHTML = "";
+      const tab = termTabs.find(t => t.id === tabId);
+      if (tab) {
+        box.appendChild(tab.rootEl);
+        tab.panes.forEach(p => { p.el.style.display = "flex"; });
+        setActiveTermPane(tab.activePaneId);
+        setTimeout(() => tab.panes.forEach(p => p.fitAddon.fit()), 30);
+      }
+      renderTermTabs();
+    }
+
+    function closeTermTab(e, tabId) {
+      e.stopPropagation();
+      const idx = termTabs.findIndex(t => t.id === tabId);
+      if (idx < 0 || termTabs.length <= 1) return;
+      termTabs[idx].panes.forEach(p => { try { p.ws.close(); p.term.dispose(); } catch {} });
+      termTabs.splice(idx, 1);
+      if (activeTermTabId === tabId) switchTermTab(termTabs[0].id);
+      else renderTermTabs();
+    }
+
+    function termSplit(dir) {
+      const tab = termTabs.find(t => t.id === activeTermTabId);
+      if (!tab) return;
+      if (termZoomed) termToggleZoom();
+      const activePane = tab.panes.find(p => p.id === tab.activePaneId) || tab.panes[0];
+      const newPane = createTermPane();
+      tab.panes.push(newPane);
+
+      const splitWrap = document.createElement("div");
+      splitWrap.style.cssText = `flex:1; display:flex; flex-direction:${dir === "col" ? "column" : "row"}; gap:4px; min-width:0; min-height:0;`;
+      const parent = activePane.el.parentElement;
+      if (parent === document.getElementById("xterm-box")) {
+        tab.rootEl = splitWrap;
+      }
+      parent.replaceChild(splitWrap, activePane.el);
+      splitWrap.appendChild(activePane.el);
+      splitWrap.appendChild(newPane.el);
+
+      setActiveTermPane(newPane.id);
+      renderTermTabs();
+      setTimeout(() => tab.panes.forEach(p => p.fitAddon.fit()), 40);
+    }
+
+    function closeTermPaneById(paneId) {
+      const tab = termTabs.find(t => t.id === activeTermTabId);
+      if (!tab || tab.panes.length <= 1) return;
+      const idx = tab.panes.findIndex(p => p.id === paneId);
+      if (idx < 0) return;
+      const pane = tab.panes[idx];
+      try { pane.ws.close(); pane.term.dispose(); } catch {}
+      const parent = pane.el.parentElement;
+      pane.el.remove();
+      tab.panes.splice(idx, 1);
+      if (parent && parent !== document.getElementById("xterm-box") && parent.children.length === 1) {
+        const survivor = parent.firstElementChild;
+        const grand = parent.parentElement;
+        if (grand === document.getElementById("xterm-box")) tab.rootEl = survivor;
+        grand.replaceChild(survivor, parent);
+      }
+      setActiveTermPane(tab.panes[0].id);
+      renderTermTabs();
+      setTimeout(() => tab.panes.forEach(p => p.fitAddon.fit()), 40);
+    }
+    function termCloseActivePane() {
+      const tab = termTabs.find(t => t.id === activeTermTabId);
+      if (tab) closeTermPaneById(tab.activePaneId);
+    }
+    function termToggleZoom() {
+      const tab = termTabs.find(t => t.id === activeTermTabId);
+      if (!tab) return;
+      termZoomed = !termZoomed;
+      document.getElementById("btn-term-zoom").style.borderColor = termZoomed ? "var(--accent)" : "var(--glass-border)";
+      tab.panes.forEach(p => {
+        p.el.style.display = (!termZoomed || p.id === tab.activePaneId) ? "flex" : "none";
+      });
+      setTimeout(() => tab.panes.forEach(p => p.fitAddon.fit()), 30);
+    }
+    function termToggleBroadcast() {
+      termBroadcast = !termBroadcast;
+      const btn = document.getElementById("btn-term-bcast");
+      btn.textContent = termBroadcast ? "📡 Broadcast: TODOS" : "📡 Broadcast: OFF";
+      btn.style.borderColor = termBroadcast ? "var(--err)" : "var(--glass-border)";
+      btn.style.color = termBroadcast ? "#fca5a5" : "var(--text)";
+    }
+
+    /* Real xterm.js + Rust PTY WebSocket Terminal (Terminator Engine) */
+    function initRealTerminal() {
+      if (typeof Terminal === "undefined") return;
+      newTermTab();
+      new ResizeObserver(() => {
+        const tab = termTabs.find(t => t.id === activeTermTabId);
+        tab?.panes.forEach(p => {
+          p.fitAddon.fit();
+          if (p.ws.readyState === 1) p.ws.send(JSON.stringify({ type: "resize", cols: p.term.cols, rows: p.term.rows }));
+        });
       }).observe(document.getElementById("win-term"));
     }
     initRealTerminal();
@@ -1120,8 +2031,13 @@
     }
     function shiftCalMonth(delta) { calDate.setMonth(calDate.getMonth() + delta); renderCalendar(); }
 
-    window.addEventListener("click", () => { hideCtx(); hidePower(); document.getElementById("cal-popup").style.display = "none"; });
+    window.addEventListener("click", () => { hideCtx(); hidePower(); document.getElementById("cal-popup").style.display = "none"; const sp = document.getElementById("br-shields-pop"); if (sp) sp.style.display = "none"; });
     window.addEventListener("keydown", e => {
+      if (e.key === "Meta" || ((e.altKey || e.ctrlKey) && e.code === "Space")) {
+        e.preventDefault();
+        toggleLaunchpad();
+        return;
+      }
       if (e.key === "Escape") { hideCtx(); hidePower(); document.getElementById("launchpad").style.display = "none"; return; }
       const calcWin = document.getElementById("win-calc");
       if (!calcWin.classList.contains("hidden") && Number(calcWin.style.zIndex || 0) === zTop && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
@@ -1130,6 +2046,118 @@
         else if (e.key === "Enter") { e.preventDefault(); calcEval(); }
       }
     });
+    /* Evolved LibreOffice Suite Replica (Writer + Calc Spreadsheet + Impress Slides in Rust) */
+    const officeSheetData = { A1: "100", B1: "250", C1: "=A1+B1", A2: "40", B2: "60", C2: "=SUM(A1:A2)" };
+    let officeSelCell = "A1";
+    const officeSlides = [
+      { title: "wOS 0.1.0 — Universo Binario", body: "Sistema operativo construido desde cero en Rust + Python 3.15.3." },
+      { title: "Suite REA Nativa", body: "Dolphin, Brave, Terminator, Calc, Notepad++, App Center, Quick Settings y Office." }
+    ];
+    let officeActiveSlide = 0;
+
+    function openOffice() { focusWin("win-office"); renderOfficeSheet(); renderOfficeSlides(); }
+    function setOfficeApp(app) {
+      ["writer","calc","impress"].forEach(a => {
+        document.getElementById("off-tab-" + a).style.borderColor = a === app ? "var(--accent)" : "var(--glass-border)";
+        document.getElementById("off-" + a).style.display = a === app ? (a === "impress" ? "flex" : "flex") : "none";
+      });
+      if (app === "calc") renderOfficeSheet();
+      if (app === "impress") renderOfficeSlides();
+    }
+    async function officeSaveWriter() {
+      const html = document.getElementById("off-doc").innerHTML;
+      const r = await fetch("/api/file/save", {
+        method: "POST", headers: { "Content-Type": "application/json", "X-WOS-Token": WOS_TOKEN },
+        body: JSON.stringify({ path: "/opt/wos/wos_office_doc.html", content: html })
+      }).then(x => x.json());
+      document.getElementById("off-status").textContent = r.ok ? "Guardado en /opt/wos/wos_office_doc.html ✓" : ("Error: " + r.error);
+    }
+    function officeExportWriter() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([document.getElementById("off-doc").innerHTML], { type: "text/html" }));
+      a.download = "wos-writer.html"; a.click();
+    }
+    async function evalSheetCell(raw) {
+      if (!raw || !raw.startsWith("=")) return raw || "";
+      let expr = raw.slice(1).trim();
+      expr = expr.replace(/SUM\(([A-F])(\d+):([A-F])(\d+)\)/gi, (_, c1, r1, c2, r2) => {
+        let sum = 0;
+        for (let c = c1.toUpperCase().charCodeAt(0); c <= c2.toUpperCase().charCodeAt(0); c++) {
+          for (let r = Number(r1); r <= Number(r2); r++) {
+            const v = parseFloat(officeSheetData[String.fromCharCode(c) + r] || "0");
+            if (!isNaN(v)) sum += v;
+          }
+        }
+        return String(sum);
+      });
+      expr = expr.replace(/\b([A-F][1-9]|A10)\b/g, m => {
+        const v = officeSheetData[m] || "0";
+        return v.startsWith("=") ? "0" : (parseFloat(v) || 0);
+      });
+      try {
+        const res = await fetch("/api/calc", {
+          method: "POST", headers: { "Content-Type": "application/json", "X-WOS-Token": WOS_TOKEN },
+          body: JSON.stringify({ expr })
+        }).then(x => x.json());
+        return res.ok ? String(res.result) : "#ERR";
+      } catch { return "#ERR"; }
+    }
+    async function renderOfficeSheet() {
+      const cols = ["A","B","C","D","E","F"];
+      let html = `<table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr><th style="width:36px;padding:5px;border:1px solid var(--glass-border);background:rgba(15,23,42,0.8);"></th>` +
+        cols.map(c => `<th style="padding:5px;border:1px solid var(--glass-border);background:rgba(15,23,42,0.8);">${c}</th>`).join("") + `</tr></thead><tbody>`;
+      for (let r = 1; r <= 10; r++) {
+        html += `<tr><td style="text-align:center;color:var(--muted);border:1px solid var(--glass-border);background:rgba(15,23,42,0.6);">${r}</td>`;
+        for (const c of cols) {
+          const ref = c + r, raw = officeSheetData[ref] || "";
+          const val = raw.startsWith("=") ? await evalSheetCell(raw) : raw;
+          html += `<td onclick="selectOfficeCell('${ref}')" style="padding:5px 8px;border:1px solid ${officeSelCell === ref ? 'var(--accent)' : 'var(--glass-border)'};cursor:pointer;min-width:90px;">${val}</td>`;
+        }
+        html += `</tr>`;
+      }
+      document.getElementById("off-sheet").innerHTML = html + `</tbody></table>`;
+    }
+    function selectOfficeCell(ref) {
+      officeSelCell = ref;
+      document.getElementById("off-cell-ref").textContent = ref;
+      document.getElementById("off-formula-bar").value = officeSheetData[ref] || "";
+      renderOfficeSheet();
+    }
+    function applyOfficeFormula() {
+      officeSheetData[officeSelCell] = document.getElementById("off-formula-bar").value;
+      renderOfficeSheet();
+    }
+    function officeExportCsv() {
+      const cols = ["A","B","C","D","E","F"];
+      const csv = Array.from({ length: 10 }, (_, i) => cols.map(c => officeSheetData[c + (i + 1)] || "").join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "wos-calc.csv"; a.click();
+    }
+    function renderOfficeSlides() {
+      document.getElementById("off-slides-list").innerHTML = officeSlides.map((s, i) => `
+        <div class="card" style="padding:8px; cursor:pointer; border-color:${i === officeActiveSlide ? 'var(--accent)' : 'var(--glass-border)'};" onclick="officeSelectSlide(${i})">
+          <div style="font-size:11px;font-weight:700;">#${i + 1} ${s.title}</div>
+        </div>
+      `).join("");
+      const cur = officeSlides[officeActiveSlide];
+      if (cur) {
+        document.getElementById("off-slide-title").value = cur.title;
+        document.getElementById("off-slide-body").value = cur.body;
+        document.getElementById("off-slide-preview").innerHTML = `<h2 style="margin:0 0 10px 0;color:#38bdf8;">${cur.title}</h2><p style="font-size:16px;line-height:1.6;margin:0;">${cur.body}</p>`;
+      }
+    }
+    function officeSelectSlide(i) { officeActiveSlide = i; renderOfficeSlides(); }
+    function officeAddSlide() { officeSlides.push({ title: "Nueva Diapositiva", body: "Contenido..." }); officeActiveSlide = officeSlides.length - 1; renderOfficeSlides(); }
+    function officeUpdateSlide() {
+      const cur = officeSlides[officeActiveSlide];
+      if (!cur) return;
+      cur.title = document.getElementById("off-slide-title").value;
+      cur.body = document.getElementById("off-slide-body").value;
+      renderOfficeSlides();
+    }
+    function officePresent() { maxWin("win-office"); }
+
     function dismissSplash() {
       const sp = document.getElementById("boot-splash");
       if (!sp) return;

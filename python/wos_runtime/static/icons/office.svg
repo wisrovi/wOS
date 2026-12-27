@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="offBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="offGloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="15" fill="url(#offBg)"/>
+  <path d="M18 14h20l10 10v26a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" fill="#f8fafc" fill-opacity="0.95"/>
+  <path d="M38 14l10 10H38V14z" fill="#93c5fd"/>
+  <rect x="20" y="29" width="22" height="3.5" rx="1.5" fill="#2563eb"/>
+  <rect x="20" y="36" width="16" height="3.5" rx="1.5" fill="#10b981"/>
+  <rect x="20" y="43" width="20" height="3.5" rx="1.5" fill="#f97316"/>
+  <rect x="6" y="6" width="52" height="24" rx="12" fill="url(#offGloss)"/>
+</svg>

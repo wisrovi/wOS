@@ -1,5 +1,6 @@
 mod calc;
 mod files;
+mod net;
 mod pty;
 
 use serde_json::{json, Value};
@@ -30,6 +31,7 @@ fn embedded_icon(route: &str) -> Option<&'static [u8]> {
         "/static/icons/packages.svg" => Some(include_bytes!("../../../python/wos_runtime/static/icons/packages.svg")),
         "/static/icons/calc.svg" => Some(include_bytes!("../../../python/wos_runtime/static/icons/calc.svg")),
         "/static/icons/notes.svg" => Some(include_bytes!("../../../python/wos_runtime/static/icons/notes.svg")),
+        "/static/icons/office.svg" => Some(include_bytes!("../../../python/wos_runtime/static/icons/office.svg")),
         "/static/icons/refresh.svg" => Some(include_bytes!("../../../python/wos_runtime/static/icons/refresh.svg")),
         _ => None,
     }
@@ -111,66 +113,7 @@ fn notes_path() -> String {
 }
 
 fn strip_scripts_for_iframe(html: &str, base_url: &str) -> String {
-    let lower = html.to_ascii_lowercase();
-    let mut cleaned = String::with_capacity(html.len());
-    let mut pos = 0;
-    while let Some(s) = lower[pos..].find("<script") {
-        let abs = pos + s;
-        cleaned.push_str(&html[pos..abs]);
-        if let Some(e) = lower[abs..].find("</script>") {
-            pos = abs + e + 9;
-        } else {
-            break;
-        }
-    }
-    cleaned.push_str(&html[pos..]);
-    // Also neutralize inline on*= event attributes so sandboxed iframe produces 0 console errors
-    let mut no_inline = String::with_capacity(cleaned.len());
-    let mut bytes_pos = 0;
-    let c_bytes = cleaned.as_bytes();
-    while bytes_pos < c_bytes.len() {
-        if c_bytes[bytes_pos..].len() >= 4
-            && c_bytes[bytes_pos].is_ascii_whitespace()
-            && (c_bytes[bytes_pos + 1] == b'o' || c_bytes[bytes_pos + 1] == b'O')
-            && (c_bytes[bytes_pos + 2] == b'n' || c_bytes[bytes_pos + 2] == b'N')
-            && c_bytes[bytes_pos + 3].is_ascii_alphabetic()
-        {
-            if let Some(eq_rel) = cleaned[bytes_pos..].find('=') {
-                let attr_name = &cleaned[bytes_pos + 1..bytes_pos + eq_rel];
-                if attr_name.len() <= 20 && attr_name.bytes().all(|b| b.is_ascii_alphabetic()) {
-                    let after_eq = bytes_pos + eq_rel + 1;
-                    let trimmed_start = cleaned[after_eq..].find(|c: char| !c.is_ascii_whitespace()).map(|i| after_eq + i).unwrap_or(after_eq);
-                    if trimmed_start < c_bytes.len() && (c_bytes[trimmed_start] == b'"' || c_bytes[trimmed_start] == b'\'') {
-                        let q = c_bytes[trimmed_start] as char;
-                        if let Some(end_q) = cleaned[trimmed_start + 1..].find(q) {
-                            no_inline.push(' ');
-                            bytes_pos = trimmed_start + 1 + end_q + 1;
-                            continue;
-                        }
-                    }
-                }
-            }
-        }
-        let ch = cleaned[bytes_pos..].chars().next().unwrap();
-        no_inline.push(ch);
-        bytes_pos += ch.len_utf8();
-    }
-    let base_tag = format!("<base href=\"{base_url}\" target=\"_blank\">");
-    let c_lower = no_inline.to_ascii_lowercase();
-    let mut out = if let Some(h) = c_lower.find("<head") {
-        if let Some(gt) = c_lower[h..].find('>') {
-            let insert_at = h + gt + 1;
-            format!("{}{}{}", &no_inline[..insert_at], base_tag, &no_inline[insert_at..])
-        } else {
-            format!("{base_tag}{no_inline}")
-        }
-    } else {
-        format!("{base_tag}{no_inline}")
-    };
-    if !out.to_ascii_lowercase().trim_start().starts_with("<!doctype") {
-        out = format!("<!DOCTYPE html>\n{out}");
-    }
-    out
+    wos_browser::apply_brave_shields(html, base_url).0
 }
 
 fn handle_client(mut stream: TcpStream, token: &str) {
@@ -343,6 +286,35 @@ fn handle_client(mut stream: TcpStream, token: &str) {
                 let pkgs = wos_pkg::list_packages();
                 send_json(&mut stream, "200 OK", &json!({"packages": pkgs}));
             }
+            "/api/net/status" => {
+                let st = net::get_quick_status();
+                send_json(&mut stream, "200 OK", &serde_json::to_value(st).unwrap());
+            }
+            "/api/search" => {
+                let q = query_param(full_path, "q").unwrap_or_default().to_ascii_lowercase();
+                let mut hits: Vec<Value> = Vec::new();
+                if !q.is_empty() {
+                    for p in wos_pkg::search_packages(&q) {
+                        hits.push(json!({"kind": "package", "title": p.name, "subtitle": p.description, "target": p.name}));
+                    }
+                    if let Ok(listing) = files::list_directory("/opt/wos") {
+                        for e in listing.entries {
+                            if e.name.to_ascii_lowercase().contains(&q) {
+                                hits.push(json!({"kind": if e.is_dir { "folder" } else { "file" }, "title": e.name, "subtitle": e.path, "target": e.path}));
+                            }
+                        }
+                    }
+                    if let Ok(listing) = files::list_directory("/opt/wos/profiles") {
+                        for e in listing.entries {
+                            if e.name.to_ascii_lowercase().contains(&q) {
+                                hits.push(json!({"kind": "profile", "title": e.name, "subtitle": e.path, "target": e.path}));
+                            }
+                        }
+                    }
+                }
+                hits.truncate(8);
+                send_json(&mut stream, "200 OK", &json!({"results": hits}));
+            }
             "/api/browse/raw" => {
                 let raw_url = query_param(full_path, "url").unwrap_or_default();
                 match wos_browser::validate_url(&raw_url) {
@@ -382,7 +354,18 @@ fn handle_client(mut stream: TcpStream, token: &str) {
             "/api/calc" => {
                 let expr = body.get("expr").and_then(|v| v.as_str()).unwrap_or("");
                 match calc::eval_expr(expr) {
-                    Ok(res) => send_json(&mut stream, "200 OK", &json!({"ok": true, "result": res})),
+                    Ok(res) => {
+                        let (hex, oct, bin) = calc::format_bases(res);
+                        send_json(&mut stream, "200 OK", &json!({"ok": true, "result": res, "hex": hex, "oct": oct, "bin": bin}));
+                    }
+                    Err(e) => send_json(&mut stream, "400 Bad Request", &json!({"ok": false, "error": e})),
+                }
+            }
+            "/api/net/wifi/connect" => {
+                let ssid = body.get("ssid").and_then(|v| v.as_str()).unwrap_or("");
+                let password = body.get("password").and_then(|v| v.as_str()).unwrap_or("");
+                match net::connect_wifi(ssid, password) {
+                    Ok(msg) => send_json(&mut stream, "200 OK", &json!({"ok": true, "message": msg})),
                     Err(e) => send_json(&mut stream, "400 Bad Request", &json!({"ok": false, "error": e})),
                 }
             }
@@ -479,9 +462,9 @@ fn handle_client(mut stream: TcpStream, token: &str) {
                 let src = body.get("src").and_then(|v| v.as_str()).unwrap_or("");
                 let dst = body.get("dst").and_then(|v| v.as_str()).unwrap_or("");
                 match (files::resolve_safe_path(src), files::resolve_safe_path(dst)) {
-                    (Some(s), Some(d)) if s.is_file() => match fs::copy(&s, &d) {
-                        Ok(_) => send_json(&mut stream, "200 OK", &json!({"ok": true})),
-                        Err(e) => send_json(&mut stream, "400 Bad Request", &json!({"ok": false, "error": e.to_string()})),
+                    (Some(s), Some(d)) if s.exists() => match files::copy_path(&s, &d) {
+                        Ok(()) => send_json(&mut stream, "200 OK", &json!({"ok": true})),
+                        Err(e) => send_json(&mut stream, "400 Bad Request", &json!({"ok": false, "error": e})),
                     },
                     _ => send_json(&mut stream, "403 Forbidden", &json!({"error": "Invalid source or destination"})),
                 }

@@ -6,16 +6,29 @@ fn print_help() {
         "wOS CLI v{} — Rust + Python 3.15.3 Operating System\n\
          Author: William Steve Rodriguez Villamizar (Wisrovi)\n\n\
          USAGE:\n\
+           wos fetch                  Show wOS ASCII logo + live MOTD hardware info\n\
            wos hw scan [--json]       Scan all hardware and bound Linux kernel drivers\n\
            wos hw check               Verify readiness for MLOps, Audio DSP, IoT, and Network\n\
-           wos fetch                  Show wOS ASCII logo + live Ubuntu-style MOTD/fastfetch info\n\
            wos status                 Show OS, Python 3.15.3, and driver summary\n\
            wos projects               List registered Wisrovi project profiles\n\
            wos run <profile>          Validate drivers and run a Wisrovi project profile\n\
            wos mcp                    Start the wos-mcp stdio server for LLM agents\n\
            wos info                   Show Desktop GUI & SSH access endpoints\n\
            wos install --plan <disk>  Preview A/B bare-metal partition layout for <disk>\n\
-           wos version                Show wOS version\n",
+           wos version                Show wOS version\n\n\
+         UBUNTU -> wOS (Comandos de siempre con superpoderes Rust/Go):\n\
+           ls / ll / la / tree  -> eza (colores, Git y arbol)\n\
+           cat                  -> bat (sintaxis + numeros de linea)\n\
+           top / htop           -> btm (monitor CPU/RAM/Red)\n\
+           df / du              -> duf / dust (uso visual de discos y carpetas)\n\
+           grep / jq / ping     -> rg / jaq / gping (busqueda, JSON y grafica)\n\
+           nano                 -> edit (editor TUI moderno)\n\
+           Ctrl+R / Ctrl+T      -> fzf (busqueda difusa en historial y archivos)\n\n\
+         NUEVOS EN wOS:\n\
+           files  (broot)       -> Explorador interactivo en arbol\n\
+           panel  (wos-tui)     -> Panel TUI de Hardware, App Center y Navegador\n\
+           split  (zellij)      -> Terminal multipanel\n\
+           gitui / xh           -> Cliente Git TUI / Cliente HTTP moderno\n",
         env!("CARGO_PKG_VERSION")
     );
 }

@@ -146,26 +146,33 @@ RUN set -e; mkdir -p /tmp/rusttools; cd /tmp/rusttools; \
     curl -fsSL https://github.com/microsoft/edit/releases/download/v2.1.0/edit-2.1.0-x86_64-linux-gnu.tar.gz | tar -xz && install -m 755 edit /rootfs/usr/local/bin/edit; \
     curl -fsSL https://github.com/zellij-org/zellij/releases/download/v0.46.2/zellij-no-web-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 zellij /rootfs/usr/local/bin/zellij; \
     curl -fsSL https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 bat-v0.27.0-x86_64-unknown-linux-musl/bat /rootfs/usr/local/bin/bat; \
-    curl -fsSL https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 ripgrep-16.0.0-x86_64-unknown-linux-musl/rg /rootfs/usr/local/bin/rg; \
+    curl -fsSL https://github.com/BurntSushi/ripgrep/releases/download/14.1.1/ripgrep-14.1.1-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 ripgrep-14.1.1-x86_64-unknown-linux-musl/rg /rootfs/usr/local/bin/rg; \
     curl -fsSL https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 fd-v10.5.2-x86_64-unknown-linux-musl/fd /rootfs/usr/local/bin/fd; \
     curl -fsSL https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 zoxide /rootfs/usr/local/bin/zoxide; \
     curl -fsSL https://github.com/ClementTsang/bottom/releases/download/0.16.1/bottom_x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 btm /rootfs/usr/local/bin/btm; \
     curl -fsSL https://github.com/bootandy/dust/releases/download/v1.2.8/dust-v1.2.8-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 dust-v1.2.8-x86_64-unknown-linux-musl/dust /rootfs/usr/local/bin/dust; \
     curl -fsSL https://github.com/extrawurst/gitui/releases/download/v0.28.1/gitui-linux-x86_64.tar.gz | tar -xz && install -m 755 gitui /rootfs/usr/local/bin/gitui; \
     curl -fsSL https://github.com/ducaale/xh/releases/download/v0.26.3/xh-v0.26.3-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 xh-v0.26.3-x86_64-unknown-linux-musl/xh /rootfs/usr/local/bin/xh; \
+    curl -fsSL https://github.com/eza-community/eza/releases/download/v0.23.5/eza_x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 eza /rootfs/usr/local/bin/eza; \
+    curl -fsSL https://dystroy.org/broot/download/x86_64-unknown-linux-musl/broot -o broot && install -m 755 broot /rootfs/usr/local/bin/broot; \
+    curl -fsSL https://github.com/muesli/duf/releases/download/v0.9.1/duf_0.9.1_linux_x86_64.tar.gz | tar -xz && install -m 755 duf /rootfs/usr/local/bin/duf; \
+    curl -fsSL https://github.com/junegunn/fzf/releases/download/v0.77.0/fzf-0.77.0-linux_amd64.tar.gz | tar -xz && install -m 755 fzf /rootfs/usr/local/bin/fzf; \
+    curl -fsSL https://github.com/01mf02/jaq/releases/download/v3.2.0/jaq-x86_64-unknown-linux-musl -o jaq && install -m 755 jaq /rootfs/usr/local/bin/jaq && ln -sf /usr/local/bin/jaq /rootfs/usr/local/bin/jq; \
+    curl -fsSL https://github.com/orf/gping/releases/download/gping-v1.21.0/gping-Linux-musl-x86_64.tar.gz | tar -xz && install -m 755 gping /rootfs/usr/local/bin/gping; \
     rm -rf /tmp/rusttools
 
-# 6. Install minimal Oh My Zsh (`jonathan` + autosuggestions + syntax-highlighting) into /rootfs/root
+# 6. Install minimal Oh My Zsh (`jonathan` + autosuggestions + syntax-highlighting + completions) into /rootfs/root
 RUN git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git /rootfs/root/.oh-my-zsh \
     && git clone --depth=1 https://github.com/zsh-users/zsh-autosuggestions /rootfs/root/.oh-my-zsh/custom/plugins/zsh-autosuggestions \
     && git clone --depth=1 https://github.com/zsh-users/zsh-syntax-highlighting /rootfs/root/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting \
+    && git clone --depth=1 https://github.com/zsh-users/zsh-completions /rootfs/root/.oh-my-zsh/custom/plugins/zsh-completions \
     && cp /rootfs/root/.oh-my-zsh/templates/zshrc.zsh-template /rootfs/root/.zshrc \
     && sed -i 's/^ZSH_THEME=.*/ZSH_THEME="jonathan"/' /rootfs/root/.zshrc \
-    && sed -i 's/^plugins=(git)/plugins=(git zsh-autosuggestions zsh-syntax-highlighting)/' /rootfs/root/.zshrc \
+    && sed -i 's/^plugins=(git)/plugins=(git zsh-autosuggestions zsh-syntax-highlighting zsh-completions)/' /rootfs/root/.zshrc \
     && rm -rf /rootfs/root/.oh-my-zsh/.git /rootfs/root/.oh-my-zsh/custom/plugins/*/.git \
     && find /rootfs/root/.oh-my-zsh/themes -type f ! -name 'jonathan.zsh-theme' -delete \
     && find /rootfs/root/.oh-my-zsh/plugins -mindepth 1 -maxdepth 1 ! -name 'git' -exec rm -rf {} + \
-    && printf '\nexport PATH="/usr/local/bin:/usr/bin:/bin:/sbin:/usr/sbin"\nexport LD_LIBRARY_PATH="/usr/local/lib:/lib:/lib/x86_64-linux-gnu:/usr/lib:/usr/lib/x86_64-linux-gnu"\nalias ll="ls -lah"\nalias nano="edit"\nalias cat="bat --paging=never"\nalias help="sh /opt/wos/scripts/wos-welcome.sh"\neval "$(zoxide init zsh)"\n[ -t 1 ] && sh /opt/wos/scripts/wos-welcome.sh\n' >> /rootfs/root/.zshrc
+    && printf '\nexport PATH="/usr/local/bin:/usr/bin:/bin:/sbin:/usr/sbin"\nexport LD_LIBRARY_PATH="/usr/local/lib:/lib:/lib/x86_64-linux-gnu:/usr/lib:/usr/lib/x86_64-linux-gnu"\nalias ls="eza --icons=auto --group-directories-first"\nalias ll="eza -lah --icons=auto --group-directories-first --git"\nalias la="eza -a --icons=auto --group-directories-first"\nalias tree="eza --tree --icons=auto"\nalias cat="bat --paging=never"\nalias top="btm"\nalias htop="btm"\nalias df="duf"\nalias du="dust"\nalias grep="rg"\nalias jq="jaq"\nalias ping="gping"\nalias nano="edit"\nalias files="broot"\nalias panel="wos-tui"\nalias split="zellij"\nalias help="wos help"\nalias cheat="wos help"\neval "$(fzf --zsh)" 2>/dev/null || true\neval "$(zoxide init zsh)"\n[ -t 1 ] && sh /opt/wos/scripts/wos-welcome.sh\n' >> /rootfs/root/.zshrc
 
 # 7. Populate minimal /etc identity (wOS Server) & CA certs
 RUN printf 'NAME="wOS Server"\nVERSION="0.1.0"\nID=wos-server\nVERSION_ID="0.1.0"\nPRETTY_NAME="wOS Server 0.1.0 (Headless From Scratch)"\nHOME_URL="https://wisrovi.dev"\n' > /rootfs/etc/os-release \

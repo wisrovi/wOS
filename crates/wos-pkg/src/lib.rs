@@ -44,7 +44,7 @@ pub fn builtin_catalog() -> Vec<PackageSpec> {
             category: "games-kids".to_string(),
             description: "Juego educativo interactivo Pokemon Pets / Kids de Wisrovi (instalable bajo demanda)".to_string(),
             source_type: "git".to_string(),
-            source: "https://github.com/wisrovi/wpokemon-kids.git".to_string(),
+            source: "https://github.com/wisrovi/pokemon-pets-game.git".to_string(),
         },
         PackageSpec {
             name: "suite-wisrovi".to_string(),
@@ -167,6 +167,7 @@ pub fn install_package(name: &str) -> Result<String, String> {
             return Err("git is not installed in this edition (e.g. wOS Nano). Use wOS Server or Desktop to install git packages.".to_string());
         }
         let out = Command::new("/usr/bin/git")
+            .env("GIT_TERMINAL_PROMPT", "0")
             .args(["clone", "--depth=1", &spec.source, &app_dir.to_string_lossy()])
             .output()
             .map_err(|e| {

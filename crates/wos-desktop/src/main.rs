@@ -124,7 +124,22 @@ fn strip_scripts_for_iframe(html: &str, base_url: &str) -> String {
         }
     }
     cleaned.push_str(&html[pos..]);
-    format!("<base href=\"{base_url}\" target=\"_blank\">{cleaned}")
+    let base_tag = format!("<base href=\"{base_url}\" target=\"_blank\">");
+    let c_lower = cleaned.to_ascii_lowercase();
+    let mut out = if let Some(h) = c_lower.find("<head") {
+        if let Some(gt) = c_lower[h..].find('>') {
+            let insert_at = h + gt + 1;
+            format!("{}{}{}", &cleaned[..insert_at], base_tag, &cleaned[insert_at..])
+        } else {
+            format!("{base_tag}{cleaned}")
+        }
+    } else {
+        format!("{base_tag}{cleaned}")
+    };
+    if !out.to_ascii_lowercase().trim_start().starts_with("<!doctype") {
+        out = format!("<!DOCTYPE html>\n{out}");
+    }
+    out
 }
 
 fn handle_client(mut stream: TcpStream, token: &str) {

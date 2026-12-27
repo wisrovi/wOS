@@ -162,11 +162,19 @@ pub fn install_package(name: &str) -> Result<String, String> {
 
     let mut log = String::new();
     if spec.source_type == "git" {
+        if !Path::new("/usr/bin/git").exists() {
+            let _ = fs::remove_dir_all(&app_dir);
+            return Err("git is not installed in this edition (e.g. wOS Nano). Use wOS Server or Desktop to install git packages.".to_string());
+        }
         let out = Command::new("/usr/bin/git")
             .args(["clone", "--depth=1", &spec.source, &app_dir.to_string_lossy()])
             .output()
-            .map_err(|e| format!("Failed to run git: {e}"))?;
+            .map_err(|e| {
+                let _ = fs::remove_dir_all(&app_dir);
+                format!("Failed to run git: {e}")
+            })?;
         if !out.status.success() {
+            let _ = fs::remove_dir_all(&app_dir);
             return Err(format!(
                 "git clone failed: {}",
                 String::from_utf8_lossy(&out.stderr).trim()
@@ -188,14 +196,22 @@ pub fn install_package(name: &str) -> Result<String, String> {
             log.push_str("Installed Python dependencies from requirements.txt\n");
         }
     } else if spec.source_type == "pip" {
+        if !Path::new("/usr/local/bin/pip3").exists() && !Path::new("/usr/bin/pip3").exists() {
+            let _ = fs::remove_dir_all(&app_dir);
+            return Err("pip3 is not installed in this edition (e.g. wOS Nano). Use wOS Server or Desktop to install Python packages.".to_string());
+        }
         let pkgs: Vec<&str> = spec.source.split_whitespace().collect();
         let mut args = vec!["install", "--no-cache-dir"];
         args.extend(pkgs);
         let pip = Command::new("pip3")
             .args(&args)
             .output()
-            .map_err(|e| format!("Failed to run pip3: {e}"))?;
+            .map_err(|e| {
+                let _ = fs::remove_dir_all(&app_dir);
+                format!("Failed to run pip3: {e}")
+            })?;
         if !pip.status.success() {
+            let _ = fs::remove_dir_all(&app_dir);
             return Err(format!(
                 "pip3 install failed: {}",
                 String::from_utf8_lossy(&pip.stderr).trim()

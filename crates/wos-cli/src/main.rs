@@ -102,6 +102,58 @@ fn cmd_hw_check() -> ExitCode {
     ExitCode::SUCCESS
 }
 
+fn has_python3() -> bool {
+    std::path::Path::new("/usr/local/bin/python3").exists()
+        || std::path::Path::new("/usr/bin/python3").exists()
+}
+
+fn cmd_status_rust() -> ExitCode {
+    let m = wos_hw::scan_all();
+    let profiles_dir = env::var("WOS_PROFILES_DIR").unwrap_or_else(|_| "/opt/wos/profiles".to_string());
+    let profile_count = std::fs::read_dir(&profiles_dir)
+        .map(|d| d.filter_map(Result::ok).filter(|e| e.path().extension().and_then(|s| s.to_str()) == Some("toml")).count())
+        .unwrap_or(0);
+    let summary = serde_json::json!({
+        "os": "wOS",
+        "version": env!("CARGO_PKG_VERSION"),
+        "runtime": "pure-rust-nano",
+        "architecture": m.architecture,
+        "kernel_release": m.kernel_release,
+        "active_driver_count": m.readiness.active_driver_count,
+        "gpus": m.gpus.len(),
+        "serial_devices": m.serial_devices.len(),
+        "audio_devices": m.audio_devices.len(),
+        "network_interfaces": m.network_interfaces.len(),
+        "registered_profiles": profile_count,
+    });
+    println!("{}", serde_json::to_string_pretty(&summary).unwrap_or_default());
+    ExitCode::SUCCESS
+}
+
+fn cmd_projects_rust() -> ExitCode {
+    let profiles_dir = env::var("WOS_PROFILES_DIR").unwrap_or_else(|_| "/opt/wos/profiles".to_string());
+    let Ok(entries) = std::fs::read_dir(&profiles_dir) else {
+        eprintln!("No profiles directory found at {profiles_dir}");
+        return ExitCode::from(1);
+    };
+    let mut names: Vec<String> = entries
+        .filter_map(Result::ok)
+        .filter_map(|e| {
+            let p = e.path();
+            if p.extension().and_then(|s| s.to_str()) == Some("toml") {
+                p.file_stem().map(|s| s.to_string_lossy().into_owned())
+            } else {
+                None
+            }
+        })
+        .collect();
+    names.sort();
+    for n in names {
+        println!("- {n}");
+    }
+    ExitCode::SUCCESS
+}
+
 fn run_python_module(args: &[&str]) -> ExitCode {
     let status = Command::new("python3").args(args).status();
     match status {
@@ -135,19 +187,41 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         ["hw", "check"] => cmd_hw_check(),
-        ["status"] => run_python_module(&["-m", "wos_runtime.orchestrator", "--status"]),
-        ["projects"] => run_python_module(&["-m", "wos_runtime.orchestrator", "--list"]),
+        ["status"] => {
+            if has_python3() {
+                run_python_module(&["-m", "wos_runtime.orchestrator", "--status"])
+            } else {
+                cmd_status_rust()
+            }
+        }
+        ["projects"] => {
+            if has_python3() {
+                run_python_module(&["-m", "wos_runtime.orchestrator", "--list"])
+            } else {
+                cmd_projects_rust()
+            }
+        }
         ["run", profile] => run_python_module(&["-m", "wos_runtime.orchestrator", "--run", profile]),
         ["mcp"] => run_python_module(&["-m", "wos_runtime.mcp_server"]),
         ["version"] | ["--version"] | ["-V"] => {
-            println!("wOS {} (Built From Scratch — Rust + Python 3.15.3)", env!("CARGO_PKG_VERSION"));
+            if has_python3() {
+                println!("wOS {} (Built From Scratch — Rust + Python 3.15.3)", env!("CARGO_PKG_VERSION"));
+            } else {
+                println!("wOS {} (Built From Scratch — Pure Rust + Static musl)", env!("CARGO_PKG_VERSION"));
+            }
             ExitCode::SUCCESS
         }
         ["info"] => {
             let gui_port = env::var("WOS_GUI_PORT").unwrap_or_else(|_| "8899".to_string());
             let ssh_port = env::var("WOS_SSH_PORT").unwrap_or_else(|_| "2222".to_string());
+            let headless = env::var("WOS_HEADLESS").map(|v| v == "1").unwrap_or(false)
+                || !std::path::Path::new("/usr/local/bin/wos-desktop").exists();
             println!("wOS {} — Binary Universe OS", env!("CARGO_PKG_VERSION"));
-            println!("  Desktop GUI: http://localhost:{gui_port}");
+            if headless {
+                println!("  Edition:     Headless (Server / Nano — no GUI)");
+            } else {
+                println!("  Desktop GUI: http://localhost:{gui_port}");
+            }
             println!("  SSH Access:  ssh -p {ssh_port} root@localhost");
             ExitCode::SUCCESS
         }

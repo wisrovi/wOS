@@ -1615,7 +1615,20 @@
             </div>
           </div>`).join("") || `<div class="sub" style="padding:8px;">Carpeta vacía</div>`;
       }
+      fl.ondragover = ev => { ev.preventDefault(); };
+      fl.ondrop = async ev => {
+        ev.preventDefault();
+        const src = ev.dataTransfer?.getData("text/plain");
+        if (!src) return;
+        const base = src.split("/").pop();
+        const dst = panes[idx].cwd.replace(/\/$/, "") + "/" + base;
+        if (src === dst) return;
+        await fetch("/api/file/copy", { method: "POST", headers: { "Content-Type": "application/json", "X-WOS-Token": WOS_TOKEN }, body: JSON.stringify({ src, dst }) });
+        browseDir(panes[idx].cwd, idx, false);
+      };
       fl.querySelectorAll(".nav-entry").forEach(card => {
+        card.setAttribute("draggable", "true");
+        card.ondragstart = ev => { ev.dataTransfer?.setData("text/plain", card.dataset.path); };
         card.onclick = ev => {
           ev.stopPropagation();
           const pIdx = Number(card.dataset.pane);
@@ -2039,6 +2052,12 @@
         return;
       }
       if (e.key === "Escape") { hideCtx(); hidePower(); document.getElementById("launchpad").style.display = "none"; return; }
+      const termWin = document.getElementById("win-term");
+      if (!termWin.classList.contains("hidden") && Number(termWin.style.zIndex || 0) === zTop && e.ctrlKey && e.shiftKey) {
+        if (e.code === "KeyE") { e.preventDefault(); termSplit("row"); return; }
+        if (e.code === "KeyO") { e.preventDefault(); termSplit("col"); return; }
+        if (e.code === "KeyX") { e.preventDefault(); termToggleZoom(); return; }
+      }
       const calcWin = document.getElementById("win-calc");
       if (!calcWin.classList.contains("hidden") && Number(calcWin.style.zIndex || 0) === zTop && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
         if (/^[0-9+\-*/().]$/.test(e.key)) calcKey(e.key);

@@ -108,7 +108,7 @@ COPY crates ./crates
 COPY python/wos_runtime/static ./python/wos_runtime/static
 
 RUN cargo test --workspace --exclude wos-sys
-RUN cargo build --release --bin wos-init --bin wos-cli --bin wos-desktop --bin wos-browser --bin wos-pkg
+RUN cargo build --release --bin wos-init --bin wos-cli --bin wos-desktop --bin wos-browser --bin wos-pkg --bin wos-tui
 RUN pip3 install --no-cache-dir maturin
 RUN maturin build --release -m crates/wos-sys/Cargo.toml --interpreter python3 --out /dist
 
@@ -126,15 +126,34 @@ RUN cp /build/target/release/wos-init /rootfs/usr/local/bin/wos-init \
     && cp /build/target/release/wos-desktop /rootfs/usr/local/bin/wos-desktop \
     && cp /build/target/release/wos-browser /rootfs/usr/local/bin/wos-browser \
     && cp /build/target/release/wos-pkg /rootfs/usr/local/bin/wos-pkg \
+    && cp /build/target/release/wos-tui /rootfs/usr/local/bin/wos-tui \
     && mkdir -p /rootfs/opt/wos /rootfs/opt/wos/apps /rootfs/var/lib/wos-pkg /rootfs/run/wos /rootfs/var/log/wos /rootfs/etc/wos /rootfs/tmp /rootfs/root \
     && chmod 1777 /rootfs/tmp \
-    && cp -r /opt/wos/python /opt/wos/profiles /opt/wos/tests /opt/wos/scripts /rootfs/opt/wos/
+    && cp -r /opt/wos/python /opt/wos/profiles /opt/wos/tests /opt/wos/scripts /rootfs/opt/wos/ \
+    && chmod +x /rootfs/opt/wos/scripts/wos-welcome.sh
 
-# 6. Install Oh My Zsh with the `jonathan` theme into /rootfs/root
+# 5.5 Install wAgents Rust TUI/CLI Suite (microsoft/edit, zellij, bat, rg, fd, zoxide, btm, dust, gitui, xh)
+RUN set -e; mkdir -p /tmp/rusttools; cd /tmp/rusttools; \
+    curl -fsSL https://github.com/microsoft/edit/releases/download/v2.1.0/edit-2.1.0-x86_64-linux-gnu.tar.gz | tar -xz && install -m 755 edit /rootfs/usr/local/bin/edit; \
+    curl -fsSL https://github.com/zellij-org/zellij/releases/download/v0.46.2/zellij-no-web-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 zellij /rootfs/usr/local/bin/zellij; \
+    curl -fsSL https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 bat-v0.27.0-x86_64-unknown-linux-musl/bat /rootfs/usr/local/bin/bat; \
+    curl -fsSL https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 ripgrep-16.0.0-x86_64-unknown-linux-musl/rg /rootfs/usr/local/bin/rg; \
+    curl -fsSL https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 fd-v10.5.2-x86_64-unknown-linux-musl/fd /rootfs/usr/local/bin/fd; \
+    curl -fsSL https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 zoxide /rootfs/usr/local/bin/zoxide; \
+    curl -fsSL https://github.com/ClementTsang/bottom/releases/download/0.16.1/bottom_x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 btm /rootfs/usr/local/bin/btm; \
+    curl -fsSL https://github.com/bootandy/dust/releases/download/v1.2.8/dust-v1.2.8-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 dust-v1.2.8-x86_64-unknown-linux-musl/dust /rootfs/usr/local/bin/dust; \
+    curl -fsSL https://github.com/extrawurst/gitui/releases/download/v0.28.1/gitui-linux-x86_64.tar.gz | tar -xz && install -m 755 gitui /rootfs/usr/local/bin/gitui; \
+    curl -fsSL https://github.com/ducaale/xh/releases/download/v0.26.3/xh-v0.26.3-x86_64-unknown-linux-musl.tar.gz | tar -xz && install -m 755 xh-v0.26.3-x86_64-unknown-linux-musl/xh /rootfs/usr/local/bin/xh; \
+    rm -rf /tmp/rusttools
+
+# 6. Install Oh My Zsh (`jonathan` + autosuggestions + syntax-highlighting) into /rootfs/root
 RUN git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git /rootfs/root/.oh-my-zsh \
+    && git clone --depth=1 https://github.com/zsh-users/zsh-autosuggestions /rootfs/root/.oh-my-zsh/custom/plugins/zsh-autosuggestions \
+    && git clone --depth=1 https://github.com/zsh-users/zsh-syntax-highlighting /rootfs/root/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting \
     && cp /rootfs/root/.oh-my-zsh/templates/zshrc.zsh-template /rootfs/root/.zshrc \
     && sed -i 's/^ZSH_THEME=.*/ZSH_THEME="jonathan"/' /rootfs/root/.zshrc \
-    && printf '\nexport PATH="/usr/local/bin:/usr/bin:/bin:/sbin:/usr/sbin"\nexport LD_LIBRARY_PATH="/usr/local/lib:/lib:/usr/lib"\nalias ll="ls -lah"\n' >> /rootfs/root/.zshrc
+    && sed -i 's/^plugins=(git)/plugins=(git zsh-autosuggestions zsh-syntax-highlighting)/' /rootfs/root/.zshrc \
+    && printf '\nexport PATH="/usr/local/bin:/usr/bin:/bin:/sbin:/usr/sbin"\nexport LD_LIBRARY_PATH="/usr/local/lib:/lib:/usr/lib"\nalias ll="ls -lah"\nalias nano="edit"\nalias cat="bat --paging=never"\nalias help="sh /opt/wos/scripts/wos-welcome.sh"\neval "$(zoxide init zsh)"\n[ -t 1 ] && sh /opt/wos/scripts/wos-welcome.sh\n' >> /rootfs/root/.zshrc
 
 # 7. Populate minimal /etc identity (pure wOS, no Debian/Ubuntu/Alpine) & CA certs
 RUN printf 'NAME="wOS"\nVERSION="0.1.0"\nID=wos\nVERSION_ID="0.1.0"\nPRETTY_NAME="wOS 0.1.0 (Built From Scratch)"\nHOME_URL="https://wisrovi.dev"\n' > /rootfs/etc/os-release \
@@ -169,6 +188,9 @@ RUN set -e; \
     copy_deps /rootfs/usr/local/bin/wos-desktop; \
     copy_deps /rootfs/usr/local/bin/wos-browser; \
     copy_deps /rootfs/usr/local/bin/wos-pkg; \
+    copy_deps /rootfs/usr/local/bin/wos-tui; \
+    copy_deps /rootfs/usr/local/bin/edit; \
+    copy_deps /rootfs/usr/local/bin/gitui; \
     copy_deps /rootfs/usr/bin/zsh; \
     copy_deps /rootfs/usr/bin/nano; \
     copy_deps /rootfs/usr/bin/curl; \

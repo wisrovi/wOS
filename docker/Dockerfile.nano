@@ -59,21 +59,21 @@ COPY crates/wos-hw ./crates/wos-hw
 COPY crates/wos-init ./crates/wos-init
 COPY crates/wos-cli ./crates/wos-cli
 COPY crates/wos-pkg ./crates/wos-pkg
+COPY crates/wos-browser ./crates/wos-browser
+COPY crates/wos-tui ./crates/wos-tui
 
-RUN mkdir -p crates/wos-sys/src crates/wos-desktop/src crates/wos-browser/src \
+RUN mkdir -p crates/wos-sys/src crates/wos-desktop/src \
     && printf '[package]\nname="wos-sys"\nversion="0.1.0"\nedition="2021"\n' > crates/wos-sys/Cargo.toml \
     && printf 'pub fn stub() {}\n' > crates/wos-sys/src/lib.rs \
     && printf '[package]\nname="wos-desktop"\nversion="0.1.0"\nedition="2021"\n' > crates/wos-desktop/Cargo.toml \
     && printf 'fn main() {}\n' > crates/wos-desktop/src/main.rs \
-    && printf '[package]\nname="wos-browser"\nversion="0.1.0"\nedition="2021"\n' > crates/wos-browser/Cargo.toml \
-    && printf 'fn main() {}\n' > crates/wos-browser/src/main.rs \
-    && cargo test --target x86_64-unknown-linux-musl -p wos-hw -p wos-pkg -p wos-cli -p wos-init \
+    && cargo test --target x86_64-unknown-linux-musl -p wos-hw -p wos-pkg -p wos-cli -p wos-init -p wos-browser -p wos-tui \
     && CARGO_PROFILE_RELEASE_OPT_LEVEL=z \
        CARGO_PROFILE_RELEASE_LTO=fat \
        CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 \
        CARGO_PROFILE_RELEASE_PANIC=abort \
        CARGO_PROFILE_RELEASE_STRIP=symbols \
-       cargo build --release --target x86_64-unknown-linux-musl --bin wos-init --bin wos-cli --bin wos-pkg
+       cargo build --release --target x86_64-unknown-linux-musl --bin wos-init --bin wos-cli --bin wos-pkg --bin wos-tui
 
 COPY profiles /rootfs/opt/wos/profiles
 
@@ -82,8 +82,10 @@ RUN mkdir -p /rootfs/usr/local/bin /rootfs/opt/wos/apps /rootfs/var/lib/wos-pkg 
     && cp /build/target/x86_64-unknown-linux-musl/release/wos-init /rootfs/usr/local/bin/wos-init \
     && cp /build/target/x86_64-unknown-linux-musl/release/wos-cli /rootfs/usr/local/bin/wos \
     && cp /build/target/x86_64-unknown-linux-musl/release/wos-pkg /rootfs/usr/local/bin/wos-pkg \
+    && cp /build/target/x86_64-unknown-linux-musl/release/wos-tui /rootfs/usr/local/bin/wos-tui \
     && ln -sf /usr/local/bin/wos /rootfs/usr/bin/wos \
     && ln -sf /usr/local/bin/wos-pkg /rootfs/usr/bin/wos-pkg \
+    && ln -sf /usr/local/bin/wos-tui /rootfs/usr/bin/wos-tui \
     && printf 'NAME="wOS Nano"\nVERSION="0.1.0"\nID=wos-nano\nVERSION_ID="0.1.0"\nPRETTY_NAME="wOS Nano 0.1.0 (Static musl From Scratch)"\nHOME_URL="https://wisrovi.dev"\n' > /rootfs/etc/os-release \
     && printf 'root:x:0:0:Wisrovi Root:/root:/bin/sh\n' > /rootfs/etc/passwd \
     && printf 'root:*:19000:0:99999:7:::\n' > /rootfs/etc/shadow \

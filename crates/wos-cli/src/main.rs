@@ -8,6 +8,7 @@ fn print_help() {
          USAGE:\n\
            wos hw scan [--json]       Scan all hardware and bound Linux kernel drivers\n\
            wos hw check               Verify readiness for MLOps, Audio DSP, IoT, and Network\n\
+           wos fetch                  Show wOS ASCII logo + live Ubuntu-style MOTD/fastfetch info\n\
            wos status                 Show OS, Python 3.15.3, and driver summary\n\
            wos projects               List registered Wisrovi project profiles\n\
            wos run <profile>          Validate drivers and run a Wisrovi project profile\n\
@@ -154,6 +155,94 @@ fn cmd_projects_rust() -> ExitCode {
     ExitCode::SUCCESS
 }
 
+fn read_proc_field(path: &str, prefix: &str) -> Option<String> {
+    let raw = std::fs::read_to_string(path).ok()?;
+    for line in raw.lines() {
+        if let Some(rest) = line.strip_prefix(prefix) {
+            return Some(rest.trim_start_matches(|c: char| c == ':' || c.is_whitespace()).trim().to_string());
+        }
+    }
+    None
+}
+
+fn read_mem_summary() -> String {
+    let raw = std::fs::read_to_string("/proc/meminfo").unwrap_or_default();
+    let mut total_kb = 0u64;
+    let mut avail_kb = 0u64;
+    for line in raw.lines() {
+        if line.starts_with("MemTotal:") {
+            total_kb = line.split_whitespace().nth(1).and_then(|s| s.parse().ok()).unwrap_or(0);
+        } else if line.starts_with("MemAvailable:") {
+            avail_kb = line.split_whitespace().nth(1).and_then(|s| s.parse().ok()).unwrap_or(0);
+        }
+    }
+    if total_kb == 0 {
+        return "?".into();
+    }
+    let used_mb = total_kb.saturating_sub(avail_kb) / 1024;
+    let total_mb = total_kb / 1024;
+    format!("{used_mb} MiB / {total_mb} MiB")
+}
+
+fn read_uptime_summary() -> String {
+    let raw = std::fs::read_to_string("/proc/uptime").unwrap_or_default();
+    let secs: u64 = raw.split_whitespace().next().and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0) as u64;
+    let h = secs / 3600;
+    let m = (secs % 3600) / 60;
+    if h > 0 { format!("{h}h {m}m") } else { format!("{m}m {secs}s") }
+}
+
+fn cmd_fetch() -> ExitCode {
+    let m = wos_hw::scan_all();
+    let os_name = read_proc_field("/etc/os-release", "PRETTY_NAME=")
+        .map(|s| s.trim_matches('"').to_string())
+        .unwrap_or_else(|| format!("wOS {}", env!("CARGO_PKG_VERSION")));
+    let cpu = read_proc_field("/proc/cpuinfo", "model name").unwrap_or_else(|| m.architecture.clone());
+    let mem = read_mem_summary();
+    let uptime = read_uptime_summary();
+    let gpu = m.gpus.iter().find(|g| g.cuda_ready).or_else(|| m.gpus.first())
+        .map(|g| format!("{} ({} MB)", g.name, g.vram_mb.map(|v| v.to_string()).unwrap_or_else(|| "?".into())))
+        .unwrap_or_else(|| "None".into());
+    let up_nics = m.network_interfaces.iter().filter(|n| n.operstate == "up").count();
+    let ssh_port = env::var("WOS_SSH_PORT").unwrap_or_else(|_| "2222".to_string());
+    let shell = env::var("SHELL").unwrap_or_else(|_| "/usr/bin/zsh".to_string());
+    let runtime = if has_python3() { "Rust + Python 3.15.3 (PyO3)" } else { "Pure Rust + Static musl" };
+
+    let logo = [
+        "\x1b[38;5;208m   __      _____  ____   \x1b[0m",
+        "\x1b[38;5;208m   \\ \\    / / _ \\/ ___|  \x1b[0m",
+        "\x1b[38;5;208m    \\ \\/\\/ / | | \\___ \\  \x1b[0m",
+        "\x1b[38;5;39m     \\  /\\  /| |_| |__) | \x1b[0m",
+        "\x1b[38;5;39m      \\/  \\/  \\___/____/  \x1b[0m",
+        "\x1b[38;5;141m   Binary Universe OS    \x1b[0m",
+        "\x1b[38;5;245m   Built From Scratch    \x1b[0m",
+        "\x1b[38;5;245m   wisrovi.dev           \x1b[0m",
+        "",
+        "",
+    ];
+    let info = [
+        format!("\x1b[1;36mroot@wos-node\x1b[0m"),
+        format!("\x1b[38;5;240m---------------------------\x1b[0m"),
+        format!("\x1b[1;33mOS:\x1b[0m       {os_name}"),
+        format!("\x1b[1;33mKernel:\x1b[0m   {} ({})", m.kernel_release, m.architecture),
+        format!("\x1b[1;33mUptime:\x1b[0m   {uptime}"),
+        format!("\x1b[1;33mRuntime:\x1b[0m  {runtime}"),
+        format!("\x1b[1;33mCPU:\x1b[0m      {cpu}"),
+        format!("\x1b[1;33mGPU:\x1b[0m      {gpu}"),
+        format!("\x1b[1;33mMemory:\x1b[0m   {mem}"),
+        format!("\x1b[1;33mDrivers:\x1b[0m  {} active | {} ESP32 | {} ALSA | {}/{} NICs UP", m.readiness.active_driver_count, m.serial_devices.len(), m.audio_devices.len(), up_nics, m.network_interfaces.len()),
+        format!("\x1b[1;33mShell:\x1b[0m    {shell} (jonathan) | SSH :{ssh_port}"),
+    ];
+
+    println!();
+    for i in 0..info.len() {
+        let l = logo.get(i).copied().unwrap_or("                         ");
+        println!("{l}  {}", info[i]);
+    }
+    println!();
+    ExitCode::SUCCESS
+}
+
 fn run_python_module(args: &[&str]) -> ExitCode {
     let status = Command::new("python3").args(args).status();
     match status {
@@ -187,6 +276,7 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         ["hw", "check"] => cmd_hw_check(),
+        ["fetch"] => cmd_fetch(),
         ["status"] => {
             if has_python3() {
                 run_python_module(&["-m", "wos_runtime.orchestrator", "--status"])

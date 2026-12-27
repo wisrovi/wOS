@@ -8,6 +8,7 @@ members = [
     "crates/wos-desktop",
     "crates/wos-browser",
     "crates/wos-pkg",
+    "crates/wos-tui",
 ]
 
 [workspace.package]

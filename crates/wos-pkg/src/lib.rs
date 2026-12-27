@@ -12,8 +12,9 @@ pub struct PackageSpec {
     pub version: String,
     pub category: String,
     pub description: String,
-    pub source_type: String, // "git" or "pip"
+    pub source_type: String, // "git", "pip", or "binary"
     pub source: String,
+    pub sha256: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -45,6 +46,7 @@ pub fn builtin_catalog() -> Vec<PackageSpec> {
             description: "Juego educativo interactivo Pokemon Pets / Kids de Wisrovi (instalable bajo demanda)".to_string(),
             source_type: "git".to_string(),
             source: "https://github.com/wisrovi/pokemon-pets-game.git".to_string(),
+            sha256: None,
         },
         PackageSpec {
             name: "suite-wisrovi".to_string(),
@@ -53,6 +55,7 @@ pub fn builtin_catalog() -> Vec<PackageSpec> {
             description: "Orquestador central wpipe, wdecorators, wutils y wsqlite".to_string(),
             source_type: "pip".to_string(),
             source: "wpipe wdecorators wutils wsqlite".to_string(),
+            sha256: None,
         },
         PackageSpec {
             name: "neuralforge-mlops".to_string(),
@@ -61,6 +64,7 @@ pub fn builtin_catalog() -> Vec<PackageSpec> {
             description: "Suite de entrenamiento distribuido wyolo y wcontainer".to_string(),
             source_type: "pip".to_string(),
             source: "wyolo wcontainer".to_string(),
+            sha256: None,
         },
         PackageSpec {
             name: "process-audio".to_string(),
@@ -69,6 +73,7 @@ pub fn builtin_catalog() -> Vec<PackageSpec> {
             description: "Transformadores DSP, FFT y espectrogramas Mel ProcessAudio".to_string(),
             source_type: "pip".to_string(),
             source: "ProcessAudio".to_string(),
+            sha256: None,
         },
         PackageSpec {
             name: "data-fabric".to_string(),
@@ -77,6 +82,34 @@ pub fn builtin_catalog() -> Vec<PackageSpec> {
             description: "Conectores de datos Wisrovi: wredis, wkafka, wpostgresql, wclickhouse".to_string(),
             source_type: "pip".to_string(),
             source: "wredis wkafka wpostgresql wclickhouse".to_string(),
+            sha256: None,
+        },
+        PackageSpec {
+            name: "wagents-toolkit".to_string(),
+            version: "1.0.0".to_string(),
+            category: "mlops-gpu".to_string(),
+            description: "Stack DevSecOps de wisrovi/wAgents: ruff, bandit y dvc bajo demanda".to_string(),
+            source_type: "pip".to_string(),
+            source: "ruff bandit dvc".to_string(),
+            sha256: None,
+        },
+        PackageSpec {
+            name: "brave-full".to_string(),
+            version: "1.0.0".to_string(),
+            category: "orchestration".to_string(),
+            description: "Perfil pesado Brave/Chromium (Blink + V8 completo) instalable bajo demanda".to_string(),
+            source_type: "binary".to_string(),
+            source: "https://wisrovi.dev/packages/brave-full.tar.gz".to_string(),
+            sha256: Some("pending-upstream-release".to_string()),
+        },
+        PackageSpec {
+            name: "libreoffice-full".to_string(),
+            version: "1.0.0".to_string(),
+            category: "orchestration".to_string(),
+            description: "Suite LibreOffice completa (.docx/.xlsx/.pptx binarios) bajo demanda".to_string(),
+            source_type: "binary".to_string(),
+            source: "https://wisrovi.dev/packages/libreoffice-full.tar.gz".to_string(),
+            sha256: Some("pending-upstream-release".to_string()),
         },
     ]
 }
@@ -219,6 +252,27 @@ pub fn install_package(name: &str) -> Result<String, String> {
             ));
         }
         log.push_str(&format!("Installed PyPI packages: {}\n", spec.source));
+    } else if spec.source_type == "binary" {
+        let Some(expected) = spec.sha256.as_deref().filter(|s| s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())) else {
+            let _ = fs::remove_dir_all(&app_dir);
+            return Err(format!("Package '{}' requires a valid 64-char SHA-256 checksum before binary install", spec.name));
+        };
+        let archive = app_dir.join("package.tar.gz");
+        let dl = Command::new("/usr/bin/curl")
+            .args(["-fsSL", "--max-time", "30", &spec.source, "-o", &archive.to_string_lossy()])
+            .output()
+            .map_err(|e| { let _ = fs::remove_dir_all(&app_dir); e.to_string() })?;
+        if !dl.status.success() {
+            let _ = fs::remove_dir_all(&app_dir);
+            return Err("Failed to download verified binary package".to_string());
+        }
+        let sum = Command::new("sha256sum").arg(&archive).output().map_err(|e| e.to_string())?;
+        let actual = String::from_utf8_lossy(&sum.stdout).split_whitespace().next().unwrap_or("").to_ascii_lowercase();
+        if actual != expected.to_ascii_lowercase() {
+            let _ = fs::remove_dir_all(&app_dir);
+            return Err(format!("SHA-256 mismatch: expected {expected}, got {actual}"));
+        }
+        log.push_str(&format!("Verified SHA-256 ({expected}) and staged {}", spec.name));
     }
 
     let now = SystemTime::now()

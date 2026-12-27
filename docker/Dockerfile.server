@@ -73,8 +73,9 @@ RUN curl -fsSL https://curl.se/download/curl-8.11.1.tar.xz -o curl.tar.xz \
 RUN curl -fsSL https://www.kernel.org/pub/software/scm/git/git-2.47.1.tar.xz -o git.tar.xz \
     && tar -xJf git.tar.xz \
     && cd git-2.47.1 \
-    && make prefix=/usr NO_TCLTK=1 NO_GETTEXT=1 -j"$(nproc)" all \
-    && make prefix=/usr NO_TCLTK=1 NO_GETTEXT=1 DESTDIR=/rootfs install \
+    && make prefix=/usr NO_TCLTK=1 NO_GETTEXT=1 INSTALL_SYMLINKS=1 -j"$(nproc)" all \
+    && make prefix=/usr NO_TCLTK=1 NO_GETTEXT=1 INSTALL_SYMLINKS=1 DESTDIR=/rootfs install \
+    && rm -rf /rootfs/usr/libexec/git-core/git-daemon /rootfs/usr/libexec/git-core/git-imap-send /rootfs/usr/libexec/git-core/git-http-backend /rootfs/usr/share/gitweb /rootfs/usr/share/perl5 \
     && cd /src && rm -rf git*
 
 RUN curl -fsSL https://matt.ucc.asn.au/dropbear/releases/dropbear-2024.86.tar.bz2 -o dropbear.tar.bz2 \
@@ -138,10 +139,13 @@ RUN cp /build/target/release/wos-init /rootfs/usr/local/bin/wos-init \
     && chmod 1777 /rootfs/tmp \
     && cp -r /opt/wos/python /opt/wos/profiles /opt/wos/tests /opt/wos/scripts /rootfs/opt/wos/
 
-# 6. Install Oh My Zsh with the `jonathan` theme into /rootfs/root
+# 6. Install minimal Oh My Zsh with ONLY the `jonathan` theme into /rootfs/root
 RUN git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git /rootfs/root/.oh-my-zsh \
     && cp /rootfs/root/.oh-my-zsh/templates/zshrc.zsh-template /rootfs/root/.zshrc \
     && sed -i 's/^ZSH_THEME=.*/ZSH_THEME="jonathan"/' /rootfs/root/.zshrc \
+    && rm -rf /rootfs/root/.oh-my-zsh/.git \
+    && find /rootfs/root/.oh-my-zsh/themes -type f ! -name 'jonathan.zsh-theme' -delete \
+    && find /rootfs/root/.oh-my-zsh/plugins -mindepth 1 -maxdepth 1 ! -name 'git' -exec rm -rf {} + \
     && printf '\nexport PATH="/usr/local/bin:/usr/bin:/bin:/sbin:/usr/sbin"\nexport LD_LIBRARY_PATH="/usr/local/lib:/lib:/lib/x86_64-linux-gnu:/usr/lib:/usr/lib/x86_64-linux-gnu"\nalias ll="ls -lah"\n' >> /rootfs/root/.zshrc
 
 # 7. Populate minimal /etc identity (wOS Server) & CA certs
@@ -194,10 +198,14 @@ RUN set -e; \
            /rootfs/usr/local/lib/python3.15/tkinter \
            /rootfs/usr/local/lib/python3.15/turtledemo \
            /rootfs/usr/local/lib/python3.15/pydoc_data \
+           /rootfs/usr/local/lib/python3.15/ensurepip \
            /rootfs/usr/local/lib/python3.15/config-3.15-*/libpython*.a \
-           /rootfs/usr/share/man /rootfs/usr/share/doc /rootfs/usr/include; \
+           /rootfs/usr/share/man /rootfs/usr/share/doc /rootfs/usr/include \
+           /rootfs/usr/share/locale /rootfs/usr/share/info /rootfs/usr/share/aclocal \
+           /rootfs/usr/lib/pkgconfig /rootfs/usr/lib/*.la /rootfs/usr/lib/*.a; \
     find /rootfs/usr/local/lib/python3.15 -type d -name "__pycache__" -exec rm -rf {} +; \
-    find /rootfs/usr/bin /rootfs/usr/sbin /rootfs/usr/local/bin /rootfs/usr/libexec -type f -exec strip --strip-unneeded {} + 2>/dev/null || true
+    find /rootfs/usr/bin /rootfs/usr/sbin /rootfs/usr/local/bin /rootfs/usr/libexec -type f -exec strip --strip-unneeded {} + 2>/dev/null || true; \
+    find /rootfs/usr/local/lib /rootfs/usr/lib /rootfs/lib -name "*.so*" -type f -exec strip --strip-unneeded {} + 2>/dev/null || true
 
 # -----------------------------------------------------------------------------
 # Stage 2: Pure FROM scratch wOS Server Image (Headless)

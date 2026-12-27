@@ -124,17 +124,48 @@ fn strip_scripts_for_iframe(html: &str, base_url: &str) -> String {
         }
     }
     cleaned.push_str(&html[pos..]);
+    // Also neutralize inline on*= event attributes so sandboxed iframe produces 0 console errors
+    let mut no_inline = String::with_capacity(cleaned.len());
+    let mut bytes_pos = 0;
+    let c_bytes = cleaned.as_bytes();
+    while bytes_pos < c_bytes.len() {
+        if c_bytes[bytes_pos..].len() >= 4
+            && c_bytes[bytes_pos].is_ascii_whitespace()
+            && (c_bytes[bytes_pos + 1] == b'o' || c_bytes[bytes_pos + 1] == b'O')
+            && (c_bytes[bytes_pos + 2] == b'n' || c_bytes[bytes_pos + 2] == b'N')
+            && c_bytes[bytes_pos + 3].is_ascii_alphabetic()
+        {
+            if let Some(eq_rel) = cleaned[bytes_pos..].find('=') {
+                let attr_name = &cleaned[bytes_pos + 1..bytes_pos + eq_rel];
+                if attr_name.len() <= 20 && attr_name.bytes().all(|b| b.is_ascii_alphabetic()) {
+                    let after_eq = bytes_pos + eq_rel + 1;
+                    let trimmed_start = cleaned[after_eq..].find(|c: char| !c.is_ascii_whitespace()).map(|i| after_eq + i).unwrap_or(after_eq);
+                    if trimmed_start < c_bytes.len() && (c_bytes[trimmed_start] == b'"' || c_bytes[trimmed_start] == b'\'') {
+                        let q = c_bytes[trimmed_start] as char;
+                        if let Some(end_q) = cleaned[trimmed_start + 1..].find(q) {
+                            no_inline.push(' ');
+                            bytes_pos = trimmed_start + 1 + end_q + 1;
+                            continue;
+                        }
+                    }
+                }
+            }
+        }
+        let ch = cleaned[bytes_pos..].chars().next().unwrap();
+        no_inline.push(ch);
+        bytes_pos += ch.len_utf8();
+    }
     let base_tag = format!("<base href=\"{base_url}\" target=\"_blank\">");
-    let c_lower = cleaned.to_ascii_lowercase();
+    let c_lower = no_inline.to_ascii_lowercase();
     let mut out = if let Some(h) = c_lower.find("<head") {
         if let Some(gt) = c_lower[h..].find('>') {
             let insert_at = h + gt + 1;
-            format!("{}{}{}", &cleaned[..insert_at], base_tag, &cleaned[insert_at..])
+            format!("{}{}{}", &no_inline[..insert_at], base_tag, &no_inline[insert_at..])
         } else {
-            format!("{base_tag}{cleaned}")
+            format!("{base_tag}{no_inline}")
         }
     } else {
-        format!("{base_tag}{cleaned}")
+        format!("{base_tag}{no_inline}")
     };
     if !out.to_ascii_lowercase().trim_start().starts_with("<!doctype") {
         out = format!("<!DOCTYPE html>\n{out}");

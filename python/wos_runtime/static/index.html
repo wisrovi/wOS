@@ -293,7 +293,7 @@
       <div class="d-icon" onclick="selectIcon(this)" ondblclick="openAbout()"><img src="/static/logo.svg" /><span>Acerca de wOS</span></div>
     </div>
     <!-- Window 1: Visual Hardware & Drivers -->
-    <section class="win" id="win-hw" style="top: 16px; left: 220px; width: 580px; height: 390px;">
+    <section class="win" id="win-hw" style="top: 16px; left: 230px; width: 580px; height: 390px;">
       <div class="win-header">
         <div class="win-controls">
           <button class="win-btn btn-close" onclick="toggleWin('win-hw')"></button>
@@ -653,8 +653,8 @@
         if (e.target.classList.contains("win-btn")) return;
         const ox = e.clientX - win.offsetLeft, oy = e.clientY - win.offsetTop;
         const onMove = ev => {
-          win.style.left = Math.max(0, ev.clientX - ox) + "px";
-          win.style.top = Math.max(0, ev.clientY - oy) + "px";
+          win.style.left = Math.min(window.innerWidth - 120, Math.max(0, ev.clientX - ox)) + "px";
+          win.style.top = Math.min(window.innerHeight - 100, Math.max(0, ev.clientY - oy)) + "px";
         };
         const onUp = () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
         window.addEventListener("mousemove", onMove);
@@ -894,8 +894,7 @@
       fl.style.display = navListMode ? "flex" : "grid";
       fl.style.flexDirection = "column";
       fl.innerHTML = filtered.map(e => `
-        <div class="card" style="padding:${navListMode ? '6px 10px' : '10px'}; cursor:pointer; display:flex; flex-direction:${navListMode ? 'row' : 'column'}; justify-content:${navListMode ? 'space-between' : 'center'}; align-items:center; text-align:center; gap:6px; border-color:${currentFilePath === e.path ? 'var(--accent)' : 'var(--glass-border)'};"
-             onclick="${e.is_dir ? `browseDir('${e.path}')` : `viewFile('${e.path}')`}">
+        <div class="card nav-entry" data-path="${e.path.replace(/"/g, '&quot;')}" data-dir="${e.is_dir ? '1' : '0'}" style="padding:${navListMode ? '6px 10px' : '10px'}; cursor:pointer; display:flex; flex-direction:${navListMode ? 'row' : 'column'}; justify-content:${navListMode ? 'space-between' : 'center'}; align-items:center; text-align:center; gap:6px; border-color:${currentFilePath === e.path ? 'var(--accent)' : 'var(--glass-border)'};">
           <div style="display:flex;align-items:center;gap:6px;flex-direction:${navListMode ? 'row' : 'column'};">
             <span style="font-size:${navListMode ? '16px' : '24px'};">${fileIcon(e)}</span>
             <span style="font-size:12px; font-weight:600; word-break:break-word;">${e.name}</span>
@@ -903,6 +902,18 @@
           <span class="sub" style="margin:0;">${e.is_dir ? "Carpeta" : fmtSize(e.size)}</span>
         </div>
       `).join("") || `<div class="sub">Sin resultados</div>`;
+      fl.querySelectorAll(".nav-entry").forEach(card => {
+        card.onclick = () => {
+          const p = card.dataset.path;
+          if (card.dataset.dir === "1") { currentFilePath = p; document.getElementById("file-cur").textContent = "Carpeta seleccionada: " + p; renderNavEntries(); }
+          else viewFile(p);
+        };
+        card.ondblclick = () => {
+          const p = card.dataset.path;
+          if (card.dataset.dir === "1") browseDir(p);
+          else viewFile(p);
+        };
+      });
       document.getElementById("nav-status").textContent = `${filtered.length} elementos en ${navCwd}`;
     }
     async function browseDir(dirPath) {
@@ -929,10 +940,29 @@
       if (clipboard.mode === "cut") clipboard = null;
       browseDir(navCwd);
     }
+    function wosDialog({ title, placeholder, defaultValue = "", confirmOnly = false }) {
+      return new Promise(resolve => {
+        const ov = document.createElement("div");
+        ov.style.cssText = "position:fixed;inset:0;z-index:2500;background:rgba(2,6,23,0.7);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;";
+        ov.innerHTML = `<div class="card" style="width:360px;max-width:92vw;padding:18px;display:flex;flex-direction:column;gap:12px;background:#0f172a;border-color:var(--accent);">
+          <strong style="font-size:14px;">${title}</strong>
+          ${confirmOnly ? "" : `<input id="wos-dlg-in" class="term-input" value="${defaultValue.replace(/"/g, '&quot;')}" placeholder="${placeholder || ''}" />`}
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button class="sys-btn" id="wos-dlg-cancel">Cancelar</button>
+            <button class="btn-primary" id="wos-dlg-ok">Aceptar</button>
+          </div>
+        </div>`;
+        document.body.appendChild(ov);
+        const inp = ov.querySelector("#wos-dlg-in");
+        if (inp) { inp.focus(); inp.select(); inp.onkeydown = e => { if (e.key === "Enter") ov.querySelector("#wos-dlg-ok").click(); if (e.key === "Escape") ov.querySelector("#wos-dlg-cancel").click(); }; }
+        ov.querySelector("#wos-dlg-cancel").onclick = () => { ov.remove(); resolve(null); };
+        ov.querySelector("#wos-dlg-ok").onclick = () => { const v = inp ? inp.value : true; ov.remove(); resolve(v); };
+      });
+    }
     async function navRename() {
       if (!currentFilePath) return;
       const oldName = currentFilePath.split("/").pop();
-      const name = prompt("Nuevo nombre para " + oldName + ":", oldName);
+      const name = await wosDialog({ title: `Renombrar ${oldName}`, defaultValue: oldName });
       if (!name || /[\\/]/.test(name)) return;
       const dst = navCwd.replace(/\/$/, "") + "/" + name.trim();
       await fetch("/api/file/move", { method: "POST", headers: { "Content-Type": "application/json", "X-WOS-Token": WOS_TOKEN }, body: JSON.stringify({ src: currentFilePath, dst }) });
@@ -940,27 +970,29 @@
       browseDir(navCwd);
     }
     async function navNewFile() {
-      const name = prompt("Nombre del nuevo archivo en " + navCwd + ":");
+      const name = await wosDialog({ title: `Nuevo archivo en ${navCwd}`, placeholder: "ejemplo.py" });
       if (!name || /[\\/]/.test(name)) return;
       const full = navCwd.replace(/\/$/, "") + "/" + name.trim();
       await fetch("/api/file/save", { method: "POST", headers: { "Content-Type": "application/json", "X-WOS-Token": WOS_TOKEN }, body: JSON.stringify({ path: full, content: "# Nuevo archivo en wOS\n" }) });
       await browseDir(navCwd); await viewFile(full);
     }
     async function navMkdir() {
-      const name = prompt("Nombre de la nueva carpeta en " + navCwd + ":");
+      const name = await wosDialog({ title: `Nueva carpeta en ${navCwd}`, placeholder: "mi_carpeta" });
       if (!name || /[\\/]/.test(name)) return;
       await fetch("/api/file/mkdir", { method: "POST", headers: { "Content-Type": "application/json", "X-WOS-Token": WOS_TOKEN }, body: JSON.stringify({ path: navCwd.replace(/\/$/, "") + "/" + name.trim() }) });
       browseDir(navCwd);
     }
     async function deleteCurFile() {
-      if (!currentFilePath || !confirm("¿Eliminar " + currentFilePath + "?")) return;
+      if (!currentFilePath) return;
+      const ok = await wosDialog({ title: `¿Eliminar ${currentFilePath.split("/").pop()}?`, confirmOnly: true });
+      if (!ok) return;
       const res = await fetch("/api/file/delete", { method: "POST", headers: { "Content-Type": "application/json", "X-WOS-Token": WOS_TOKEN }, body: JSON.stringify({ path: currentFilePath }) }).then(r => r.json());
       if (res.ok) { currentFilePath = ""; document.getElementById("file-cur").textContent = "Eliminado"; document.getElementById("file-view").value = ""; browseDir(navCwd); }
     }
     function openCwdInTerm() {
       focusWin("win-term");
       if (window.wosTermWs && window.wosTermWs.readyState === 1) {
-        window.wosTermWs.send(`cd ${navCwd}\r`);
+        window.wosTermWs.send(`cd '${navCwd.replace(/'/g, "'\\''")}'\r`);
       }
     }
     async function viewFile(path) {

@@ -237,7 +237,7 @@ fn run_tui() -> io::Result<()> {
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
-    if args.iter().any(|a| a == "--check" || a == "--help" || a == "-h") {
+    if args.iter().any(|a| a == "--check" || a == "--help" || a == "-h" || a == "--version" || a == "-V") {
         let hw = wos_hw::scan_all();
         let pkgs = wos_pkg::list_packages();
         println!(

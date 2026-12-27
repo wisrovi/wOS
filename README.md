@@ -54,11 +54,11 @@
 
 ## Three Official Editions & Parity Architecture
 
-| Edition | Dockerfile | Compose File | Ports | C Runtime | Python 3.15.3 | Terminal UX (`Zsh` + `wos-tui` + `wAgents` CLI) | Desktop GUI (`:8899`) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **wOS Desktop** | [`docker/Dockerfile`](docker/Dockerfile) | [`docker-compose.yml`](docker-compose.yml) | SSH `:2222` · Web `:8899` | `glibc` | **Yes** (`PyO3`, `pip`, `pytest`) | **Yes** | **Yes** (10 REA Apps) |
-| **wOS Server Pro** | [`docker/Dockerfile.server`](docker/Dockerfile.server) | [`docker-compose.server.yml`](docker-compose.server.yml) | SSH `:2223` | `glibc` | **Yes** (`PyO3`, `pip`, `pytest`) | **Yes** | Headless |
-| **wOS Lite** | [`docker/Dockerfile.lite`](docker/Dockerfile.lite) | [`docker-compose.lite.yml`](docker-compose.lite.yml) | SSH `:2224` | **100% Static `musl`** | **No** (`0%` Python, `0%` `glibc`) | **Yes** (`musl` Zsh `5.9` + static Rust tools) | Headless |
+| Edition | Dockerfile | Compose File | Ports | Docker Size | `rootfs.cpio.gz` | Est. Bootable ISO (`+ ~17 MB` kernel) | C Runtime | Python 3.15.3 | Terminal UX | Desktop GUI (`:8899`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **wOS Desktop** | [`docker/Dockerfile`](docker/Dockerfile) | [`docker-compose.yml`](docker-compose.yml) | SSH `:2222` · Web `:8899` | `1.34 GB` | `398.66 MB` | **`~415.66 MB`** | `glibc` | **Yes** (`PyO3`, `pip`, `pytest`) | **Yes** | **Yes** (10 REA Apps) |
+| **wOS Server Pro** | [`docker/Dockerfile.server`](docker/Dockerfile.server) | [`docker-compose.server.yml`](docker-compose.server.yml) | SSH `:2223` | `386 MB` | `106.05 MB` | **`~123.05 MB`** | `glibc` | **Yes** (`PyO3`, `pip`, `pytest`) | **Yes** | Headless |
+| **wOS Lite** | [`docker/Dockerfile.lite`](docker/Dockerfile.lite) | [`docker-compose.lite.yml`](docker/compose.lite.yml) | SSH `:2224` | `268 MB` | `75.40 MB` | **`~92.40 MB`** | **100% Static `musl`** | **No** (`0%` Python, `0%` `glibc`) | **Yes** (`musl` Zsh `5.9` + static Rust/Go tools) | Headless |
 
 > **Lite vs. Server Pro Parity Rule:** `wOS Lite` and `wOS Server Pro` share the exact same terminal look, Zsh theme (`jonathan`), plugins, `wos fetch` MOTD banner, `wos-tui`, and Rust CLI/TUI toolset. `wOS Server Pro` adds **Python 3.15.3** (`glibc`, `pip`, `pytest`, `wos_sys`, `wos_runtime`) for Python workloads and `wisrovi/wprotect`-hardened AI microservices.
 
@@ -128,14 +128,14 @@ Inspired by [`wisrovi/wAgents`](https://github.com/wisrovi/wAgents), **wOS** shi
 
 - **Shell & Prompt:** **Zsh 5.9** with pruned Oh My Zsh (`jonathan` theme), `zsh-autosuggestions`, `zsh-syntax-highlighting`, and `zoxide` smart directory jumping.
 - **Terminal Multiplexer & Editor:** `zellij` (workspace tiling) + `microsoft/edit` (on `Server Pro` / `Desktop`) or static `musl` `nano` aliased as `edit` (on `Nano`).
-- **Modern Rust CLI Suite:**
-  - `bat` — syntax-highlighted pager (`cat` alias)
-  - `rg` (`ripgrep`) — ultra-fast recursive regex search
-  - `fd` — intuitive `find` replacement
-  - `btm` (`bottom`) — real-time CPU, memory, disk, and process monitor
-  - `dust` — visual disk usage tree
-  - `gitui` — fast terminal Git UI
-  - `xh` — modern HTTP/REST client
+- **Modern Rust/Go CLI Suite (with transparent Ubuntu aliases in interactive Zsh):**
+  - `ls` / `ll` / `la` / `tree` → `eza` (icons, colors, Git status, tree view)
+  - `cat` → `bat` (syntax-highlighted pager)
+  - `top` / `htop` → `btm` (`bottom` real-time CPU/memory/disk/network monitor)
+  - `df` / `du` → `duf` / `dust` (visual disk and directory usage)
+  - `grep` / `jq` / `ping` → `rg` (`ripgrep`) / `jaq` / `gping` (live latency graph)
+  - `Ctrl+R` / `Ctrl+T` → `fzf` (instant fuzzy history & file search with `fd`)
+  - `files` (`broot`), `panel` (`wos-tui`), `split` (`zellij`), `gitui`, `xh`, `wos help` (`cheat`)
 
 ---
 

@@ -1,0 +1,881 @@
+[
+  {
+    "filename": "01_Lite_Arquitectura_Musl_92MB.mp4",
+    "edition": "lite",
+    "ssh_port": 2224,
+    "title": "wOS Lite v0.1.0: Arquitectura Musl desde Cero en 92.40 MB",
+    "is_dialogue": false,
+    "scenes": [
+      {
+        "title": "El Problema de las Distros Gigantes",
+        "commands": [
+          "wos fetch",
+          "uname -a"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "¿Alguna vez te has preguntado por qué necesitas descargar dos o tres gigabytes de imagen ISO solo para arrancar un servidor ligero, un nodo de borde o una consola de rescate? Bienvenidos a wOS Lite versión cero punto uno punto cero. Lo que estás viendo en pantalla no es una distribución más basada en Ubuntu o Debian con capas de compatibilidad heredadas. Es un sistema operativo construido desde cero, pensado para arrancar en milisegundos, consumir una fracción mínima de memoria y ofrecer herramientas modernas de nueva generación."
+          }
+        ]
+      },
+      {
+        "title": "75.40 MB de Rootfs y 92.40 MB de ISO",
+        "commands": [
+          "duf",
+          "free -m"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Hablemos de números reales, sin maquillaje comercial. El sistema de archivos raíz completo de wOS Lite ocupa apenas setenta y cinco punto cuarenta megabytes, y la imagen ISO booteable completa se queda en unos impresionantes noventa y dos punto cuarenta megabytes. Fíjate en la salida de duf y free: la huella en disco y en memoria RAM es ridículamente baja. Esto significa que puedes desplegar decenas de instancias en hardware modesto, máquinas virtuales efímeras o dispositivos IoT sin desperdiciar ni un solo megabyte en paquetes muertos."
+          }
+        ]
+      },
+      {
+        "title": "Cero Glibc: El Poder de Musl Libc",
+        "commands": [
+          "ldd --version 2>&1 | head -n 5 || true",
+          "ls -la /lib/ld-musl*"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "El primer secreto arquitectónico de wOS Lite es una decisión radical: cero por ciento glibc. En lugar de cargar la pesada biblioteca estándar de GNU llena de parches históricos y miles de símbolos heredados, todo el espacio de usuario está compilado contra musl libc. Musl es limpia, determinista, auditada para seguridad y muchísimo más pequeña. Además, facilita la compilación estática de binarios en Rust y C, eliminando el clásico infierno de dependencias rotas cuando mueves herramientas entre entornos de producción."
+          }
+        ]
+      },
+      {
+        "title": "Cero Python en el Base System",
+        "commands": [
+          "which python3 || echo '0% Python: Sistema 100% nativo'",
+          "ls -la /usr/bin | head -n 20"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Y aquí viene el segundo golpe sobre la mesa: cero por ciento Python en el sistema base. Muchas distribuciones supuestamente ligeras arrastran un intérprete completo, pip y decenas de módulos solo para ejecutar scripts de arranque o utilidades de red. En wOS Lite todo es binario nativo compilado. Sin intérpretes pesados, sin tiempos de calentamiento, sin consumo oculto de RAM ni árboles de dependencias frágiles. Cada comando que escribes responde de forma instantánea porque habla directamente con el kernel Linux."
+          }
+        ]
+      },
+      {
+        "title": "wos-init: PID 1 Propio y Determinista",
+        "commands": [
+          "ps -ef | head -n 15",
+          "cat /etc/os-release"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Observa el identificador de proceso número uno en la tabla del sistema. En wOS Lite no hay systemd consumiendo cientos de megas ni árboles interminables de servicios opacos. El corazón del arranque es wos-init, nuestro propio PID 1 escrito para iniciar el hardware, montar los sistemas de archivos virtuales, levantar la red y lanzar los demonios esenciales en cuestión de instantes. Menos complejidad significa menos superficie de ataque, cero bloqueos misteriosos y una trazabilidad total desde el primer segundo del encendido."
+          }
+        ]
+      },
+      {
+        "title": "El MOTD Vivo con wos fetch",
+        "commands": [
+          "wos fetch",
+          "wos hw scan"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Cuando entras por consola local o por SSH, lo primero que te recibe es wos fetch integrado como mensaje del día dinámico. De un solo vistazo conoces la edición exacta, la arquitectura, la versión del kernel, el uso real de memoria, los núcleos disponibles y el estado de la red. Si además ejecutas wos hw scan, el sistema inspecciona de inmediato tu procesador, almacenamiento y dispositivos conectados sin necesidad de instalar herramientas externas de diagnóstico ni paquetes pesados."
+          }
+        ]
+      },
+      {
+        "title": "Estructura Limpia bajo /opt/wos",
+        "commands": [
+          "eza -la --icons /opt/wos || ls -la /opt/wos",
+          "dust -d 2 /usr"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "La organización interna también sigue una filosofía minimalista y ordenada. Bajo la ruta dedicada del sistema conviven los binarios propios de la plataforma, los perfiles de configuración y las utilidades de administración, perfectamente separados del resto de directorios estándar POSIX. Con herramientas modernas como eza y dust podemos auditar qué ocupa cada kilobyte del sistema y comprobar que no existe ni un archivo superfluo escondido en el árbol de directorios."
+          }
+        ]
+      },
+      {
+        "title": "Ecosistema Nativo en Rust y C",
+        "commands": [
+          "eza --version",
+          "bat --version",
+          "rg --version"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Ser minimalista no significa volver a los años ochenta. Aunque el sistema pesa apenas noventa y dos megabytes, cada herramienta incluida ha sido seleccionada con criterio quirúrgico: eza, bat, ripgrep, jaq, bottom y broot vienen compiladas de forma nativa contra musl. Obtienes seguridad de memoria, ejecución paralela multinúcleo y una estética impecable en consola, todo sin sacrificar la velocidad extrema ni la estabilidad que exige un entorno de producción moderno."
+          }
+        ]
+      },
+      {
+        "title": "Redes y SSH Listo desde el Arranque",
+        "commands": [
+          "ip addr show",
+          "ss -tulpn || netstat -tuln"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Un sistema ligero no sirve de nada si te obliga a pelearte con la red desde cero. wOS Lite incluye pila de red lista para DHCP automático, resolución DNS rápida y servidor SSH configurado desde el primer arranque en su puerto dedicado. Puedes levantar la máquina virtual, el contenedor o el equipo físico, conectarte de forma remota en menos de diez segundos y empezar a operar con total fluidez como si estuvieras frente a una estación de trabajo completa."
+          }
+        ]
+      },
+      {
+        "title": "Seguridad por Reducción de Superficie",
+        "commands": [
+          "wos hw scan --json | jaq '.cpu, .memory' || wos hw scan --json",
+          "uptime"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "En ingeniería de sistemas, el código que no existe no tiene vulnerabilidades ni requiere parches semanales. Al eliminar glibc, Python, gestores de ventanas pesados y cientos de librerías que nadie usa en servidores de borde, wOS Lite reduce drásticamente el número de posibles vectores de ataque. Tienes exactamente lo que necesitas para operar: kernel moderno, musl libc, utilidades seguras en memoria y un PID 1 completamente transparente."
+          }
+        ]
+      },
+      {
+        "title": "Conclusión: El Nuevo Estándar Ligero",
+        "commands": [
+          "wos help",
+          "wos fetch"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Noventa y dos punto cuarenta megabytes de ISO. Setenta y cinco punto cuarenta megabytes de rootfs. Cero glibc. Cero Python. Arranque fulgurante con wos-init y diagnóstico instantáneo con wos fetch. wOS Lite demuestra que potencia moderna y minimalismo extremo no son opuestos, sino la combinación perfecta para la infraestructura actual. Descarga la imagen, pruébala hoy mismo en tu laboratorio y siente la diferencia de trabajar en un sistema verdaderamente limpio."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "02_Lite_Ubuntu_Con_Vitaminas.mp4",
+    "edition": "lite",
+    "ssh_port": 2224,
+    "title": "wOS Lite: Ubuntu con Vitaminas y Curva de Aprendizaje Cero",
+    "is_dialogue": false,
+    "scenes": [
+      {
+        "title": "Mismos Hábitos, Poder Multiplicado",
+        "commands": [
+          "wos fetch",
+          "wos help"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Si llevas años usando Ubuntu o Debian, probablemente te da pereza cambiar de sistema operativo porque no quieres volver a memorizar comandos nuevos ni pelearte con configuraciones extrañas. ¡Tenemos una gran noticia! wOS Lite está diseñado con curva de aprendizaje cero. Puedes seguir escribiendo exactamente los mismos comandos de toda la vida en tu terminal, pero por debajo recibirás respuestas más rápidas, con colores inteligentes, iconos claros y gráficos en tiempo real. Es literalmente Ubuntu con vitaminas en noventa y dos megas."
+          }
+        ]
+      },
+      {
+        "title": "De ls, ll y tree a eza",
+        "commands": [
+          "eza -la --icons /etc | head -n 18",
+          "eza --tree --level=2 /opt/wos || eza --tree --level=2 /etc"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Empecemos por lo que ejecutas cien veces al día: listar archivos y explorar carpetas. En wOS Lite escribes ls, ll o tree como siempre, y automáticamente entra en acción eza, el reemplazo moderno escrito en Rust. Fíjate en la diferencia visual: permisos codificados por color, tamaños legibles al instante, iconos por tipo de archivo y árboles de directorios limpios y veloces. No pierdes tu memoria muscular, pero ganas muchísima claridad visual desde el primer segundo."
+          }
+        ]
+      },
+      {
+        "title": "De cat a bat con Resaltado de Sintaxis",
+        "commands": [
+          "bat --version",
+          "bat --style=numbers,grid /etc/os-release"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "¿Cansado de abrir archivos de configuración con cat y ver un muro de texto blanco imposible de leer? En wOS Lite, el flujo clásico evoluciona con bat. Como ves en pantalla, bat muestra números de línea, cuadrícula limpia, integración con git y resaltado de sintaxis automático para JSON, YAML, scripts de shell o archivos de sistema. Si estás depurando un servicio a las tres de la mañana por SSH, leer configuraciones con esta nitidez te ahorra errores tontos y mucho tiempo."
+          }
+        ]
+      },
+      {
+        "title": "De top a btm (Bottom) en Tiempo Real",
+        "commands": [
+          "btm --version",
+          "timeout 2 btm --basic || true"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Cuando el servidor se ralentiza, tu reflejo automático es escribir top o htop. En wOS Lite ese hábito te conecta con bottom, abreviado btm, un monitor de sistema moderno con gráficas de CPU por núcleo, consumo de memoria, tráfico de red y temperatura. Todo presentado con una interfaz limpia y ultra ligera que apenas consume recursos mientras observa la máquina. Es pasar de una tabla plana de los años noventa a un tablero de telemetría profesional."
+          }
+        ]
+      },
+      {
+        "title": "De df y du a duf y dust",
+        "commands": [
+          "duf",
+          "dust -d 2 /etc"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Revisar el espacio en disco suele ser otra pesadilla con columnas desalineadas en df y salidas interminables en du. En wOS Lite tienes duf y dust trabajando en equipo. Duf te entrega una tabla elegante y agrupada por dispositivos locales y virtuales con barras de porcentaje al instante. Y cuando necesitas saber qué carpeta está devorando el almacenamiento, dust dibuja un árbol proporcional invertido señalando directamente a los culpables en cuestión de milisegundos."
+          }
+        ]
+      },
+      {
+        "title": "De grep a rg (Ripgrep)",
+        "commands": [
+          "rg --version",
+          "rg -n 'NAME|VERSION' /etc/os-release"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Buscar texto dentro de logs o repositorios con el viejo grep recursivo puede tardar eternidades cuando hay miles de archivos. Por eso wOS Lite incorpora ripgrep, el famoso comando rg. Ripgrep respeta automáticamente archivos ocultos e ignorados, usa expresiones regulares optimizadas y recorre directorios en paralelo aprovechando todos los núcleos disponibles. Obtienes resultados coloreados con número de línea exacto en una fracción del tiempo habitual, manteniendo la sintaxis que ya conoces."
+          }
+        ]
+      },
+      {
+        "title": "De jq a jaq para JSON Ultrarrápido",
+        "commands": [
+          "jaq --version",
+          "wos hw scan --json | jaq '.'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Hoy en día casi todas las APIs y diagnósticos hablan en JSON. En lugar del clásico jq escrito en C con dependencias extras, wOS Lite apuesta por jaq, un clon compatible escrito en Rust que es aún más rápido y ligero. Puedes usar exactamente los mismos filtros de punto, tuberías y selectores que ya dominas para procesar la salida de wos hw scan o cualquier respuesta de servicios web directamente en la terminal sin instalar nada más."
+          }
+        ]
+      },
+      {
+        "title": "De ping a gping con Gráficas en Vivo",
+        "commands": [
+          "gping --version",
+          "timeout 2 gping 127.0.0.1 || true"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Diagnosticar latencia de red también sube de nivel en wOS Lite. En vez de mirar líneas de texto monótonas bajando una tras otra, gping dibuja una gráfica temporal en vivo dentro de tu propia terminal. Puedes ver picos de latencia, jitter, pérdidas de paquetes e incluso comparar múltiples destinos al mismo tiempo. Para cualquier administrador de redes o ingeniero DevOps que trabaja por SSH sin entorno gráfico, esta visibilidad inmediata vale oro."
+          }
+        ]
+      },
+      {
+        "title": "Ctrl+R con fzf: Historial Inteligente",
+        "commands": [
+          "fzf --version",
+          "printf 'wos fetch\nwos hw scan\neza -la\nduf\n' | fzf --filter='wos'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Y no podemos olvidar el atajo favorito de todo ingeniero: Control más R. Con fzf integrado en la shell, buscar en tu historial de comandos deja de ser una búsqueda exacta frustrante. Escribes dos o tres palabras sueltas en cualquier orden y el buscador difuso te filtra al instante el comando exacto que ejecutaste hace horas o días. También sirve para encontrar archivos o procesos en segundos sin soltar las manos del teclado."
+          }
+        ]
+      },
+      {
+        "title": "Alias Inteligentes y Experiencia Coherente",
+        "commands": [
+          "fd --version",
+          "zoxide --version"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Además de todas estas joyas, herramientas como fd y zoxide completan el flujo diario. No tienes que cambiar tu forma de pensar: escribes comandos familiares y recibes velocidad nativa, salidas estructuradas y legibilidad superior. Todo está pensado para que desde el primer minuto sientas que tu terminal tradicional recibió una actualización de diez años hacia el futuro, manteniendo una huella total en disco por debajo de los cien megabytes."
+          }
+        ]
+      },
+      {
+        "title": "Tu Hoja de Ruta Siempre a Mano con wos help",
+        "commands": [
+          "wos help",
+          "wos fetch"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Si en algún momento olvidas qué herramienta moderna sustituye a una utilidad clásica, solo tienes que ejecutar wos help. Ahí encontrarás la guía rápida de alias, atajos y comandos propios del sistema. wOS Lite respeta tus hábitos de Ubuntu pero los potencia con lo mejor del ecosistema moderno en Rust. Empieza hoy mismo sin curva de aprendizaje, conéctate por SSH y disfruta una terminal que por fin trabaja a tu velocidad."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "03_Lite_wos_tui_y_Herramientas.mp4",
+    "edition": "lite",
+    "ssh_port": 2224,
+    "title": "wOS Lite al Desnudo: wos-tui, Broot, Zellij, GitUI, XH y wos-pkg",
+    "is_dialogue": false,
+    "scenes": [
+      {
+        "title": "Terminal Moderna sin Entorno Gráfico Pesado",
+        "commands": [
+          "wos fetch",
+          "wos help"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "¿Quién dijo que para tener una experiencia visual rica e intuitiva necesitas instalar un escritorio pesado de un gigabyte con X11 o Wayland? En este recorrido profundo vamos a explorar el arsenal de interfaces de texto de wOS Lite. Verás cómo wos-tui, broot, zellij, nano, gitui, xh y wos-pkg convierten una simple sesión de terminal en un centro de mando completo, rápido y extraordinariamente productivo para cualquier ingeniero."
+          }
+        ]
+      },
+      {
+        "title": "wos-tui: El Centro de Control del Sistema",
+        "commands": [
+          "wos-tui --help || which wos-tui",
+          "timeout 2 wos-tui || true"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Comenzamos con la joya de la corona del sistema: wos-tui. Se trata de la interfaz interactiva oficial de wOS Lite diseñada para administrar la máquina sin memorizar banderas complicadas. Desde un solo tablero en terminal puedes revisar métricas de CPU y memoria en tiempo real, consultar el inventario de hardware, verificar servicios activos y lanzar diagnósticos rápidos. Funciona igual de fluido en una pantalla local que a través de una conexión SSH remota con ancho de banda mínimo."
+          }
+        ]
+      },
+      {
+        "title": "Navegación Relámpago con broot (alias files)",
+        "commands": [
+          "broot --version",
+          "timeout 2 broot --cmd ':q' /etc || true"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Para moverte por árboles de archivos complejos, wOS Lite incluye broot, accesible directamente escribiendo el alias files. A diferencia de un explorador tradicional que te obliga a entrar y salir de carpetas una por una, broot muestra una vista panorámica inteligente y te permite filtrar rutas en tiempo real mientras tecleas. Puedes previsualizar contenidos, ver tamaños relativos y saltar a cualquier archivo profundo en menos de dos segundos sin perder contexto."
+          }
+        ]
+      },
+      {
+        "title": "Multiplexación Visual con zellij (alias split)",
+        "commands": [
+          "zellij --version",
+          "which zellij"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Trabajar con una sola ventana de terminal ya es cosa del pasado. Con zellij, disponible también mediante el alias split, obtienes un multiplexor moderno mucho más amigable que tmux o screen. Desde el primer momento ves en la barra inferior los atajos claros para dividir paneles en horizontal o vertical, crear pestañas y mantener sesiones persistentes. Puedes monitorear logs en un panel mientras editas configuración en otro sin perder jamás la conexión."
+          }
+        ]
+      },
+      {
+        "title": "Edición Directa con nano y el Alias edit",
+        "commands": [
+          "nano --version",
+          "which edit || alias edit 2>/dev/null || echo 'edit -> nano'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Cuando toca modificar un archivo de sistema o un script de despliegue, no siempre quieres pelearte con modos complejos si solo necesitas cambiar un parámetro urgente. wOS Lite integra nano preconfigurado y el alias intuitivo edit para que cualquiera pueda abrir, editar y guardar archivos al instante con atajos visibles en pantalla. Sencillo, confiable, con resaltado limpio y listo para emergencias en producción cuando cada segundo cuenta."
+          }
+        ]
+      },
+      {
+        "title": "Control de Versiones a Máxima Velocidad con gitui",
+        "commands": [
+          "gitui --version",
+          "which gitui"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Si gestionas infraestructura como código o repositorios de configuración directamente en el servidor, escribir comandos largos de git se vuelve tedioso. Ahí brilla gitui, una interfaz de terminal escrita en Rust que renderiza historiales de commits, diffs línea por línea, ramas y staging de archivos a sesenta cuadros por segundo. Incluso en repositorios enormes responde al instante y reduce drásticamente los errores humanos antes de hacer un commit."
+          }
+        ]
+      },
+      {
+        "title": "Peticiones HTTP Limpias con xh",
+        "commands": [
+          "xh --version",
+          "xh --help | head -n 20"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Para probar APIs REST, webhooks o microservicios locales, olvídate de recordar decenas de banderas crípticas de curl. wOS Lite incluye xh, un cliente HTTP moderno con sintaxis limpia inspirada en HTTPie, pero compilado en binario nativo ultrarrápido. Formatea automáticamente las respuestas JSON con colores y encabezados legibles, permitiéndote depurar endpoints de backend en segundos desde la propia consola del nodo sin depender de herramientas externas."
+          }
+        ]
+      },
+      {
+        "title": "Gestión Modular con wos-pkg",
+        "commands": [
+          "wos-pkg --help || which wos-pkg",
+          "ls -la /opt/wos"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Mantener un sistema ligero no significa quedar encerrado ni limitado. Con wos-pkg puedes consultar, verificar e instalar paquetes adicionales cuando tu proyecto realmente los necesita, manteniendo intacta la limpieza del núcleo base. Cada paquete está pensado para convivir en armonía con musl libc sin arrastrar cientos de megabytes innecesarios, preservando la agilidad y la estabilidad que caracterizan a toda la arquitectura de wOS Lite."
+          }
+        ]
+      },
+      {
+        "title": "Diagnóstico JSON Nativo en la Cadena de Herramientas",
+        "commands": [
+          "wos hw scan --json | jaq '.cpu, .memory'",
+          "duf"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Lo mejor de este ecosistema es cómo todas las piezas encajan entre sí como engranajes de relojería. Puedes inspeccionar el hardware con wos hw scan en formato JSON, procesarlo con jaq, verificar tus volúmenes con duf y guardar tus configuraciones bajo control de versiones con gitui. Todo ocurre de forma local, rápida y determinista, sin necesitar intérpretes pesados ni servidores gráficos consumiendo memoria preciosa."
+          }
+        ]
+      },
+      {
+        "title": "Flujo Completo Combinado en Una Sesión",
+        "commands": [
+          "eza -la --icons /etc | head -n 12",
+          "bat --style=numbers /etc/os-release"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Imagina el flujo completo en tu día a día: entras por SSH, divides la pantalla con split usando zellij, navegas los archivos del proyecto con broot, pruebas tu API local con xh, revisas los cambios en gitui y monitorizas el estado global desde wos-tui. Todo esto ocurriendo dentro de un sistema operativo cuya imagen completa pesa menos de noventa y tres megabytes en disco."
+          }
+        ]
+      },
+      {
+        "title": "Resiliencia y Arranque Instantáneo en Contenedores o VMs",
+        "commands": [
+          "free -m",
+          "uptime"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Además, observa la huella en memoria mientras ejecutas todas estas utilidades modernas. Al no existir demonios pesados ni entornos gráficos en segundo plano, tu memoria RAM queda prácticamente intacta para tus contenedores, microservicios o tareas de depuración. Puedes abrir múltiples paneles en zellij, lanzar gitui y consultar APIs con xh al mismo tiempo sin sentir la más mínima latencia en la respuesta del sistema."
+          }
+        ]
+      },
+      {
+        "title": "Conclusión: Productividad Pura en Terminal",
+        "commands": [
+          "wos help",
+          "wos fetch"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "wOS Lite demuestra que una terminal bien equipada supera en velocidad y precisión a cualquier entorno gráfico sobrecargado. Tienes wos-tui, broot, zellij, nano, gitui, xh y wos-pkg listos desde el primer arranque, sin configuraciones interminables ni scripts frágiles. Es la caja de herramientas definitiva para desarrolladores, administradores de sistemas e ingenieros de borde que valoran cada segundo de su trabajo y exigen máxima fiabilidad."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "04_Lite_Dialogo_Sysadmin_vs_Arquitecta.mp4",
+    "edition": "lite",
+    "ssh_port": 2224,
+    "title": "Sysadmin vs Arquitecta: ¿Por qué 92 MB Vencen a 2 GB en Edge y Rescate?",
+    "is_dialogue": true,
+    "scenes": [
+      {
+        "title": "El Debate: ¿Distro Clásica o wOS Lite?",
+        "commands": [
+          "wos fetch",
+          "cat /etc/os-release"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "A ver, explícame algo con total sinceridad. Llevo diez años desplegando servidores con distros tradicionales de dos gigabytes. ¿Por qué debería mover mis nodos de borde o mis discos de rescate a wOS Lite que pesa apenas noventa y dos megabytes?"
+          },
+          {
+            "speaker": "F",
+            "text": "Justamente por eso, porque en borde, IoT y rescate por SSH cada megabyte muerto te cuesta tiempo, memoria RAM y superficie de ataque. Mira wos fetch en pantalla: aquí arrancas todo el sistema en instantes sin cargar dos gigas de paquetes que jamás vas a ejecutar."
+          }
+        ]
+      },
+      {
+        "title": "El Costo Oculto de los 2 GB en Edge e IoT",
+        "commands": [
+          "duf",
+          "free -m"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Pero el almacenamiento hoy es barato, ¿no? Qué más da ocupar dos gigabytes en una tarjeta SD o en un disco virtual si el hardware moderno aguanta sin problemas."
+          },
+          {
+            "speaker": "F",
+            "text": "Cuando tienes un solo servidor en tu oficina, quizá no lo notes. Pero cuando despliegas cien nodos IoT por red celular o reinicias instancias efímeras bajo demanda, descargar dos gigabytes frente a noventa y dos punto cuarenta megabytes marca la diferencia entre esperar minutos o estar online en segundos. Mira el uso de RAM en free: casi todo queda libre para tu aplicación real."
+          }
+        ]
+      },
+      {
+        "title": "Escaneo de Hardware en Vivo con wos hw scan --json",
+        "commands": [
+          "wos hw scan --json",
+          "wos hw scan --json | jaq '.cpu, .memory'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Vale, punto para el tamaño. Pero en un rescate de emergencia por SSH necesito saber al instante qué hardware tengo delante, sin instalar lshw ni Python. ¿Cómo lo resuelves aquí?"
+          },
+          {
+            "speaker": "F",
+            "text": "Ejecuta wos hw scan con bandera json y pásalo directo por jaq. En una sola línea nativa tienes procesador, memoria y dispositivos estructurados listos para automatizar con scripts o leer directamente en consola sin instalar absolutamente nada adicional."
+          }
+        ]
+      },
+      {
+        "title": "Cero Glibc y Cero Python: Estabilidad en Rescate",
+        "commands": [
+          "which python3 || echo '0% Python en base'",
+          "ldd --version 2>&1 | head -n 4 || true"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Espera, ¿me estás diciendo que no hay Python ni glibc aquí? ¿Eso no rompe las herramientas típicas de administración cuando estás recuperando un sistema caído en plena madrugada?"
+          },
+          {
+            "speaker": "F",
+            "text": "Al contrario, te salva de que una librería compartida rota tumbe tus herramientas de rescate. Al compilar contra musl libc y usar binarios nativos en Rust y C, todo funciona de forma autónoma y predecible incluso cuando el sistema huésped que estás reparando tiene el disco corrupto."
+          }
+        ]
+      },
+      {
+        "title": "Inspección Rápida con eza en Volúmenes Montados",
+        "commands": [
+          "eza -la --icons /etc | head -n 16",
+          "eza --tree --level=2 /opt/wos || eza --tree --level=2 /usr/local"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "A ver, déjame comprobar qué tan cómodo es revisar directorios cuando estás bajo presión. En un rescate necesito ver permisos, fechas y enlaces simbólicos de un vistazo rápido."
+          },
+          {
+            "speaker": "F",
+            "text": "Prueba eza ahora mismo. Con colores por permisos, iconos claros y vista en árbol integrada detectas al instante un archivo mal configurado, un binario alterado o un enlace roto sin dejarte la vista en texto plano gris."
+          }
+        ]
+      },
+      {
+        "title": "Telemetría en Vivo con btm Sin Matar la CPU",
+        "commands": [
+          "btm --version",
+          "timeout 2 btm --basic || true"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Y si el nodo de borde está al cien por cien de CPU por un proceso desbocado, ¿qué pasa cuando abro el monitor? Muchas herramientas pesadas empeoran el bloqueo de la máquina."
+          },
+          {
+            "speaker": "F",
+            "text": "Aquí entra bottom, btm. Consume una fracción mínima de recursos, muestra carga por núcleo, memoria y procesos en tiempo real, y te permite identificar el cuello de botella incluso en placas pequeñas con muy poca memoria RAM disponible."
+          }
+        ]
+      },
+      {
+        "title": "PID 1 Transparente con wos-init",
+        "commands": [
+          "ps -ef | head -n 15",
+          "uptime"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Estoy viendo la lista de procesos con ps y me sorprende lo limpia que está. Apenas hay procesos en segundo plano consumiendo ciclos de reloj o memoria."
+          },
+          {
+            "speaker": "F",
+            "text": "Ese es wos-init funcionando como PID 1. En lugar de decenas de demonios innecesarios de una distro generalista de dos gigas, solo corre lo estrictamente necesario. Menos procesos significa menor consumo eléctrico en IoT y menor latencia en nodos de borde."
+          }
+        ]
+      },
+      {
+        "title": "Auditoría de Discos y Logs en Segundos",
+        "commands": [
+          "dust -d 2 /var",
+          "rg -n 'NAME|ID' /etc/os-release"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Otra situación clásica de rescate: el disco se llenó al cien por cien por unos logs descontrolados y el servidor no responde. ¿Cómo encuentro el problema rápido aquí?"
+          },
+          {
+            "speaker": "F",
+            "text": "Combinas dust para ver qué carpeta exacta está devorando el espacio y ripgrep para buscar el error dentro de los logs a velocidad multinúcleo. Lo que antes llevaba diez minutos de comandos encadenados ahora lo resuelves en treinta segundos."
+          }
+        ]
+      },
+      {
+        "title": "Automatización Remota por SSH sin Fricción",
+        "commands": [
+          "ss -tulpn || netstat -tuln",
+          "ip -br addr"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Me empieza a convencer para nuestros gateways remotos. Si el puerto SSH ya viene levantado y puedo consultar el hardware en JSON con jaq, integrarlo en nuestros playbooks de rescate automático es trivial."
+          },
+          {
+            "speaker": "F",
+            "text": "Exacto. Imagina tener una imagen de rescate de noventa y dos megas que arranca por red PXE o USB en segundos, levanta SSH automático y te da eza, jaq, ripgrep y btm listos para diagnosticar cualquier fallo."
+          }
+        ]
+      },
+      {
+        "title": "Seguridad y Mantenimiento Simplificado",
+        "commands": [
+          "wos hw scan --json | jaq '.storage'",
+          "wos help"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Además, con menos paquetes instalados supongo que también bajan drásticamente las alertas de seguridad y los parches semanales interminables que nos quitan horas."
+          },
+          {
+            "speaker": "F",
+            "text": "Totalmente. No mantienes lo que no existe. En una distro de dos gigas actualizas cientos de librerías que ni siquiera usas. En wOS Lite tu superficie de exposición se reduce al mínimo absoluto y las auditorías son inmediatas."
+          }
+        ]
+      },
+      {
+        "title": "Veredicto Final del Sysadmin",
+        "commands": [
+          "wos fetch",
+          "duf"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Admito la derrota técnica con una sonrisa. Para mi estación de trabajo principal con escritorio pesado seguiré usando mi entorno habitual, pero para nodos edge, despliegues IoT y discos de rescate por SSH, noventa y dos megabytes con musl libc y herramientas modernas en Rust le pasan por encima a cualquier distribución tradicional de dos gigabytes."
+          },
+          {
+            "speaker": "F",
+            "text": "Bienvenido al minimalismo de alto rendimiento. Una vez que pruebas wOS Lite en producción real y compruebas la velocidad de arranque y diagnóstico, ya no quieres volver atrás jamás."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "05_Lite_Dialogo_De_Cero_a_Produccion.mp4",
+    "edition": "lite",
+    "ssh_port": 2224,
+    "title": "De Cero a Producción en wOS Lite: SSH :2224, Zoxide, fd+rg, duf+dust y wos-browser",
+    "is_dialogue": true,
+    "scenes": [
+      {
+        "title": "Conexión Instantánea por SSH en el Puerto 2224",
+        "commands": [
+          "wos fetch",
+          "ss -tulpn | grep 2224 || ss -tulpn"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Arrancamos este reto práctico en vivo. Acabamos de levantar wOS Lite desde cero y ya estamos dentro por SSH en el puerto veintidós veinticuatro. ¿Listo para demostrar cómo pasar de cero a producción en pocos minutos?"
+          },
+          {
+            "speaker": "M",
+            "text": "Listísimo. Fíjate lo rápido que respondió el handshake SSH y cómo wos fetch nos dio el estado completo del nodo al entrar. Ahora vamos a enseñar el flujo real que usamos en producción todos los días sin instalar nada extra."
+          }
+        ]
+      },
+      {
+        "title": "Saltos Inteligentes por Directorios con zoxide",
+        "commands": [
+          "zoxide --version",
+          "which zoxide"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Primer truco de productividad en servidor nuevo: olvidarte de escribir rutas larguísimas con cd barra esto barra aquello una y otra vez. wOS Lite incluye zoxide preinstalado de serie."
+          },
+          {
+            "speaker": "F",
+            "text": "Me encanta zoxide. Aprende tus directorios más frecuentes automáticamente y con escribir una sola palabra clave saltas directo a la carpeta de logs, configuración o despliegues sin perder tiempo autocompletando rutas interminables."
+          }
+        ]
+      },
+      {
+        "title": "Búsqueda Ultrarrápida de Archivos con fd",
+        "commands": [
+          "fd --version",
+          "fd -t f . /etc | head -n 15"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Cuando entras a un entorno en producción y necesitas localizar un archivo de configuración específico, el comando find tradicional es lento y su sintaxis es difícil de recordar. Aquí usamos fd."
+          },
+          {
+            "speaker": "M",
+            "text": "Mira la velocidad de fd sobre barra etc: colores claros, sintaxis directa, soporte nativo de expresiones regulares y búsqueda paralela. En menos de medio segundo ya tienes delante la lista exacta de archivos candidatos."
+          }
+        ]
+      },
+      {
+        "title": "Combinando fd y rg para Auditoría de Logs",
+        "commands": [
+          "rg --version",
+          "fd -t f -e conf . /etc -x rg -l 'root|wos' {} 2>/dev/null | head -n 10 || rg -n 'NAME' /etc/os-release"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Y aquí es donde la magia ocurre: encadenas fd con ripgrep, rg. Primero filtras exactamente los archivos que te interesan por extensión o nombre y luego ripgrep inspecciona su contenido usando todos los núcleos del procesador."
+          },
+          {
+            "speaker": "F",
+            "text": "Esa dupla de fd más rg te permite auditar cientos de archivos de configuración o logs de servicios en producción en menos tiempo del que tardabas en escribir un viejo comando find con exec."
+          }
+        ]
+      },
+      {
+        "title": "Diagnóstico de Almacenamiento con duf y dust",
+        "commands": [
+          "duf",
+          "dust -d 2 /var"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Antes de pasar un servicio a producción siempre verificamos que el almacenamiento esté sano, bien montado y sin cuellos de botella ocultos. Ahí entran duf y dust trabajando juntos."
+          },
+          {
+            "speaker": "M",
+            "text": "Exacto. Con duf validamos los puntos de montaje, sistemas de archivos y el espacio libre global de un vistazo limpio, y con dust inspeccionamos al detalle qué subdirectorios bajo barra var están creciendo más rápido."
+          }
+        ]
+      },
+      {
+        "title": "Verificación de Hardware y Servicios con jaq",
+        "commands": [
+          "wos hw scan --json | jaq '.'",
+          "ps -ef | head -n 12"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Ahora validamos el hardware asignado al nodo antes de abrir tráfico real. Ejecutamos wos hw scan en formato JSON y lo filtramos con jaq para confirmar memoria, núcleos, almacenamiento y tarjetas de red."
+          },
+          {
+            "speaker": "F",
+            "text": "Y viendo los procesos activos con ps comprobamos que no hay servicios parásitos compitiendo por recursos. Todo está limpio, determinista y listo para recibir carga real de producción."
+          }
+        ]
+      },
+      {
+        "title": "Navegación Web Directa desde Terminal con wos-browser",
+        "commands": [
+          "wos-browser --help || which wos-browser",
+          "xh --version"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Oye, ¿y si necesito consultar documentación web, verificar una página de estado o probar un portal interno directamente desde esta sesión de terminal sin salir del servidor ni abrir túneles?"
+          },
+          {
+            "speaker": "M",
+            "text": "Para eso tienes wos-browser integrado en el sistema, además de xh para peticiones API. Puedes inspeccionar respuestas web, formularios y páginas directamente desde la terminal por SSH sin abrir un navegador gráfico en tu máquina local."
+          }
+        ]
+      },
+      {
+        "title": "Edición Segura y Revisión con bat y gitui",
+        "commands": [
+          "bat /etc/os-release",
+          "gitui --version"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Antes de cerrar el despliegue, revisamos nuestras variables de entorno y manifiestos con bat para asegurar cero errores de sintaxis, y si versionamos cambios de configuración en el servidor lo gestionamos visualmente con gitui."
+          },
+          {
+            "speaker": "F",
+            "text": "Es impresionante cómo herramientas pensadas originalmente para estaciones de desarrollo viven de serie dentro de una imagen de noventa y dos megas lista para servidores y contenedores."
+          }
+        ]
+      },
+      {
+        "title": "Latencia de Red y Endpoints en Vivo con gping y xh",
+        "commands": [
+          "timeout 2 gping 127.0.0.1 || true",
+          "xh --help | head -n 12"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Un paso clave antes de dar el visto bueno es validar conectividad y respuesta HTTP. Con gping observamos la estabilidad de la red gráficamente y con xh verificamos que los endpoints respondan con el código correcto."
+          },
+          {
+            "speaker": "M",
+            "text": "Latencia plana y respuestas limpias con JSON coloreado. Todo validado sin haber instalado ni un solo paquete externo ni haber tocado un entorno gráfico."
+          }
+        ]
+      },
+      {
+        "title": "Monitoreo Post-Despliegue con btm",
+        "commands": [
+          "timeout 2 btm --basic || true",
+          "uptime"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Servicio arriba y respondiendo sin errores. Ahora dejamos un momento btm observando la carga de CPU, los hilos activos y la memoria disponible para confirmar que el despliegue se comporta de manera estable bajo operación continua."
+          },
+          {
+            "speaker": "M",
+            "text": "Carga mínima, latencia nula y consumo de RAM bajo control absoluto. Pasamos de una máquina completamente limpia a un entorno verificado, auditado y listo para producción en apenas unos minutos de trabajo fluido."
+          }
+        ]
+      },
+      {
+        "title": "Respaldo de Configuración y Control de Cambios",
+        "commands": [
+          "eza -la --icons /opt/wos || ls -la /opt/wos",
+          "free -m"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Un último detalle que nunca saltamos antes de dar el pase a producción: verificar que la estructura de archivos bajo barra opt barra wos esté ordenada y que la memoria libre siga holgada para picos de tráfico."
+          },
+          {
+            "speaker": "F",
+            "text": "Exacto. Con eza y free confirmamos en dos segundos que todo está limpio, sin archivos temporales olvidados ni procesos huérfanos ocupando recursos valiosos del servidor."
+          }
+        ]
+      },
+      {
+        "title": "Cierre: Tu Nuevo Flujo de Producción",
+        "commands": [
+          "wos help",
+          "wos fetch"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "SSH en el puerto veintidós veinticuatro, zoxide para navegar al instante, fd más rg para buscar en logs, duf más dust para disco, jaq para hardware y wos-browser directo desde la consola. Todo integrado en wOS Lite."
+          },
+          {
+            "speaker": "M",
+            "text": "Pruébalo en tu próximo despliegue o laboratorio personal. Descarga wOS Lite, conéctate por SSH al puerto veintidós veinticuatro, explora sus herramientas modernas y comprueba por ti mismo lo rápido y limpio que puedes llevar cualquier proyecto de cero a producción sin desperdiciar recursos."
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>wOS v0.1.0 | Binary Universe Operating System (FROM scratch)</title>
+
+    <!-- SEO & Meta Tags -->
+    <meta name="description" content="wOS v0.1.0: A 100% FROM scratch Linux Operating System engineered in Rust & Python 3.15.3 across three editions (Desktop, Server Pro, and Static musl Lite) for Real Hardware Discovery, MLOps, Embedded IoT, and Autonomous AI Agents.">
+    <meta name="keywords" content="wOS, Rust OS, FROM scratch, Linux, Python 3.15.3, PyO3, musl, Docker, Bare-Metal ISO, FastMCP, wisrovi">
+    <meta name="author" content="William Steve Rodriguez Villamizar (Wisrovi)">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="wOS v0.1.0 — Binary Universe Operating System">
+    <meta property="og:description" content="100% FROM scratch Linux OS in Rust & Python 3.15.3. Three editions: Lite (~92.40 MB ISO), Server Pro (~123.05 MB ISO), Desktop (~415.66 MB ISO).">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://wisrovi.github.io/wOS/">
+    <meta property="og:image" content="assets/01_desktop_annotated.png">
+    <meta property="og:site_name" content="wOS">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root,
+        [data-theme="dark"] {
+            --primary: #00f2fe;
+            --primary-glow: rgba(0, 242, 254, 0.35);
+            --secondary: #4facfe;
+            --secondary-glow: rgba(79, 172, 254, 0.35);
+            --accent: #f97316;
+            --accent-glow: rgba(249, 115, 22, 0.25);
+            --success: #10b981;
+            --purple: #a855f7;
+            --danger: #ef4444;
+
+            --bg-deep: #020617;
+            --bg-elevated: rgba(15, 23, 42, 0.72);
+            --bg-card: rgba(15, 23, 42, 0.62);
+            --bg-card-hover: rgba(30, 41, 59, 0.85);
+            --bg-nav-scrolled: rgba(2, 6, 23, 0.88);
+            --bg-code: #0b1120;
+            --bg-code-header: #111827;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --text-muted: #64748b;
+            --border: rgba(255, 255, 255, 0.09);
+            --border-highlight: rgba(0, 242, 254, 0.35);
+
+            --gradient-linear: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            --gradient-rust: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+            --gradient-mesh: radial-gradient(at 0% 0%, hsla(185, 100%, 50%, 0.14) 0, transparent 50%),
+                             radial-gradient(at 100% 100%, hsla(215, 100%, 50%, 0.14) 0, transparent 50%),
+                             radial-gradient(at 80% 15%, hsla(24, 95%, 53%, 0.09) 0, transparent 40%);
+            --gradient-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 100%);
+
+            --shadow-neo: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.5);
+            --shadow-glow: 0 0 30px var(--primary-glow);
+            --btn-main-text: #020617;
+        }
+
+        [data-theme="light"] {
+            --primary: #0284c7;
+            --primary-glow: rgba(2, 132, 199, 0.22);
+            --secondary: #2563eb;
+            --secondary-glow: rgba(37, 99, 235, 0.22);
+            --accent: #ea580c;
+            --accent-glow: rgba(234, 88, 12, 0.18);
+            --success: #059669;
+            --purple: #7c3aed;
+            --danger: #dc2626;
+
+            --bg-deep: #f8fafc;
+            --bg-elevated: rgba(255, 255, 255, 0.9);
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --bg-card-hover: #ffffff;
+            --bg-nav-scrolled: rgba(248, 250, 252, 0.92);
+            --bg-code: #0f172a;
+            --bg-code-header: #1e293b;
+            --text-main: #0f172a;
+            --text-dim: #475569;
+            --text-muted: #64748b;
+            --border: rgba(15, 23, 42, 0.1);
+            --border-highlight: rgba(2, 132, 199, 0.4);
+
+            --gradient-linear: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+            --gradient-rust: linear-gradient(135deg, #f97316 0%, #c2410c 100%);
+            --gradient-mesh: radial-gradient(at 0% 0%, rgba(2, 132, 199, 0.08) 0, transparent 50%),
+                             radial-gradient(at 100% 100%, rgba(37, 99, 235, 0.08) 0, transparent 50%),
+                             radial-gradient(at 80% 10%, rgba(234, 88, 12, 0.06) 0, transparent 40%);
+            --gradient-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, transparent 100%);
+
+            --shadow-neo: 0 20px 25px -5px rgb(15 23 42 / 0.08), 0 8px 10px -6px rgb(15 23 42 / 0.05);
+            --shadow-glow: 0 8px 25px var(--primary-glow);
+            --btn-main-text: #ffffff;
+        }
+
+        :root {
+            --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            --container-max: 1240px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: var(--gradient-mesh);
+            background-attachment: fixed;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container { max-width: var(--container-max); margin: 0 auto; padding: 0 1.75rem; }
+        section { padding: 92px 0; position: relative; }
+        code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+
+        h1, h2, h3, h4 { font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; }
+        .gradient-text {
+            background: var(--gradient-linear);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .rust-text {
+            background: var(--gradient-rust);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Navbar */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1.15rem 0;
+            transition: var(--transition);
+            border-bottom: 1px solid transparent;
+        }
+        nav.scrolled {
+            background: var(--bg-nav-scrolled);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 0.8rem 0;
+            border-color: var(--border);
+        }
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-size: 1.35rem;
+            font-weight: 800;
+            text-decoration: none;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+        .logo img {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+        }
+        .logo-ver {
+            font-size: 0.72rem;
+            font-family: 'JetBrains Mono', monospace;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            background: rgba(0, 242, 254, 0.12);
+            color: var(--primary);
+            border: 1px solid var(--border-highlight);
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dim);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .nav-links a:hover { color: var(--primary); }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+        .toggle-pill {
+            display: inline-flex;
+            align-items: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 0.22rem;
+            gap: 0.2rem;
+        }
+        .toggle-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-dim);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.32rem 0.68rem;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .toggle-btn.active {
+            background: var(--gradient-linear);
+            color: var(--btn-main-text);
+            box-shadow: 0 2px 10px var(--primary-glow);
+        }
+        .btn-nav {
+            background: var(--gradient-linear);
+            color: var(--btn-main-text) !important;
+            padding: 0.52rem 1.15rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            box-shadow: var(--shadow-glow);
+            white-space: nowrap;
+        }
+        .mobile-menu-btn {
+            display: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            border-radius: 10px;
+            padding: 0.48rem 0.7rem;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 130px 0 90px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-bg-fx {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 900px;
+            height: 900px;
+            background: radial-gradient(circle at center, var(--primary-glow) 0%, transparent 65%);
+            opacity: 0.25;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .hero-logo {
+            width: 92px;
+            height: 92px;
+            margin: 0 auto 1.5rem;
+            display: block;
+            filter: drop-shadow(0 0 24px var(--primary-glow));
+            animation: fadeInUp 0.7s ease;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            background: rgba(0, 242, 254, 0.1);
+            border: 1px solid var(--border-highlight);
+            padding: 0.45rem 1.2rem;
+            border-radius: 999px;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.82rem;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            animation: fadeInUp 0.8s ease;
+        }
+        .hero h1 {
+            font-size: clamp(2.6rem, 6.2vw, 4.9rem);
+            margin-bottom: 1.35rem;
+            animation: fadeInUp 0.9s ease 0.1s both;
+        }
+        .hero p {
+            font-size: clamp(1.05rem, 1.8vw, 1.28rem);
+            color: var(--text-dim);
+            max-width: 820px;
+            margin: 0 auto 2.5rem;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+        .hero-btns {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 1.1s ease 0.3s both;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.95rem 1.9rem;
+            border-radius: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-main {
+            background: var(--gradient-linear);
+            color: var(--btn-main-text);
+            box-shadow: var(--shadow-glow);
+        }
+        .btn-main:hover { transform: translateY(-3px); filter: brightness(1.06); }
+        .btn-outline {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+        .btn-outline:hover { border-color: var(--primary); transform: translateY(-3px); }
+
+        /* Stats Bar */
+        .stats-bar {
+            background: var(--bg-elevated);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 2.5rem 0;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 2rem;
+            text-align: center;
+        }
+        .stat-item h3 {
+            font-size: 2.35rem;
+            margin-bottom: 0.35rem;
+            font-weight: 800;
+        }
+        .stat-item p {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+
+        /* Section Header */
+        .section-header { text-align: center; margin-bottom: 3.75rem; }
+        .section-eyebrow {
+            display: inline-block;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-size: 0.82rem;
+            margin-bottom: 0.75rem;
+        }
+        .section-header h2 { font-size: clamp(2rem, 4vw, 3.1rem); margin-bottom: 1rem; }
+        .section-header p { color: var(--text-dim); font-size: 1.1rem; max-width: 680px; margin: 0 auto; }
+
+        /* Editions Grid */
+        .editions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.75rem;
+        }
+        .edition-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2.25rem;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+        .edition-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--gradient-surface);
+            pointer-events: none;
+        }
+        .edition-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--border-highlight);
+            background: var(--bg-card-hover);
+            box-shadow: var(--shadow-neo);
+        }
+        .edition-card.featured {
+            border-color: var(--border-highlight);
+            box-shadow: var(--shadow-glow);
+        }
+        .edition-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+        .edition-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            background: rgba(0, 242, 254, 0.12);
+            color: var(--primary);
+            border: 1px solid var(--border-highlight);
+        }
+        .edition-badge.rust {
+            background: rgba(249, 115, 22, 0.12);
+            color: var(--accent);
+            border-color: rgba(249, 115, 22, 0.35);
+        }
+        .edition-badge.green {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--success);
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+        .edition-card h3 { font-size: 1.65rem; margin-bottom: 0.4rem; }
+        .edition-image-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: var(--primary);
+            margin-bottom: 1.25rem;
+            word-break: break-all;
+        }
+        .edition-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.65rem;
+            margin-bottom: 1.4rem;
+        }
+        .metric-box {
+            background: rgba(148, 163, 184, 0.08);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.7rem 0.55rem;
+            text-align: center;
+        }
+        .metric-box strong {
+            display: block;
+            font-size: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-main);
+        }
+        .metric-box span {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .edition-list {
+            list-style: none;
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+        .edition-list li {
+            color: var(--text-dim);
+            font-size: 0.92rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .edition-list i { color: var(--primary); font-size: 0.85rem; }
+
+        /* Quickstart Tabs */
+        .quickstart-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            padding: 2.25rem;
+            box-shadow: var(--shadow-neo);
+        }
+        .tabs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+        .tab-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 0.6rem 1.2rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .tab-btn.active {
+            background: var(--gradient-linear);
+            color: var(--btn-main-text);
+            border-color: transparent;
+            box-shadow: var(--shadow-glow);
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .code-window {
+            background: var(--bg-code);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+        .code-header {
+            background: var(--bg-code-header);
+            padding: 0.75rem 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .code-dots { display: flex; gap: 7px; align-items: center; }
+        .dot { width: 11px; height: 11px; border-radius: 50%; }
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #e2e8f0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            padding: 0.32rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .copy-btn:hover { background: var(--primary); color: #020617; }
+        .code-body {
+            padding: 1.35rem 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88rem;
+            line-height: 1.7;
+            color: #e2e8f0;
+            overflow-x: auto;
+            white-space: pre;
+        }
+        .code-comment { color: #64748b; }
+        .code-cmd { color: #38bdf8; }
+
+        /* Crates & Apps Grids */
+        .cards-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+            gap: 1.35rem;
+        }
+        .cards-grid-5 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+        }
+        .mini-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.65rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .mini-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--border-highlight);
+            background: var(--bg-card-hover);
+            box-shadow: var(--shadow-neo);
+        }
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            background: rgba(0, 242, 254, 0.12);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1.1rem;
+        }
+        .card-icon.rust { background: rgba(249, 115, 22, 0.14); color: var(--accent); }
+        .mini-card h3 { font-size: 1.15rem; margin-bottom: 0.45rem; }
+        .mini-card .tag {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--primary);
+            margin-bottom: 0.6rem;
+        }
+        .mini-card p { color: var(--text-dim); font-size: 0.9rem; }
+
+        /* Terminal Mapping Grid */
+        .terminal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1rem;
+        }
+        .cmd-map-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.1rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            transition: var(--transition);
+        }
+        .cmd-map-card:hover {
+            border-color: var(--border-highlight);
+            transform: translateY(-3px);
+        }
+        .cmd-pair {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88rem;
+        }
+        .cmd-old {
+            color: var(--text-muted);
+            background: rgba(148, 163, 184, 0.1);
+            padding: 0.22rem 0.55rem;
+            border-radius: 6px;
+        }
+        .cmd-new {
+            color: var(--primary);
+            font-weight: 700;
+            background: rgba(0, 242, 254, 0.12);
+            padding: 0.22rem 0.6rem;
+            border-radius: 6px;
+        }
+        .cmd-desc { color: var(--text-dim); font-size: 0.84rem; }
+
+        /* Gallery */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+            gap: 1.75rem;
+        }
+        .gallery-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: zoom-in;
+        }
+        .gallery-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--border-highlight);
+            box-shadow: var(--shadow-neo);
+        }
+        .gallery-card img {
+            width: 100%;
+            height: 290px;
+            object-fit: cover;
+            display: block;
+            border-bottom: 1px solid var(--border);
+        }
+        .gallery-caption { padding: 1.35rem 1.5rem; }
+        .gallery-caption h3 { font-size: 1.15rem; margin-bottom: 0.35rem; }
+        .gallery-caption p { color: var(--text-dim); font-size: 0.92rem; }
+
+        /* Videos */
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 1.35rem;
+        }
+        .video-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            transition: var(--transition);
+        }
+        .video-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-highlight);
+            box-shadow: var(--shadow-neo);
+        }
+        .video-card.hidden { display: none; }
+        .video-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--primary);
+        }
+        .video-card h3 { font-size: 1.08rem; }
+        .video-card p { color: var(--text-dim); font-size: 0.88rem; flex: 1; }
+        .video-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.88rem;
+            text-decoration: none;
+        }
+        .video-link:hover { text-decoration: underline; }
+
+        /* Lightbox */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(2, 6, 23, 0.92);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .lightbox.open { display: flex; }
+        .lightbox-inner {
+            max-width: 1120px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+        }
+        .lightbox-inner img {
+            max-width: 100%;
+            max-height: 82vh;
+            border-radius: 16px;
+            border: 1px solid var(--border-highlight);
+            box-shadow: var(--shadow-neo);
+        }
+        .lightbox-close {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.75rem;
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.25rem;
+            cursor: pointer;
+        }
+
+        /* Author Card */
+        .author-card {
+            max-width: 880px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border-highlight);
+            border-radius: 28px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: var(--shadow-glow);
+        }
+        .author-badges {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+            margin: 1.5rem 0 2rem;
+        }
+        .author-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.48rem 1rem;
+            border-radius: 999px;
+            background: rgba(0, 242, 254, 0.09);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .author-pill:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* Footer */
+        footer {
+            padding: 64px 0 36px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-elevated);
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+        .footer-brand p { color: var(--text-dim); margin: 1rem 0; max-width: 340px; font-size: 0.94rem; }
+        .footer-links h4 { margin-bottom: 1rem; font-size: 1rem; }
+        .footer-links ul { list-style: none; }
+        .footer-links li { margin-bottom: 0.6rem; }
+        .footer-links a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; transition: var(--transition); }
+        .footer-links a:hover { color: var(--primary); }
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding-top: 1.75rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 1024px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: inline-flex; }
+            .nav-links.mobile-open {
+                display: flex;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: var(--bg-nav-scrolled);
+                backdrop-filter: blur(18px);
+                padding: 1.5rem 2rem;
+                border-bottom: 1px solid var(--border);
+                gap: 1rem;
+            }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 640px) {
+            .gallery-grid { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr; }
+            .edition-metrics { grid-template-columns: 1fr; }
+            section { padding: 68px 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav id="navbar">
+        <div class="container nav-content">
+            <a href="#" class="logo">
+                <img src="assets/logo.svg" alt="wOS Logo">
+                <span>wOS</span>
+                <span class="logo-ver">v0.1.0</span>
+            </a>
+
+            <div class="nav-links" id="navLinks">
+                <a href="#editions" data-i18n="nav_editions">Editions</a>
+                <a href="#quickstart" data-i18n="nav_quickstart">Quickstart</a>
+                <a href="#crates" data-i18n="nav_crates">Crates</a>
+                <a href="#apps" data-i18n="nav_apps">Desktop Apps</a>
+                <a href="#terminal" data-i18n="nav_terminal">Terminal</a>
+                <a href="#gallery" data-i18n="nav_gallery">Gallery</a>
+                <a href="#videos" data-i18n="nav_videos">Videos</a>
+            </div>
+
+            <div class="nav-controls">
+                <!-- Language Switcher -->
+                <div class="toggle-pill" role="group" aria-label="Language Switcher">
+                    <button class="toggle-btn active" id="langEnBtn" onclick="setLanguage('en')">EN</button>
+                    <button class="toggle-btn" id="langEsBtn" onclick="setLanguage('es')">ES</button>
+                </div>
+
+                <!-- Theme Switcher -->
+                <div class="toggle-pill" role="group" aria-label="Theme Switcher">
+                    <button class="toggle-btn active" id="themeDarkBtn" onclick="setTheme('dark')" title="Dark Theme">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="toggle-btn" id="themeLightBtn" onclick="setTheme('light')" title="Light Theme">
+                        <i class="fas fa-sun"></i>
+                    </button>
+                </div>
+
+                <a href="https://github.com/wisrovi/wOS" target="_blank" class="btn-nav">
+                    <i class="fab fa-github"></i> GitHub
+                </a>
+
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-bg-fx"></div>
+        <div class="container">
+            <img src="assets/logo.svg" alt="wOS Official Logo" class="hero-logo">
+            <div class="hero-badge">
+                <i class="fas fa-microchip"></i>
+                <span data-i18n="hero_badge">v0.1.0 — 100% FROM scratch · Rust & Python 3.15.3</span>
+            </div>
+            <h1>
+                <span data-i18n="hero_title_1">Binary Universe</span><br>
+                <span class="gradient-text" data-i18n="hero_title_2">Operating System</span>
+            </h1>
+            <p data-i18n="hero_subtitle">
+                Compiled directly from upstream source code (FROM scratch) — zero Ubuntu, Debian, Alpine, or Windows base layers. Engineered in Rust & Python 3.15.3 for deterministic hardware discovery, MLOps, Embedded IoT, and FastMCP AI agents.
+            </p>
+            <div class="hero-btns">
+                <a href="#quickstart" class="btn btn-main">
+                    <i class="fas fa-rocket"></i>
+                    <span data-i18n="hero_cta_start">1-Click Quickstart</span>
+                </a>
+                <a href="#editions" class="btn btn-outline">
+                    <i class="fas fa-layer-group"></i>
+                    <span data-i18n="hero_cta_editions">Compare 3 Editions</span>
+                </a>
+                <a href="https://github.com/wisrovi/wOS" target="_blank" class="btn btn-outline">
+                    <i class="fab fa-github"></i>
+                    <span data-i18n="hero_cta_repo">Source on GitHub</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <h3 class="rust-text">0%</h3>
+                    <p data-i18n="stat_bloat">Legacy Distro Bloat</p>
+                </div>
+                <div class="stat-item">
+                    <h3 class="gradient-text">3</h3>
+                    <p data-i18n="stat_editions">Official Editions</p>
+                </div>
+                <div class="stat-item">
+                    <h3 class="rust-text">8</h3>
+                    <p data-i18n="stat_crates">Core Rust Crates</p>
+                </div>
+                <div class="stat-item">
+                    <h3 class="gradient-text">10</h3>
+                    <p data-i18n="stat_apps">REA Desktop Apps</p>
+                </div>
+                <div class="stat-item">
+                    <h3 class="gradient-text">~92.4 MB</h3>
+                    <p data-i18n="stat_iso">Lite Bootable ISO</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Editions -->
+    <section id="editions">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow gradient-text" data-i18n="editions_eyebrow">Parity & Footprint</span>
+                <h2><span data-i18n="editions_title_1">Three Official</span> <span class="gradient-text" data-i18n="editions_title_2">Editions</span></h2>
+                <p data-i18n="editions_subtitle">Identical modern Zsh + wos-tui terminal experience across every edition, scaled cleanly from static musl to full REA Web Desktop.</p>
+            </div>
+
+            <div class="editions-grid">
+                <!-- Lite -->
+                <div class="edition-card">
+                    <div class="edition-top">
+                        <div class="card-icon rust"><i class="fas fa-feather-alt"></i></div>
+                        <span class="edition-badge rust" data-i18n="ed_lite_badge">100% Static musl</span>
+                    </div>
+                    <h3>wOS Lite</h3>
+                    <div class="edition-image-tag">wisrovi/wos:v0.1.0-lite · SSH :2224</div>
+                    <div class="edition-metrics">
+                        <div class="metric-box"><strong>268 MB</strong><span data-i18n="metric_docker">Docker</span></div>
+                        <div class="metric-box"><strong>75.40 MB</strong><span>rootfs.cpio.gz</span></div>
+                        <div class="metric-box"><strong>~92.40 MB</strong><span data-i18n="metric_iso">Est. ISO</span></div>
+                    </div>
+                    <ul class="edition-list">
+                        <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_lite_1">0% Python, 0% glibc — pure static musl</span></li>
+                        <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_lite_2">musl Zsh 5.9 (jonathan) + static Rust/Go tools</span></li>
+                        <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_lite_3">Dropbear SSH (:2224) + wos-tui + wos-hw</span></li>
+                        <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_lite_4">Headless edge & embedded IoT ready</span></li>
+                    </ul>
+                </div>
+
+                <!-- Server Pro -->
+                <div class="edition-card featured">
+                    <div class="edition-top">
+                        <div class="card-icon"><i class="fas fa-server"></i></div>
+                        <span class="edition-badge" data-i18n="ed_server_badge">AI & MLOps Ready</span>
+                    </div>
+                    <h3>wOS Server Pro</h3>
+                    <div class="edition-image-tag">wisrovi/wos:v0.1.0-server · SSH :2223</div>
+                    <div class="edition-metrics">
+                        <div class="metric-box"><strong>386 MB</strong><span data-i18n="metric_docker">Docker</span></div>
+                        <div class="metric-box"><strong>106.05 MB</strong><span>rootfs.cpio.gz</span></div>
+                        <div class="metric-box"><strong>~123.05 MB</strong><span data-i18n="metric_iso">Est. ISO</span></div>
+                    </div>
+                    <ul class="edition-list">
+                        <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_srv_1">Everything in Lite + Python 3.15.3 (glibc)</span></li>
+                        <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_srv_2">Native PyO3 wos_sys hardware bridge</span></li>
+                        <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_srv_3">wisrovi/wprotect-ready (AES-256-GCM + memfd)</span></li>
+                        <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_srv_4">FastMCP wos-mcp & Wisrovi Suite profiles</span></li>
+                    </ul>
+                </div>
+
+                <!-- Desktop -->
+                <div class="edition-card">
+                    <div class="edition-top">
+                        <div class="card-icon"><i class="fas fa-desktop"></i></div>
+                        <span class="edition-badge green" data-i18n="ed_desk_badge">10 REA Web Apps</span>
+                    </div>
+                    <h3>wOS Desktop</h3>
+                    <div class="edition-image-tag">wisrovi/wos:v0.1.0-desktop · SSH :2222 · Web :8899</div>
+                    <div class="edition-metrics">
+                        <div class="metric-box"><strong>1.34 GB</strong><span data-i18n="metric_docker">Docker</span></div>
+                        <div class="metric-box"><strong>398.66 MB</strong><span>rootfs.cpio.gz</span></div>
+                        <div class="metric-box"><strong>~415.66 MB</strong><span data-i18n="metric_iso">Est. ISO</span></div>
+                    </div>
+                    <ul class="edition-list">
+                        <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_dsk_1">Server Pro + full Rust Web Desktop (:8899)</span></li>
+                        <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_dsk_2">10 REA-engineered apps (Dolphin, Terminator, Brave...)</span></li>
+                        <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_dsk_3">Per-boot X-WOS-Token CSRF & path confinement</span></li>
+                        <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_dsk_4">Visual wOS Store (wos-pkg) & live HW telemetry</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quickstart -->
+    <section id="quickstart">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow gradient-text" data-i18n="qs_eyebrow">Instant Deployment</span>
+                <h2><span data-i18n="qs_title_1">1-Click</span> <span class="gradient-text" data-i18n="qs_title_2">Quickstart</span></h2>
+                <p data-i18n="qs_subtitle">Boot any wOS edition in seconds with Docker Compose or pull prebuilt images directly from Docker Hub.</p>
+            </div>
+
+            <div class="quickstart-box">
+                <div class="tabs-bar">
+                    <button class="tab-btn active" onclick="switchTab('tab-compose', this)">
+                        <i class="fab fa-docker"></i> <span data-i18n="tab_compose">Docker Compose</span>
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('tab-pull', this)">
+                        <i class="fas fa-cloud-download-alt"></i> <span data-i18n="tab_pull">Docker Pull</span>
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('tab-cli', this)">
+                        <i class="fas fa-terminal"></i> <span data-i18n="tab_cli">Inside wOS CLI</span>
+                    </button>
+                </div>
+
+                <div id="tab-compose" class="tab-panel active">
+                    <div class="code-window">
+                        <div class="code-header">
+                            <div class="code-dots"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span></div>
+                            <button class="copy-btn" onclick="copyCode('code-compose', this)"><i class="far fa-copy"></i> <span data-i18n="copy_btn">Copy</span></button>
+                        </div>
+                        <div class="code-body" id="code-compose"><span class="code-comment"># Clone repository</span>
+git clone https://github.com/wisrovi/wOS.git && cd wOS
+
+<span class="code-comment"># Option A: Full wOS Desktop (SSH :2222 + Web Desktop :8899)</span>
+<span class="code-cmd">docker compose up -d</span>
+
+<span class="code-comment"># Option B: Headless wOS Server Pro with Python 3.15.3 (SSH :2223)</span>
+<span class="code-cmd">docker compose -f docker-compose.server.yml up -d</span>
+
+<span class="code-comment"># Option C: Ultra-Minimal Static musl wOS Lite (SSH :2224)</span>
+<span class="code-cmd">docker compose -f docker-compose.lite.yml up -d</span></div>
+                    </div>
+                </div>
+
+                <div id="tab-pull" class="tab-panel">
+                    <div class="code-window">
+                        <div class="code-header">
+                            <div class="code-dots"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span></div>
+                            <button class="copy-btn" onclick="copyCode('code-pull', this)"><i class="far fa-copy"></i> <span data-i18n="copy_btn">Copy</span></button>
+                        </div>
+                        <div class="code-body" id="code-pull"><span class="code-comment"># Pull official v0.1.0 images from Docker Hub</span>
+<span class="code-cmd">docker pull wisrovi/wos:v0.1.0-lite</span>
+<span class="code-cmd">docker pull wisrovi/wos:v0.1.0-server</span>
+<span class="code-cmd">docker pull wisrovi/wos:v0.1.0-desktop</span>
+
+<span class="code-comment"># Connect via Dropbear SSH</span>
+ssh -p 2224 root@localhost   <span class="code-comment"># Lite (musl)</span>
+ssh -p 2223 root@localhost   <span class="code-comment"># Server Pro (Python 3.15.3)</span>
+ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)</span></div>
+                    </div>
+                </div>
+
+                <div id="tab-cli" class="tab-panel">
+                    <div class="code-window">
+                        <div class="code-header">
+                            <div class="code-dots"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span></div>
+                            <button class="copy-btn" onclick="copyCode('code-cli', this)"><i class="far fa-copy"></i> <span data-i18n="copy_btn">Copy</span></button>
+                        </div>
+                        <div class="code-body" id="code-cli"><span class="code-cmd">wos fetch</span>                      <span class="code-comment"># MOTD & live hardware summary</span>
+<span class="code-cmd">wos-tui</span>                        <span class="code-comment"># 4-tab ratatui terminal workspace</span>
+<span class="code-cmd">wos hw check</span>                   <span class="code-comment"># GPU/CUDA, ALSA, ESP32 & NIC check</span>
+<span class="code-cmd">wos run neuralforge-mlops</span>      <span class="code-comment"># Run declarative TOML profile</span>
+<span class="code-cmd">wos-pkg install wpokemon-kids</span>  <span class="code-comment"># SHA-256 verified package install</span>
+<span class="code-cmd">wos-browser https://wisrovi.dev</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8 Rust Crates -->
+    <section id="crates">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow rust-text" data-i18n="crates_eyebrow">Systems Engineering</span>
+                <h2><span data-i18n="crates_title_1">8 Core</span> <span class="rust-text" data-i18n="crates_title_2">Rust Crates</span></h2>
+                <p data-i18n="crates_subtitle">Every critical OS layer — from PID 1 supervision to hardware scanning and the web desktop — is written in memory-safe Rust.</p>
+            </div>
+
+            <div class="cards-grid-4">
+                <div class="mini-card">
+                    <div class="card-icon rust"><i class="fas fa-power-off"></i></div>
+                    <h3>wos-init</h3>
+                    <span class="tag">PID 1 Supervisor</span>
+                    <p data-i18n="crate_init">Boots the OS, initializes Dropbear SSH host keys, supervises wos-desktop, and reaps child processes cleanly.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="card-icon rust"><i class="fas fa-microchip"></i></div>
+                    <h3>wos-hw</h3>
+                    <span class="tag">Hardware Truth</span>
+                    <p data-i18n="crate_hw">Direct /sys, /proc, /dev, ALSA, NIC, ESP32 UART, and nvidia-smi scanner with zero mocked telemetry.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="card-icon"><i class="fas fa-terminal"></i></div>
+                    <h3>wos-cli</h3>
+                    <span class="tag">wos Unified CLI</span>
+                    <p data-i18n="crate_cli">Unified command interface: fetch, hw scan, hw check, status, projects, run, mcp, info, and version.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="card-icon"><i class="fas fa-columns"></i></div>
+                    <h3>wos-tui</h3>
+                    <span class="tag">ratatui 0.26.3</span>
+                    <p data-i18n="crate_tui">Full-screen 4-tab terminal workspace over SSH: Hardware, App Center, Wisrovi Projects, and Browser.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="card-icon rust"><i class="fas fa-box-open"></i></div>
+                    <h3>wos-pkg</h3>
+                    <span class="tag">SHA-256 Store</span>
+                    <p data-i18n="crate_pkg">Native Rust package manager with SHA-256 digest verification and persistent state in /var/lib/wos-pkg.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="card-icon"><i class="fas fa-globe"></i></div>
+                    <h3>wos-browser</h3>
+                    <span class="tag">HTTP/HTTPS Engine</span>
+                    <p data-i18n="crate_browser">Pure-Rust HTTP/HTTPS client and HTML parser enforcing strict http:// and https:// scheme validation.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="card-icon"><i class="fas fa-window-maximize"></i></div>
+                    <h3>wos-desktop</h3>
+                    <span class="tag">Web Server :8899</span>
+                    <p data-i18n="crate_desktop">Multi-threaded Rust HTTP/1.1 server embedding the Desktop UI with per-boot CSRF tokens and path confinement.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="card-icon rust"><i class="fas fa-link"></i></div>
+                    <h3>wos-sys</h3>
+                    <span class="tag">PyO3 · maturin</span>
+                    <p data-i18n="crate_sys">Zero-copy native extension exposing wos-hw telemetry directly to Python 3.15.3 and FastMCP agents.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10 REA Desktop Apps -->
+    <section id="apps">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow gradient-text" data-i18n="apps_eyebrow">Reverse Engineering & Architectural Analysis</span>
+                <h2><span data-i18n="apps_title_1">10 REA</span> <span class="gradient-text" data-i18n="apps_title_2">Desktop Apps</span></h2>
+                <p data-i18n="apps_subtitle">Served natively by wos-desktop on :8899 with resizable windows, SVG icons, and real backend APIs.</p>
+            </div>
+
+            <div class="cards-grid-5">
+                <div class="mini-card">
+                    <div class="card-icon"><i class="fas fa-folder-open"></i></div>
+                    <h3>wOS Navigator</h3>
+                    <span class="tag">Dolphin Split View</span>
+                    <p data-i18n="app_dolphin">Dual-pane file manager with HTML5 Drag & Drop, copy/paste, rename, mkdir, and inspector.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="card-icon"><i class="fas fa-terminal"></i></div>
+                    <h3>wOS Terminal</h3>
+                    <span class="tag">Terminator</span>
+                    <p data-i18n="app_terminator">Multi-pane split terminal (Ctrl+Shift+E / O / X zoom) with persistent command history.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="card-icon"><i class="fas fa-compass"></i></div>
+                    <h3>wOS Browser</h3>
+                    <span class="tag">Brave Browser</span>
+                    <p data-i18n="app_brave">Multi-tab Rust-backed browser with protocol guard, bookmarks, and live wisrovi.dev rendering.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="card-icon"><i class="fas fa-calculator"></i></div>
+                    <h3>wOS Calculator</h3>
+                    <span class="tag">Windows 11 Calc</span>
+                    <p data-i18n="app_calc">Standard & scientific modes with keyboard shortcuts and Rust-evaluated expression history.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                    <h3>wOS Notes</h3>
+                    <span class="tag">Notepad++</span>
+                    <p data-i18n="app_notepad">Multi-tab text editor with line numbers and real filesystem persistence.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="card-icon"><i class="fas fa-file-word"></i></div>
+                    <h3>wOS Office</h3>
+                    <span class="tag">LibreOffice Office</span>
+                    <p data-i18n="app_office">Document & spreadsheet editor with on-demand libreoffice-full package support.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="card-icon"><i class="fas fa-shopping-bag"></i></div>
+                    <h3>wOS Store</h3>
+                    <span class="tag">Ubuntu App Center</span>
+                    <p data-i18n="app_store">Visual frontend for wos-pkg featuring wpokemon-kids, wagents-toolkit, and TOML profiles.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="card-icon"><i class="fas fa-th-large"></i></div>
+                    <h3>wOS Start</h3>
+                    <span class="tag">wOS Start</span>
+                    <p data-i18n="app_start">Instant Super-key application launcher and live command search across the desktop.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="card-icon"><i class="fas fa-sliders-h"></i></div>
+                    <h3>Quick Settings</h3>
+                    <span class="tag">Ubuntu Quick Settings</span>
+                    <p data-i18n="app_quick">Top-bar Wi-Fi, Bluetooth/BLE, volume, brightness toggles, and Shutdown/Reboot menu.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="card-icon"><i class="fas fa-info-circle"></i></div>
+                    <h3>About wOS</h3>
+                    <span class="tag">Ubuntu About</span>
+                    <p data-i18n="app_about">Live OS version, kernel release, CPU, GPU/CUDA, RAM, and active driver telemetry.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ubuntu -> wOS Transparent Terminal -->
+    <section id="terminal">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow gradient-text" data-i18n="term_eyebrow">Hybrid Zsh 5.9 Experience</span>
+                <h2><span data-i18n="term_title_1">Ubuntu → wOS</span> <span class="gradient-text" data-i18n="term_title_2">Transparent Terminal</span></h2>
+                <p data-i18n="term_subtitle">Type familiar Linux muscle-memory commands and automatically get modern Rust & Go tools across Desktop, Server Pro, and Lite.</p>
+            </div>
+
+            <div class="terminal-grid">
+                <div class="cmd-map-card"><div class="cmd-pair"><span class="cmd-old">ls</span><i class="fas fa-arrow-right"></i><span class="cmd-new">eza</span></div><div class="cmd-desc" data-i18n="t_ls">Icons, colors, Git status & tree view</div></div>
+                <div class="cmd-map-card"><div class="cmd-pair"><span class="cmd-old">cat</span><i class="fas fa-arrow-right"></i><span class="cmd-new">bat</span></div><div class="cmd-desc" data-i18n="t_cat">Syntax-highlighted pager & line numbers</div></div>
+                <div class="cmd-map-card"><div class="cmd-pair"><span class="cmd-old">top</span><i class="fas fa-arrow-right"></i><span class="cmd-new">btm</span></div><div class="cmd-desc" data-i18n="t_top">Real-time CPU, RAM, disk & net monitor</div></div>
+                <div class="cmd-map-card"><div class="cmd-pair"><span class="cmd-old">df</span><i class="fas fa-arrow-right"></i><span class="cmd-new">duf</span></div><div class="cmd-desc" data-i18n="t_df">Visual filesystem & mount usage</div></div>
+                <div class="cmd-map-card"><div class="cmd-pair"><span class="cmd-old">du</span><i class="fas fa-arrow-right"></i><span class="cmd-new">dust</span></div><div class="cmd-desc" data-i18n="t_du">Intuitive directory size tree</div></div>
+                <div class="cmd-map-card"><div class="cmd-pair"><span class="cmd-old">grep</span><i class="fas fa-arrow-right"></i><span class="cmd-new">rg</span></div><div class="cmd-desc" data-i18n="t_grep">Blazing-fast ripgrep regex search</div></div>
+                <div class="cmd-map-card"><div class="cmd-pair"><span class="cmd-old">jq</span><i class="fas fa-arrow-right"></i><span class="cmd-new">jaq</span></div><div class="cmd-desc" data-i18n="t_jq">Rust-native JSON query processor</div></div>
+                <div class="cmd-map-card"><div class="cmd-pair"><span class="cmd-old">ping</span><i class="fas fa-arrow-right"></i><span class="cmd-new">gping</span></div><div class="cmd-desc" data-i18n="t_ping">Live terminal latency graph</div></div>
+                <div class="cmd-map-card"><div class="cmd-pair"><span class="cmd-old">Ctrl+R</span><i class="fas fa-arrow-right"></i><span class="cmd-new">fzf</span></div><div class="cmd-desc" data-i18n="t_fzf">Instant fuzzy history & fd file search</div></div>
+                <div class="cmd-map-card"><div class="cmd-pair"><span class="cmd-old">files</span><i class="fas fa-arrow-right"></i><span class="cmd-new">broot</span></div><div class="cmd-desc" data-i18n="t_files">Interactive tree navigator</div></div>
+                <div class="cmd-map-card"><div class="cmd-pair"><span class="cmd-old">panel</span><i class="fas fa-arrow-right"></i><span class="cmd-new">wos-tui</span></div><div class="cmd-desc" data-i18n="t_panel">4-tab ratatui OS dashboard</div></div>
+                <div class="cmd-map-card"><div class="cmd-pair"><span class="cmd-old">split</span><i class="fas fa-arrow-right"></i><span class="cmd-new">zellij</span></div><div class="cmd-desc" data-i18n="t_split">Modern workspace multiplexer</div></div>
+                <div class="cmd-map-card"><div class="cmd-pair"><span class="cmd-old">motd</span><i class="fas fa-arrow-right"></i><span class="cmd-new">wos fetch</span></div><div class="cmd-desc" data-i18n="t_fetch">2-column ANSI hardware & OS banner</div></div>
+                <div class="cmd-map-card"><div class="cmd-pair"><span class="cmd-old">help</span><i class="fas fa-arrow-right"></i><span class="cmd-new">wos help</span></div><div class="cmd-desc" data-i18n="t_help">Built-in cheat sheets & quick guide</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Annotated Screenshots Gallery -->
+    <section id="gallery">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow gradient-text" data-i18n="gal_eyebrow">Visual Tour</span>
+                <h2><span data-i18n="gal_title_1">Annotated</span> <span class="gradient-text" data-i18n="gal_title_2">Screenshots</span></h2>
+                <p data-i18n="gal_subtitle">Real captures from wOS Desktop (:8899) and Zsh (jonathan) with callout annotations. Click any image to zoom.</p>
+            </div>
+
+            <div class="gallery-grid">
+                <div class="gallery-card" onclick="openLightbox('assets/01_desktop_annotated.png', this.querySelector('h3').innerText)">
+                    <img src="assets/01_desktop_annotated.png" alt="wOS Desktop Annotated">
+                    <div class="gallery-caption">
+                        <h3 data-i18n="gal_1_t">1. Binary Universe Desktop & Custom SVG Dock</h3>
+                        <p data-i18n="gal_1_d">Glassmorphic desktop environment, custom SVG icon pack, and live top telemetry bar.</p>
+                    </div>
+                </div>
+                <div class="gallery-card" onclick="openLightbox('assets/02_browser_annotated.png', this.querySelector('h3').innerText)">
+                    <img src="assets/02_browser_annotated.png" alt="wOS Browser Annotated">
+                    <div class="gallery-caption">
+                        <h3 data-i18n="gal_2_t">2. wOS Browser — Pure-Rust Web Engine</h3>
+                        <p data-i18n="gal_2_d">Multi-tab browsing rendering https://wisrovi.dev with strict http/https scheme validation.</p>
+                    </div>
+                </div>
+                <div class="gallery-card" onclick="openLightbox('assets/03_pkg_store_annotated.png', this.querySelector('h3').innerText)">
+                    <img src="assets/03_pkg_store_annotated.png" alt="wOS Store Annotated">
+                    <div class="gallery-caption">
+                        <h3 data-i18n="gal_3_t">3. wOS Store (wos-pkg) — On-Demand Packages</h3>
+                        <p data-i18n="gal_3_d">SHA-256 verified package manager showcasing wpokemon-kids and ecosystem profiles.</p>
+                    </div>
+                </div>
+                <div class="gallery-card" onclick="openLightbox('assets/04_terminal_and_hw_annotated.png', this.querySelector('h3').innerText)">
+                    <img src="assets/04_terminal_and_hw_annotated.png" alt="wOS Terminal & Hardware Annotated">
+                    <div class="gallery-caption">
+                        <h3 data-i18n="gal_4_t">4. Real Hardware Discovery & Zsh Terminal</h3>
+                        <p data-i18n="gal_4_d">Live GPU/CUDA, ESP32 USB, ALSA, and NIC discovery inside Zsh (jonathan).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marketing Videos Showcase -->
+    <section id="videos">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow rust-text" data-i18n="vid_eyebrow">Narrated Demos</span>
+                <h2><span data-i18n="vid_title_1">Marketing</span> <span class="rust-text" data-i18n="vid_title_2">Video Showcase</span></h2>
+                <p data-i18n="vid_subtitle">10 narrated 1440×900 H.264 demos in media/marketing/ plus the main promo video in media/ on GitHub.</p>
+            </div>
+
+            <div class="tabs-bar" style="justify-content: center; border-bottom: none;">
+                <button class="tab-btn active" onclick="filterVideos('all', this)" data-i18n="vf_all">All (15)</button>
+                <button class="tab-btn" onclick="filterVideos('lite', this)" data-i18n="vf_lite">wOS Lite (5)</button>
+                <button class="tab-btn" onclick="filterVideos('server', this)" data-i18n="vf_server">wOS Server (5)</button>
+                <button class="tab-btn" onclick="filterVideos('desktop', this)" data-i18n="vf_desktop">wOS Desktop (5)</button>
+            </div>
+
+            <div class="videos-grid" id="videosGrid">
+                <div class="video-card" data-series="lite">
+                    <div class="video-meta"><span>LITE · #01 · SOLO</span><span>5.62 m · 6.22 MB</span></div>
+                    <h3 data-i18n="v1_t">wOS Lite: Pure Static musl Architecture</h3>
+                    <p data-i18n="v1_d">92.40 MB ISO with 0% glibc, 0% Python, Rust PID 1, and wos fetch MOTD.</p>
+                    <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/01_Lite_Arquitectura_Musl_92MB.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
+                </div>
+                <div class="video-card" data-series="lite">
+                    <div class="video-meta"><span>LITE · #02 · SOLO</span><span>5.32 m · 5.12 MB</span></div>
+                    <h3 data-i18n="v2_t">Ubuntu Commands With Superpowers</h3>
+                    <p data-i18n="v2_d">Zero learning curve: ls/ll (eza), cat (bat), top (btm), df (duf), du (dust), rg, jaq, fzf.</p>
+                    <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/02_Lite_Ubuntu_Con_Vitaminas.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
+                </div>
+                <div class="video-card" data-series="lite">
+                    <div class="video-meta"><span>LITE · #03 · SOLO</span><span>5.48 m · 5.41 MB</span></div>
+                    <h3 data-i18n="v3_t">wos-tui, broot, zellij &amp; wos-pkg</h3>
+                    <p data-i18n="v3_d">Deep walkthrough of wos-tui, broot, zellij, gitui, xh, and static nano/edit.</p>
+                    <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/03_Lite_wos_tui_y_Herramientas.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
+                </div>
+                <div class="video-card" data-series="lite">
+                    <div class="video-meta"><span>LITE · #04 · M+F DIALOGUE</span><span>5.23 m · 5.52 MB</span></div>
+                    <h3 data-i18n="v4_t">Sysadmin vs. Architect: Why 92 MB Wins</h3>
+                    <p data-i18n="v4_d">Male &amp; female engineers debating wOS Lite vs bloated distros with live wos-hw JSON.</p>
+                    <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/04_Lite_Dialogo_Sysadmin_vs_Arquitecta.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
+                </div>
+                <div class="video-card" data-series="lite">
+                    <div class="video-meta"><span>LITE · #05 · M+F DIALOGUE</span><span>5.27 m · 5.58 MB</span></div>
+                    <h3 data-i18n="v5_t">From Zero to Production Over SSH :2224</h3>
+                    <p data-i18n="v5_d">Interactive dialogue running zoxide, fd + rg, duf + dust, and wos-browser.</p>
+                    <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/05_Lite_Dialogo_De_Cero_a_Produccion.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
+                </div>
+
+                <div class="video-card" data-series="server">
+                    <div class="video-meta"><span>SERVER · #06 · SOLO</span><span>5.63 m · 4.64 MB</span></div>
+                    <h3 data-i18n="v6_t">wOS Server Pro: Lite + Python 3.15.3</h3>
+                    <p data-i18n="v6_d">123.05 MB ISO combining identical Zsh terminal parity with compiled Python 3.15.3.</p>
+                    <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/06_Server_Lite_Mas_Python315.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
+                </div>
+                <div class="video-card" data-series="server">
+                    <div class="video-meta"><span>SERVER · #07 · SOLO</span><span>5.59 m · 4.33 MB</span></div>
+                    <h3 data-i18n="v7_t">PyO3 Hardware Bridge &amp; wos-mcp</h3>
+                    <p data-i18n="v7_d">Exposing real GPU, ESP32, ALSA, and NIC telemetry via wos_sys and FastMCP.</p>
+                    <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/07_Server_PyO3_Hardware_y_MCP.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
+                </div>
+                <div class="video-card" data-series="server">
+                    <div class="video-meta"><span>SERVER · #08 · SOLO</span><span>5.41 m · 4.16 MB</span></div>
+                    <h3 data-i18n="v8_t">wprotect AI Hardening on wOS Server</h3>
+                    <p data-i18n="v8_d">Nuitka .so compilation, AES-256-GCM weights, memfd_create, and Ed25519 verification.</p>
+                    <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/08_Server_wprotect_IA_Segura.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
+                </div>
+                <div class="video-card" data-series="server">
+                    <div class="video-meta"><span>SERVER · #09 · M+F DIALOGUE</span><span>5.28 m · 4.34 MB</span></div>
+                    <h3 data-i18n="v9_t">MLOps &amp; Edge Clusters Dialogue</h3>
+                    <p data-i18n="v9_d">Male MLOps engineer &amp; female security lead running live wos_sys and GPU checks.</p>
+                    <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/09_Server_Dialogo_MLOps_y_Edge.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
+                </div>
+                <div class="video-card" data-series="server">
+                    <div class="video-meta"><span>SERVER · #10 · M+F DIALOGUE</span><span>5.22 m · 4.52 MB</span></div>
+                    <h3 data-i18n="v10_t">QA Verification &amp; SSH Productivity</h3>
+                    <p data-i18n="v10_d">Two engineers running verify_wos.sh, wos-pkg, eza, duf, dust, and wos help on :2223.</p>
+                    <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/10_Server_Dialogo_QA_y_Productividad.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
+                </div>
+
+                <div class="video-card" data-series="desktop">
+                    <div class="video-meta"><span>DESKTOP · #11 · SOLO</span><span>5.59 m · 3.63 MB</span></div>
+                    <h3 data-i18n="v11_t">Binary Universe Desktop &amp; wOS Start</h3>
+                    <p data-i18n="v11_d">Live walkthrough of :8899, wOS Start launcher, Quick Settings, Power Menu, and About.</p>
+                    <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/11_Desktop_Universo_Binario_y_Start.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
+                </div>
+                <div class="video-card" data-series="desktop">
+                    <div class="video-meta"><span>DESKTOP · #12 · SOLO</span><span>5.53 m · 3.71 MB</span></div>
+                    <h3 data-i18n="v12_t">Dolphin Split View &amp; Terminator</h3>
+                    <p data-i18n="v12_d">Live file operations in wOS Navigator (Dolphin) and split panes in wOS Terminal.</p>
+                    <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/12_Desktop_Dolphin_y_Terminator.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
+                </div>
+                <div class="video-card" data-series="desktop">
+                    <div class="video-meta"><span>DESKTOP · #13 · SOLO</span><span>5.60 m · 3.66 MB</span></div>
+                    <h3 data-i18n="v13_t">Brave Browser, wOS Store &amp; Office</h3>
+                    <p data-i18n="v13_d">Browsing wisrovi.dev, installing wpokemon-kids, Calculator, Notes, and wOS Office.</p>
+                    <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/13_Desktop_Brave_Store_y_Productividad.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
+                </div>
+                <div class="video-card" data-series="desktop">
+                    <div class="video-meta"><span>DESKTOP · #14 · M+F DIALOGUE</span><span>5.57 m · 3.70 MB</span></div>
+                    <h3 data-i18n="v14_t">3-Persona UX Validation Dialogue</h3>
+                    <p data-i18n="v14_d">UX designer &amp; developer testing beginner, advanced, and expert workflows on :8899.</p>
+                    <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/14_Desktop_Dialogo_Experiencia_Usuario.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
+                </div>
+                <div class="video-card" data-series="desktop">
+                    <div class="video-meta"><span>DESKTOP · #15 · M+F DIALOGUE</span><span>5.82 m · 4.02 MB</span></div>
+                    <h3 data-i18n="v15_t">Future of AI-Native Operating Systems</h3>
+                    <p data-i18n="v15_d">Full Lite -> Server -> Desktop ecosystem, 20 agentic skills, and bare-metal ISO roadmap.</p>
+                    <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/15_Desktop_Dialogo_Futuro_Agentes_IA.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Author -->
+    <section id="author">
+        <div class="container">
+            <div class="author-card">
+                <span class="section-eyebrow gradient-text" data-i18n="auth_eyebrow">Architect & Maintainer</span>
+                <h2>William Steve Rodriguez Villamizar <span class="gradient-text">(Wisrovi)</span></h2>
+                <p style="color: var(--text-dim); margin-top: 0.75rem;" data-i18n="auth_bio">
+                    Principal Software Engineer & AI Solutions Architect | Ph.D. Fellowship Candidate in AI & Formal Verification. Creator of the 23-package Wisrovi Python Suite, NeuralForgeAI, and wOS.
+                </p>
+                <div class="author-badges">
+                    <a href="https://wisrovi.dev" target="_blank" class="author-pill"><i class="fas fa-globe"></i> wisrovi.dev</a>
+                    <a href="mailto:wisrovi.rodriguez@gmail.com" class="author-pill"><i class="fas fa-envelope"></i> wisrovi.rodriguez@gmail.com</a>
+                    <a href="https://orcid.org/0009-0005-0710-1861" target="_blank" class="author-pill"><i class="fas fa-id-badge"></i> ORCID 0009-0005-0710-1861</a>
+                    <a href="https://github.com/wisrovi/wOS" target="_blank" class="author-pill"><i class="fab fa-github"></i> github.com/wisrovi/wOS</a>
+                </div>
+                <a href="https://github.com/wisrovi/wOS" target="_blank" class="btn btn-main">
+                    <i class="fas fa-star"></i> <span data-i18n="auth_cta">Star wOS on GitHub</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#" class="logo"><img src="assets/logo.svg" alt="wOS"><span>wOS v0.1.0</span></a>
+                    <p data-i18n="footer_desc">100% FROM scratch Linux Operating System engineered in Rust & Python 3.15.3 for real hardware discovery and autonomous AI agents.</p>
+                </div>
+                <div class="footer-links">
+                    <h4 data-i18n="footer_ed">Editions</h4>
+                    <ul>
+                        <li><a href="#editions">wOS Lite (:2224)</a></li>
+                        <li><a href="#editions">wOS Server Pro (:2223)</a></li>
+                        <li><a href="#editions">wOS Desktop (:2222 / :8899)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4 data-i18n="footer_arch">Architecture</h4>
+                    <ul>
+                        <li><a href="#crates" data-i18n="nav_crates">8 Rust Crates</a></li>
+                        <li><a href="#apps" data-i18n="nav_apps">10 REA Apps</a></li>
+                        <li><a href="#terminal" data-i18n="nav_terminal">Transparent Terminal</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4 data-i18n="footer_links">Resources</h4>
+                    <ul>
+                        <li><a href="https://github.com/wisrovi/wOS" target="_blank">GitHub Repository</a></li>
+                        <li><a href="https://wisrovi.dev" target="_blank">wisrovi.dev</a></li>
+                        <li><a href="https://orcid.org/0009-0005-0710-1861" target="_blank">ORCID 0009-0005-0710-1861</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 William Steve Rodriguez Villamizar (Wisrovi). MIT License.</p>
+                <p class="mono">wisrovi.rodriguez@gmail.com</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lightbox Modal -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+        <button class="lightbox-close" onclick="closeLightbox(event)" aria-label="Close"><i class="fas fa-times"></i></button>
+        <div class="lightbox-inner">
+            <img id="lightboxImg" src="" alt="Preview">
+            <p id="lightboxCaption" style="color: #e2e8f0; margin-top: 0.9rem; font-weight: 600;"></p>
+        </div>
+    </div>
+
+    <script>
+        const TRANSLATIONS = {
+            en: {
+                nav_editions: "Editions",
+                nav_quickstart: "Quickstart",
+                nav_crates: "Crates",
+                nav_apps: "Desktop Apps",
+                nav_terminal: "Terminal",
+                nav_gallery: "Gallery",
+                nav_videos: "Videos",
+                hero_badge: "v0.1.0 — 100% FROM scratch · Rust & Python 3.15.3",
+                hero_title_1: "Binary Universe",
+                hero_title_2: "Operating System",
+                hero_subtitle: "Compiled directly from upstream source code (FROM scratch) — zero Ubuntu, Debian, Alpine, or Windows base layers. Engineered in Rust & Python 3.15.3 for deterministic hardware discovery, MLOps, Embedded IoT, and FastMCP AI agents.",
+                hero_cta_start: "1-Click Quickstart",
+                hero_cta_editions: "Compare 3 Editions",
+                hero_cta_repo: "Source on GitHub",
+                stat_bloat: "Legacy Distro Bloat",
+                stat_editions: "Official Editions",
+                stat_crates: "Core Rust Crates",
+                stat_apps: "REA Desktop Apps",
+                stat_iso: "Lite Bootable ISO",
+                editions_eyebrow: "Parity & Footprint",
+                editions_title_1: "Three Official",
+                editions_title_2: "Editions",
+                editions_subtitle: "Identical modern Zsh + wos-tui terminal experience across every edition, scaled cleanly from static musl to full REA Web Desktop.",
+                ed_lite_badge: "100% Static musl",
+                ed_server_badge: "AI & MLOps Ready",
+                ed_desk_badge: "10 REA Web Apps",
+                metric_docker: "Docker",
+                metric_iso: "Est. ISO",
+                ed_lite_1: "0% Python, 0% glibc — pure static musl",
+                ed_lite_2: "musl Zsh 5.9 (jonathan) + static Rust/Go tools",
+                ed_lite_3: "Dropbear SSH (:2224) + wos-tui + wos-hw",
+                ed_lite_4: "Headless edge & embedded IoT ready",
+                ed_srv_1: "Everything in Lite + Python 3.15.3 (glibc)",
+                ed_srv_2: "Native PyO3 wos_sys hardware bridge",
+                ed_srv_3: "wisrovi/wprotect-ready (AES-256-GCM + memfd)",
+                ed_srv_4: "FastMCP wos-mcp & Wisrovi Suite profiles",
+                ed_dsk_1: "Server Pro + full Rust Web Desktop (:8899)",
+                ed_dsk_2: "10 REA-engineered apps (Dolphin, Terminator, Brave...)",
+                ed_dsk_3: "Per-boot X-WOS-Token CSRF & path confinement",
+                ed_dsk_4: "Visual wOS Store (wos-pkg) & live HW telemetry",
+                qs_eyebrow: "Instant Deployment",
+                qs_title_1: "1-Click",
+                qs_title_2: "Quickstart",
+                qs_subtitle: "Boot any wOS edition in seconds with Docker Compose or pull prebuilt images directly from Docker Hub.",
+                tab_compose: "Docker Compose",
+                tab_pull: "Docker Pull",
+                tab_cli: "Inside wOS CLI",
+                copy_btn: "Copy",
+                crates_eyebrow: "Systems Engineering",
+                crates_title_1: "8 Core",
+                crates_title_2: "Rust Crates",
+                crates_subtitle: "Every critical OS layer — from PID 1 supervision to hardware scanning and the web desktop — is written in memory-safe Rust.",
+                crate_init: "Boots the OS, initializes Dropbear SSH host keys, supervises wos-desktop, and reaps child processes cleanly.",
+                crate_hw: "Direct /sys, /proc, /dev, ALSA, NIC, ESP32 UART, and nvidia-smi scanner with zero mocked telemetry.",
+                crate_cli: "Unified command interface: fetch, hw scan, hw check, status, projects, run, mcp, info, and version.",
+                crate_tui: "Full-screen 4-tab terminal workspace over SSH: Hardware, App Center, Wisrovi Projects, and Browser.",
+                crate_pkg: "Native Rust package manager with SHA-256 digest verification and persistent state in /var/lib/wos-pkg.",
+                crate_browser: "Pure-Rust HTTP/HTTPS client and HTML parser enforcing strict http:// and https:// scheme validation.",
+                crate_desktop: "Multi-threaded Rust HTTP/1.1 server embedding the Desktop UI with per-boot CSRF tokens and path confinement.",
+                crate_sys: "Zero-copy native extension exposing wos-hw telemetry directly to Python 3.15.3 and FastMCP agents.",
+                apps_eyebrow: "Reverse Engineering & Architectural Analysis",
+                apps_title_1: "10 REA",
+                apps_title_2: "Desktop Apps",
+                apps_subtitle: "Served natively by wos-desktop on :8899 with resizable windows, SVG icons, and real backend APIs.",
+                app_dolphin: "Dual-pane file manager with HTML5 Drag & Drop, copy/paste, rename, mkdir, and inspector.",
+                app_terminator: "Multi-pane split terminal (Ctrl+Shift+E / O / X zoom) with persistent command history.",
+                app_brave: "Multi-tab Rust-backed browser with protocol guard, bookmarks, and live wisrovi.dev rendering.",
+                app_calc: "Standard & scientific modes with keyboard shortcuts and Rust-evaluated expression history.",
+                app_notepad: "Multi-tab text editor with line numbers and real filesystem persistence.",
+                app_office: "Document & spreadsheet editor with on-demand libreoffice-full package support.",
+                app_store: "Visual frontend for wos-pkg featuring wpokemon-kids, wagents-toolkit, and TOML profiles.",
+                app_start: "Instant Super-key application launcher and live command search across the desktop.",
+                app_quick: "Top-bar Wi-Fi, Bluetooth/BLE, volume, brightness toggles, and Shutdown/Reboot menu.",
+                app_about: "Live OS version, kernel release, CPU, GPU/CUDA, RAM, and active driver telemetry.",
+                term_eyebrow: "Hybrid Zsh 5.9 Experience",
+                term_title_1: "Ubuntu → wOS",
+                term_title_2: "Transparent Terminal",
+                term_subtitle: "Type familiar Linux muscle-memory commands and automatically get modern Rust & Go tools across Desktop, Server Pro, and Lite.",
+                t_ls: "Icons, colors, Git status & tree view",
+                t_cat: "Syntax-highlighted pager & line numbers",
+                t_top: "Real-time CPU, RAM, disk & net monitor",
+                t_df: "Visual filesystem & mount usage",
+                t_du: "Intuitive directory size tree",
+                t_grep: "Blazing-fast ripgrep regex search",
+                t_jq: "Rust-native JSON query processor",
+                t_ping: "Live terminal latency graph",
+                t_fzf: "Instant fuzzy history & fd file search",
+                t_files: "Interactive tree navigator",
+                t_panel: "4-tab ratatui OS dashboard",
+                t_split: "Modern workspace multiplexer",
+                t_fetch: "2-column ANSI hardware & OS banner",
+                t_help: "Built-in cheat sheets & quick guide",
+                gal_eyebrow: "Visual Tour",
+                gal_title_1: "Annotated",
+                gal_title_2: "Screenshots",
+                gal_subtitle: "Real captures from wOS Desktop (:8899) and Zsh (jonathan) with callout annotations. Click any image to zoom.",
+                gal_1_t: "1. Binary Universe Desktop & Custom SVG Dock",
+                gal_1_d: "Glassmorphic desktop environment, custom SVG icon pack, and live top telemetry bar.",
+                gal_2_t: "2. wOS Browser — Pure-Rust Web Engine",
+                gal_2_d: "Multi-tab browsing rendering https://wisrovi.dev with strict http/https scheme validation.",
+                gal_3_t: "3. wOS Store (wos-pkg) — On-Demand Packages",
+                gal_3_d: "SHA-256 verified package manager showcasing wpokemon-kids and ecosystem profiles.",
+                gal_4_t: "4. Real Hardware Discovery & Zsh Terminal",
+                gal_4_d: "Live GPU/CUDA, ESP32 USB, ALSA, and NIC discovery inside Zsh (jonathan).",
+                vid_eyebrow: "Narrated Demos",
+                vid_title_1: "Marketing",
+                vid_title_2: "Video Showcase",
+                vid_subtitle: "15 live-recorded H.264/AAC demos (>5 min each) across wOS Lite, wOS Server Pro, and wOS Desktop — including 6 Male+Female dialogues.",
+                vf_all: "All (15)",
+                vf_lite: "wOS Lite (5)",
+                vf_server: "wOS Server (5)",
+                vf_desktop: "wOS Desktop (5)",
+                watch_gh: "Watch on GitHub",
+                v1_t: "wOS Lite: Pure Static musl Architecture",
+                v1_d: "92.40 MB ISO with 0% glibc, 0% Python, Rust PID 1, and wos fetch MOTD.",
+                v2_t: "Ubuntu Commands With Superpowers",
+                v2_d: "Zero learning curve: ls/ll (eza), cat (bat), top (btm), df (duf), du (dust), rg, jaq, fzf.",
+                v3_t: "wos-tui, broot, zellij & wos-pkg",
+                v3_d: "Deep walkthrough of wos-tui, broot, zellij, gitui, xh, and static nano/edit.",
+                v4_t: "Sysadmin vs. Architect: Why 92 MB Wins",
+                v4_d: "Male & female engineers debating wOS Lite vs bloated distros with live wos-hw JSON.",
+                v5_t: "From Zero to Production Over SSH :2224",
+                v5_d: "Interactive dialogue running zoxide, fd + rg, duf + dust, and wos-browser.",
+                v6_t: "wOS Server Pro: Lite + Python 3.15.3",
+                v6_d: "123.05 MB ISO combining identical Zsh terminal parity with compiled Python 3.15.3.",
+                v7_t: "PyO3 Hardware Bridge & wos-mcp",
+                v7_d: "Exposing real GPU, ESP32, ALSA, and NIC telemetry via wos_sys and FastMCP.",
+                v8_t: "wprotect AI Hardening on wOS Server",
+                v8_d: "Nuitka .so compilation, AES-256-GCM weights, memfd_create, and Ed25519 verification.",
+                v9_t: "MLOps & Edge Clusters Dialogue",
+                v9_d: "Male MLOps engineer & female security lead running live wos_sys and GPU checks.",
+                v10_t: "QA Verification & SSH Productivity",
+                v10_d: "Two engineers running verify_wos.sh, wos-pkg, eza, duf, dust, and wos help on :2223.",
+                v11_t: "Binary Universe Desktop & wOS Start",
+                v11_d: "Live walkthrough of :8899, wOS Start launcher, Quick Settings, Power Menu, and About.",
+                v12_t: "Dolphin Split View & Terminator",
+                v12_d: "Live file operations in wOS Navigator (Dolphin) and split panes in wOS Terminal.",
+                v13_t: "Brave Browser, wOS Store & Office",
+                v13_d: "Browsing wisrovi.dev, installing wpokemon-kids, Calculator, Notes, and wOS Office.",
+                v14_t: "3-Persona UX Validation Dialogue",
+                v14_d: "UX designer & developer testing beginner, advanced, and expert workflows on :8899.",
+                v15_t: "Future of AI-Native Operating Systems",
+                v15_d: "Full Lite -> Server -> Desktop ecosystem, 20 agentic skills, and bare-metal ISO roadmap.",
+                auth_eyebrow: "Architect & Maintainer",
+                auth_bio: "Principal Software Engineer & AI Solutions Architect | Ph.D. Fellowship Candidate in AI & Formal Verification. Creator of the 23-package Wisrovi Python Suite, NeuralForgeAI, and wOS.",
+                auth_cta: "Star wOS on GitHub",
+                footer_desc: "100% FROM scratch Linux Operating System engineered in Rust & Python 3.15.3 for real hardware discovery and autonomous AI agents.",
+                footer_ed: "Editions",
+                footer_arch: "Architecture",
+                footer_links: "Resources"
+            },
+            es: {
+                nav_editions: "Ediciones",
+                nav_quickstart: "Inicio Rápido",
+                nav_crates: "Crates",
+                nav_apps: "Apps Escritorio",
+                nav_terminal: "Terminal",
+                nav_gallery: "Galería",
+                nav_videos: "Vídeos",
+                hero_badge: "v0.1.0 — 100% FROM scratch · Rust y Python 3.15.3",
+                hero_title_1: "Sistema Operativo",
+                hero_title_2: "Universo Binario",
+                hero_subtitle: "Compilado directamente desde código fuente upstream (FROM scratch) — cero capas base de Ubuntu, Debian, Alpine o Windows. Diseñado en Rust y Python 3.15.3 para descubrimiento real de hardware, MLOps, IoT embebido y agentes de IA FastMCP.",
+                hero_cta_start: "Inicio en 1 Clic",
+                hero_cta_editions: "Comparar 3 Ediciones",
+                hero_cta_repo: "Código en GitHub",
+                stat_bloat: "Bloat de Distros Clásicas",
+                stat_editions: "Ediciones Oficiales",
+                stat_crates: "Crates Rust Core",
+                stat_apps: "Apps REA de Escritorio",
+                stat_iso: "ISO Arranque Lite",
+                editions_eyebrow: "Paridad y Huella",
+                editions_title_1: "Tres Ediciones",
+                editions_title_2: "Oficiales",
+                editions_subtitle: "Experiencia de terminal moderna idéntica (Zsh + wos-tui) en cada edición, escalando limpiamente desde musl estático hasta Escritorio Web REA.",
+                ed_lite_badge: "100% musl Estático",
+                ed_server_badge: "Listo para IA y MLOps",
+                ed_desk_badge: "10 Apps Web REA",
+                metric_docker: "Docker",
+                metric_iso: "ISO Est.",
+                ed_lite_1: "0% Python, 0% glibc — musl 100% estático",
+                ed_lite_2: "Zsh 5.9 musl (jonathan) + herramientas Rust/Go estáticas",
+                ed_lite_3: "Dropbear SSH (:2224) + wos-tui + wos-hw",
+                ed_lite_4: "Listo para edge headless e IoT embebido",
+                ed_srv_1: "Todo lo de Lite + Python 3.15.3 (glibc)",
+                ed_srv_2: "Puente nativo PyO3 wos_sys de hardware",
+                ed_srv_3: "Listo para wisrovi/wprotect (AES-256-GCM + memfd)",
+                ed_srv_4: "FastMCP wos-mcp y perfiles de la Suite Wisrovi",
+                ed_dsk_1: "Server Pro + Escritorio Web en Rust (:8899)",
+                ed_dsk_2: "10 apps con ingeniería REA (Dolphin, Terminator, Brave...)",
+                ed_dsk_3: "Token CSRF X-WOS-Token por arranque y confinamiento de rutas",
+                ed_dsk_4: "wOS Store visual (wos-pkg) y telemetría HW en vivo",
+                qs_eyebrow: "Despliegue Instantáneo",
+                qs_title_1: "Inicio Rápido",
+                qs_title_2: "en 1 Clic",
+                qs_subtitle: "Arranca cualquier edición de wOS en segundos con Docker Compose o descarga las imágenes oficiales desde Docker Hub.",
+                tab_compose: "Docker Compose",
+                tab_pull: "Docker Pull",
+                tab_cli: "Dentro de wOS CLI",
+                copy_btn: "Copiar",
+                crates_eyebrow: "Ingeniería de Sistemas",
+                crates_title_1: "8 Crates",
+                crates_title_2: "en Rust",
+                crates_subtitle: "Cada capa crítica del SO — desde supervisión PID 1 hasta escaneo de hardware y escritorio web — está escrita en Rust seguro.",
+                crate_init: "Arranca el SO, inicializa claves Dropbear SSH, supervisa wos-desktop y recoge procesos hijos limpiamente.",
+                crate_hw: "Escáner directo de /sys, /proc, /dev, ALSA, NICs, UART ESP32 y nvidia-smi sin telemetría simulada.",
+                crate_cli: "Interfaz unificada: fetch, hw scan, hw check, status, projects, run, mcp, info y version.",
+                crate_tui: "Espacio de trabajo TUI de 4 pestañas por SSH: Hardware, App Center, Proyectos Wisrovi y Navegador.",
+                crate_pkg: "Gestor de paquetes nativo en Rust con verificación SHA-256 y estado persistente en /var/lib/wos-pkg.",
+                crate_browser: "Cliente HTTP/HTTPS y parser HTML puro en Rust con validación estricta de esquemas http:// y https://.",
+                crate_desktop: "Servidor HTTP/1.1 multihilo en Rust que embebe la UI del escritorio con tokens CSRF y confinamiento de rutas.",
+                crate_sys: "Extensión nativa zero-copy que expone la telemetría de wos-hw a Python 3.15.3 y agentes FastMCP.",
+                apps_eyebrow: "Análisis Arquitectónico e Ingeniería Inversa (REA)",
+                apps_title_1: "10 Apps REA",
+                apps_title_2: "de Escritorio",
+                apps_subtitle: "Servidas de forma nativa por wos-desktop en :8899 con ventanas redimensionables, iconos SVG y APIs reales.",
+                app_dolphin: "Gestor de archivos de doble panel con Drag & Drop HTML5, copiar/pegar, renombrar, mkdir e inspector.",
+                app_terminator: "Terminal dividida multipanel (Ctrl+Shift+E / O / X zoom) con historial persistente.",
+                app_brave: "Navegador multipestaña en Rust con guardia de protocolos, marcadores y renderizado de wisrovi.dev.",
+                app_calc: "Modos estándar y científico con atajos de teclado e historial evaluado en Rust.",
+                app_notepad: "Editor de texto multipestaña con números de línea y persistencia real en disco.",
+                app_office: "Editor de documentos y hojas de cálculo con soporte bajo demanda de libreoffice-full.",
+                app_store: "Interfaz visual de wos-pkg con wpokemon-kids, wagents-toolkit y perfiles TOML.",
+                app_start: "Lanzador instantáneo con tecla Super y búsqueda de comandos en el escritorio.",
+                app_quick: "Panel superior con Wi-Fi, Bluetooth/BLE, volumen, brillo y menú de Apagado/Reinicio.",
+                app_about: "Versión del SO en vivo, kernel, CPU, GPU/CUDA, RAM y telemetría de drivers activos.",
+                term_eyebrow: "Experiencia Híbrida Zsh 5.9",
+                term_title_1: "Ubuntu → wOS",
+                term_title_2: "Terminal Transparente",
+                term_subtitle: "Escribe tus comandos clásicos de Linux y obtén automáticamente herramientas modernas en Rust y Go en Desktop, Server Pro y Lite.",
+                t_ls: "Iconos, colores, estado Git y vista en árbol",
+                t_cat: "Paginador con resaltado de sintaxis y líneas",
+                t_top: "Monitor en tiempo real de CPU, RAM, disco y red",
+                t_df: "Uso visual de sistemas de archivos y montajes",
+                t_du: "Árbol intuitivo de tamaño de directorios",
+                t_grep: "Búsqueda ultrarrápida regex con ripgrep",
+                t_jq: "Procesador JSON nativo en Rust",
+                t_ping: "Gráfica de latencia en tiempo real",
+                t_fzf: "Búsqueda difusa instantánea de historial y archivos",
+                t_files: "Navegador interactivo en árbol",
+                t_panel: "Panel ratatui de 4 pestañas",
+                t_split: "Multiplexor moderno de espacios de trabajo",
+                t_fetch: "Banner ANSI de 2 columnas con hardware y SO",
+                t_help: "Hojas de referencia y guía rápida integrada",
+                gal_eyebrow: "Recorrido Visual",
+                gal_title_1: "Capturas",
+                gal_title_2: "Anotadas",
+                gal_subtitle: "Capturas reales de wOS Desktop (:8899) y Zsh (jonathan) con anotaciones. Haz clic para ampliar.",
+                gal_1_t: "1. Escritorio Universo Binario y Dock SVG",
+                gal_1_d: "Entorno glassmorphic, pack de iconos SVG propios y barra superior de telemetría en vivo.",
+                gal_2_t: "2. wOS Browser — Motor Web en Rust Puro",
+                gal_2_d: "Navegación multipestaña renderizando https://wisrovi.dev con validación estricta http/https.",
+                gal_3_t: "3. wOS Store (wos-pkg) — Paquetes Bajo Demanda",
+                gal_3_d: "Gestor de paquetes verificado con SHA-256 mostrando wpokemon-kids y perfiles.",
+                gal_4_t: "4. Descubrimiento Real de Hardware y Zsh",
+                gal_4_d: "Detección en vivo de GPU/CUDA, USB ESP32, ALSA y NICs dentro de Zsh (jonathan).",
+                vid_eyebrow: "Demostraciones Narradas",
+                vid_title_1: "Galería de",
+                vid_title_2: "Vídeos Marketing",
+                vid_subtitle: "15 demos grabadas en vivo (>5 min c/u) en H.264/AAC entre wOS Lite, wOS Server Pro y wOS Desktop — incluyendo 6 diálogos Hombre+Mujer.",
+                vf_all: "Todos (15)",
+                vf_lite: "wOS Lite (5)",
+                vf_server: "wOS Server (5)",
+                vf_desktop: "wOS Desktop (5)",
+                watch_gh: "Ver en GitHub",
+                v1_t: "wOS Lite: Arquitectura musl Estática Pura",
+                v1_d: "ISO de 92.40 MB con 0% glibc, 0% Python, Rust PID 1 y MOTD wos fetch.",
+                v2_t: "Comandos de Ubuntu con Superpoderes",
+                v2_d: "Curva de aprendizaje cero: ls/ll (eza), cat (bat), top (btm), df (duf), du (dust), rg, jaq, fzf.",
+                v3_t: "wos-tui, broot, zellij y wos-pkg",
+                v3_d: "Recorrido por wos-tui, broot, zellij, gitui, xh y nano/edit estático.",
+                v4_t: "Sysadmin vs Arquitecta: Por qué Ganan 92 MB",
+                v4_d: "Debate entre ingenieros comparando wOS Lite frente a distros pesadas con wos-hw JSON.",
+                v5_t: "De Cero a Producción por SSH :2224",
+                v5_d: "Diálogo interactivo ejecutando zoxide, fd + rg, duf + dust y wos-browser.",
+                v6_t: "wOS Server Pro: Lite + Python 3.15.3",
+                v6_d: "ISO de 123.05 MB uniendo la misma terminal Zsh con Python 3.15.3 compilado desde fuente.",
+                v7_t: "Puente Hardware PyO3 y wos-mcp",
+                v7_d: "Exponiendo GPU, ESP32, ALSA y NICs reales vía wos_sys y FastMCP.",
+                v8_t: "Hardening IA con wprotect en wOS Server",
+                v8_d: "Compilación Nuitka .so, pesos AES-256-GCM, memfd_create y firma Ed25519.",
+                v9_t: "Diálogo de MLOps y Clusters Edge",
+                v9_d: "Ingeniero MLOps y líder de seguridad ejecutando wos_sys y chequeos GPU en vivo.",
+                v10_t: "Verificación QA y Productividad SSH",
+                v10_d: "Dos ingenieros ejecutando verify_wos.sh, wos-pkg, eza, duf, dust y wos help en :2223.",
+                v11_t: "Escritorio Universo Binario y wOS Start",
+                v11_d: "Recorrido en vivo por :8899, lanzador wOS Start, Quick Settings, Energía y Acerca de.",
+                v12_t: "Dolphin Split View y Terminator",
+                v12_d: "Operaciones reales en wOS Navigator (Dolphin) y paneles divididos en wOS Terminal.",
+                v13_t: "Navegador Brave, wOS Store y Office",
+                v13_d: "Navegando a wisrovi.dev, instalando wpokemon-kids, Calculadora, Notas y wOS Office.",
+                v14_t: "Diálogo de Validación UX 3 Perfiles",
+                v14_d: "Diseñador UX y desarrolladora probando flujos básico, avanzado y experto en :8899.",
+                v15_t: "Futuro de los SO Nativos para Agentes IA",
+                v15_d: "Ecosistema completo Lite -> Server -> Desktop, 20 skills y hoja de ruta bare-metal.",
+                auth_eyebrow: "Arquitecto y Mantenedor",
+                auth_bio: "Principal Software Engineer & AI Solutions Architect | Candidato a Beca Doctoral en IA y Verificación Formal. Creador de la Suite Wisrovi (23 paquetes PyPI), NeuralForgeAI y wOS.",
+                auth_cta: "Dar Estrella en GitHub",
+                footer_desc: "Sistema Operativo Linux 100% FROM scratch diseñado en Rust y Python 3.15.3 para descubrimiento real de hardware y agentes autónomos.",
+                footer_ed: "Ediciones",
+                footer_arch: "Arquitectura",
+                footer_links: "Recursos"
+            }
+        };
+
+        let currentLang = 'en';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+            document.getElementById('langEnBtn').classList.toggle('active', lang === 'en');
+            document.getElementById('langEsBtn').classList.toggle('active', lang === 'es');
+            const dict = TRANSLATIONS[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) {
+                    el.textContent = dict[key];
+                }
+            });
+        }
+
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            document.getElementById('themeDarkBtn').classList.toggle('active', theme === 'dark');
+            document.getElementById('themeLightBtn').classList.toggle('active', theme === 'light');
+        }
+
+        function switchTab(tabId, btn) {
+            const box = btn.closest('.quickstart-box');
+            box.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            box.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function filterVideos(series, btn) {
+            btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('#videosGrid .video-card').forEach(card => {
+                if (series === 'all' || card.getAttribute('data-series') === series) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        function copyCode(id, btn) {
+            const text = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const orig = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> OK';
+                setTimeout(() => { btn.innerHTML = orig; }, 1600);
+            });
+        }
+
+        function openLightbox(src, caption) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxCaption').textContent = caption;
+            document.getElementById('lightbox').classList.add('open');
+        }
+
+        function closeLightbox(e) {
+            if (e.target.id === 'lightbox' || e.target.closest('.lightbox-close')) {
+                document.getElementById('lightbox').classList.remove('open');
+            }
+        }
+
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            nav.classList.toggle('scrolled', window.scrollY > 40);
+        });
+
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            document.getElementById('navLinks').classList.toggle('mobile-open');
+        });
+
+        document.querySelectorAll('#navLinks a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('navLinks').classList.remove('mobile-open');
+            });
+        });
+    </script>
+</body>
+</html>

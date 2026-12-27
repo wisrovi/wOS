@@ -1,0 +1,743 @@
+[
+  {
+    "filename": "11_Desktop_Universo_Binario_y_Start.mp4",
+    "edition": "desktop",
+    "url": "http://localhost:8899/",
+    "title": "wOS Desktop v0.1.0: Universo Binario, Start y Telemetría Viva",
+    "is_dialogue": false,
+    "scenes": [
+      {
+        "title": "Bienvenida al Universo Binario en :8899",
+        "actions": ["desktop"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "¡Bienvenidos a una nueva era de computación directamente en tu navegador! Lo que estás viendo ahora mismo en el puerto 8899 no es una maqueta estática ni una simple página web: es wOS Desktop versión 0.1.0-desktop arrancando en vivo con nuestra estética oficial del Universo Binario. Olvídate de escritorios pesados que consumen gigabytes antes de empezar. Aquí tienes un sistema operativo completo, fluido y listo para trabajar desde cualquier pantalla con latencia mínima y diseño espacial de alto contraste."
+          }
+        ]
+      },
+      {
+        "title": "Anatomía del Escritorio y Barra de Tareas",
+        "actions": ["desktop"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Observa con detalle la limpieza visual de la pantalla principal. En el fondo, el Universo Binario combina partículas sutiles, profundos tonos oscuros y acentos cian y púrpura diseñados para cuidar tu vista durante largas jornadas de ingeniería. En la parte inferior vive nuestra barra de tareas inteligente, estructurada para darte acceso inmediato a cada aplicación sin ruido visual. Todo responde al instante, manteniendo una coherencia estética impecable entre la interfaz gráfica web y el núcleo del sistema."
+          }
+        ]
+      },
+      {
+        "title": "Lanzador wOS Start en Acción",
+        "actions": ["start"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Hacemos clic en el corazón de la navegación diaria: el lanzador wOS Start. Al abrirlo, aparece un menú estructurado y elegante que organiza todas tus herramientas por propósito real. Desde el gestor de archivos y la terminal avanzada multipanel, hasta el navegador web, la tienda de aplicaciones, el editor de notas y la suite de oficina. Además, puedes localizar y lanzar cualquier utilidad en menos de un segundo, pensado tanto para usuarios principiantes como para ingenieros expertos."
+          }
+        ]
+      },
+      {
+        "title": "Quick Settings: Conectividad Wi-Fi y Bluetooth",
+        "actions": ["quicksettings"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Ahora pasamos al panel de Quick Settings en la esquina inferior derecha. Con un solo toque despliegas el centro de control rápido del sistema operativo. Aquí gestionas en tiempo real las interfaces de red Wi-Fi, el emparejamiento Bluetooth Low Energy para periféricos o sensores, el volumen maestro y el perfil energético del equipo. Todo se ajusta sin abrir ventanas complejas de configuración ni perder el foco de lo que estás programando, diseñando o supervisando en ese momento."
+          }
+        ]
+      },
+      {
+        "title": "Menú de Energía y Control de Sesión",
+        "actions": ["quicksettings"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Dentro del mismo centro rápido encontramos el Power Menu integrado. Desde aquí puedes suspender, reiniciar el entorno de escritorio o cerrar sesión de forma limpia y ordenada, garantizando que los servicios en segundo plano guarden su estado correctamente sin corromper datos. En wOS Desktop cada detalle de experiencia de usuario está cuidado para que sientas el control total de un sistema operativo de verdad ejecutándose con suavidad absoluta y cero fricciones."
+          }
+        ]
+      },
+      {
+        "title": "Identidad del Sistema en About wOS",
+        "actions": ["open:about"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Abrimos ahora la ventana About wOS para comprobar la identidad técnica exacta de esta instancia. Aquí vemos claramente la edición Desktop v0.1.0-desktop, la arquitectura del entorno, la versión del kernel activo y los créditos oficiales de la suite wisrovi. Esta ficha técnica transparente permite a cualquier administrador o desarrollador verificar al instante en qué nodo está trabajando, qué compilación exacta está corriendo y qué capacidades del sistema tiene habilitadas."
+          }
+        ]
+      },
+      {
+        "title": "Telemetría en Vivo con wos-hw",
+        "actions": ["open:hw"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "¡Y prepárate para la joya de la monitorización visual! Abrimos wos-hw, nuestro panel de telemetría de hardware en vivo. Mira cómo laten en tiempo real los medidores de uso de CPU por núcleo, memoria RAM asignada y disponible, almacenamiento en disco y tráfico de las interfaces de red. No son cifras estáticas ni datos simulados: es el pulso real y honesto de tu máquina renderizado con precisión quirúrgica."
+          }
+        ]
+      },
+      {
+        "title": "Análisis de Recursos y Eficiencia en 415 MB",
+        "actions": ["open:hw"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Lo más impresionante de observar wos-hw en ejecución es comprobar lo extremadamente ligero que es todo el ecosistema. Mientras otros escritorios devoran gigabytes de memoria antes de abrir la primera ventana, wOS Desktop entrega una experiencia visual completa en una imagen de apenas 415 megabytes, dejando prácticamente toda la potencia de cómputo libre para tus contenedores, tus modelos de inteligencia artificial o tus tareas productivas diarias."
+          }
+        ]
+      },
+      {
+        "title": "Salto Inmediato a Terminal para Verificación CLI",
+        "actions": ["open:term", "term:wos fetch"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Y como en wOS el mundo gráfico y la línea de comandos hablan exactamente el mismo idioma, abrimos la terminal y ejecutamos wos fetch. Observa cómo la información del sistema en consola coincide punto por punto con lo que acabamos de inspeccionar en About wOS y wos-hw. Esa dualidad perfecta te permite empezar explorando con el ratón y terminar automatizando tareas repetitivas con scripts cuando lo necesites."
+          }
+        ]
+      },
+      {
+        "title": "Acceso Rápido a Notas y Calculadora",
+        "actions": ["open:notes", "open:calc"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Desde la misma sesión podemos abrir en paralelo utilidades esenciales como Notes y Calculator. Anotas una observación técnica mientras calculas capacidad de memoria o ancho de banda sin cambiar de pantalla ni perder visibilidad sobre tu telemetría. Cada ventana mantiene su propio estado y responde con inmediatez, haciendo que el flujo de trabajo se sienta ágil y natural."
+          }
+        ]
+      },
+      {
+        "title": "Flujo Multiventana Sin Caídas de Rendimiento",
+        "actions": ["desktop", "open:hw", "open:about"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Volvemos al escritorio combinando varias ventanas abiertas simultáneamente. Puedes mover, superponer, minimizar y alternar entre telemetría, información del sistema y lanzador sin tirones ni bloqueos de interfaz. Todo el gestor de ventanas está optimizado para ofrecer transiciones suaves, enfoque claro en la ventana activa y atajos intuitivos que convierten el navegador en una estación de trabajo profesional."
+          }
+        ]
+      },
+      {
+        "title": "Cierre e Invitación a Probar wOS Desktop",
+        "actions": ["desktop", "start"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Esto ha sido solo el primer vistazo al Universo Binario de wOS Desktop v0.1.0. Si buscas un sistema moderno, ultra rápido, con telemetría viva desde el segundo uno y diseñado para escalar desde un portátil hasta servidores y agentes autónomos, quédate en esta serie. En el próximo episodio exploraremos a fondo el gestor de archivos y la terminal multipanel. ¡Nos vemos dentro de wOS!"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "12_Desktop_Dolphin_y_Terminator.mp4",
+    "edition": "desktop",
+    "url": "http://localhost:8899/",
+    "title": "Productividad Pro: wOS Navigator (Dolphin) y wOS Terminal (Terminator)",
+    "is_dialogue": false,
+    "scenes": [
+      {
+        "title": "Introducción al Flujo Pro de Archivos y Consola",
+        "actions": ["desktop"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "¡Hola a todos! Si pasas el día moviendo proyectos, inspeccionando logs y ejecutando comandos en paralelo, este episodio de wOS Desktop te va a encantar. Hoy vamos a exprimir dos herramientas esenciales del escritorio v0.1.0-desktop en el puerto 8899: wOS Navigator, inspirado en la potencia de KDE Dolphin, y wOS Terminal, nuestra consola multipanel inspirada en GNOME Terminator. ¡Prepárate para verlo todo en acción!"
+          }
+        ]
+      },
+      {
+        "title": "Abriendo wOS Navigator y Explorando Directorios",
+        "actions": ["open:files"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Arrancamos abriendo wOS Navigator directamente desde el escritorio. A primera vista ya notas la filosofía de diseño: una barra lateral con jerarquía clara y accesos rápidos a tu carpeta personal, documentos, descargas y raíz del sistema, junto a un área principal limpia con iconos nítidos, rutas navegables tipo breadcrumb e información de tamaño y permisos. Nada de esconder rutas importantes; aquí sabes exactamente en qué directorio estás trabajando en cada instante."
+          }
+        ]
+      },
+      {
+        "title": "Modo Split View para Copiar y Mover Archivos",
+        "actions": ["open:files"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Pero la verdadera magia de wOS Navigator aparece cuando activas la vista dividida, el famoso Split View heredado de KDE Dolphin. Con dos paneles independientes lado a lado, puedes tener tu carpeta de origen a la izquierda y el directorio de destino o respaldo a la derecha. Arrastrar y soltar archivos mediante Drag and Drop se vuelve natural, rápido y libre de errores, reduciendo a la mitad los clics necesarios para organizar proyectos complejos."
+          }
+        ]
+      },
+      {
+        "title": "Inspección Rápida de Metadatos y Contenidos",
+        "actions": ["open:files"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Además de mover, renombrar y copiar carpetas completas en segundos, wOS Navigator te permite inspeccionar propiedades detalladas, fechas de modificación, tipos de archivo y rutas completas con un solo vistazo. Es la herramienta perfecta tanto para usuarios que vienen de entornos gráficos tradicionales como para desarrolladores que necesitan organizar artefactos, scripts de automatización o archivos de configuración antes de llevarlos a producción."
+          }
+        ]
+      },
+      {
+        "title": "Lanzando wOS Terminal con Estética Terminator",
+        "actions": ["open:term"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Ahora damos el salto a la línea de comandos abriendo wOS Terminal. Quienes amamos GNOME Terminator sabemos que una sola consola nunca es suficiente cuando depuras sistemas reales o vigilas varios procesos al mismo tiempo. Por eso wOS Terminal incorpora división instantánea de paneles: con Control más Shift más E divides la vista verticalmente, y con Control más Shift más O divides horizontalmente, creando tu propio centro de mando a medida."
+          }
+        ]
+      },
+      {
+        "title": "Navegando y Listando el Sistema con ls",
+        "actions": ["open:term", "term:ls -la"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Empezamos con un clásico imprescindible del día a día: ejecutamos ls -la en nuestra sesión activa. Fíjate en la excelente legibilidad tipográfica del Universo Binario dentro de la terminal. Cada archivo, directorio, enlace simbólico, permiso de lectura o ejecución y marca temporal se distingue con total claridad, permitiéndote auditar el contenido completo de tu directorio de trabajo sin forzar la vista ni pelearte con esquemas de colores ilegibles."
+          }
+        ]
+      },
+      {
+        "title": "Inspeccionando Configuraciones con cat",
+        "actions": ["open:term", "term:cat /etc/os-release"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "En el siguiente paso inspeccionamos archivos del sistema directamente con cat sobre /etc/os-release. En cuestión de milisegundos tienes la salida limpia en pantalla para confirmar la distribución base, las variables de entorno y la versión exacta sobre la que corre wOS. Combinar la vista gráfica de Navigator con la velocidad quirúrgica de cat en terminal te ahorra muchísimo tiempo de diagnóstico cuando investigas incidencias."
+          }
+        ]
+      },
+      {
+        "title": "Controlando Discos y Particiones con df",
+        "actions": ["open:term", "term:df -h"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Ahora comprobamos el estado de los sistemas de archivos ejecutando df -h. Mira qué rápido verificas los puntos de montaje, el espacio consumido y el almacenamiento libre disponible en formato legible por humanos. Cuando trabajas con contenedores, volúmenes persistentes o compilaciones pesadas, tener este comando a mano en un panel secundario te evita sorpresas desagradables de disco lleno en mitad de un despliegue importante."
+          }
+        ]
+      },
+      {
+        "title": "Identidad Completa con wos fetch",
+        "actions": ["open:term", "term:wos fetch"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Y no podíamos cerrar la demostración de consola sin ejecutar wos fetch. Este comando insignia resume la esencia de tu máquina en un instante: arquitectura de procesador, edición Desktop, uso actual de memoria, tiempo de actividad y perfil del sistema en una tarjeta ASCII impecable. Es ideal para capturas técnicas, auditorías rápidas de soporte o simplemente para comprobar de un vistazo que todo el entorno está saludable y operativo."
+          }
+        ]
+      },
+      {
+        "title": "Sinergia Total entre Navigator y Terminal",
+        "actions": ["open:files", "open:term"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Observa cómo conviven wOS Navigator y wOS Terminal en el mismo escritorio sin estorbarse en ningún momento. Puedes organizar tus carpetas con Drag and Drop en Split View mientras en la ventana contigua ejecutas comandos, revisas logs en vivo o lanzas scripts de verificación. Esa fluidez natural entre el ratón y el teclado es precisamente lo que convierte a wOS Desktop en una plataforma pensada para trabajar en serio."
+          }
+        ]
+      },
+      {
+        "title": "Documentando Hallazgos en Notes y wos-hw",
+        "actions": ["open:notes", "open:hw"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Y si durante tu inspección encuentras una ruta clave, un parámetro de configuración o un dato de rendimiento que quieres guardar, abres Notes o contrastas con la telemetría de wos-hw al instante. Todo el entorno está conectado bajo una misma experiencia coherente, evitando que tengas que saltar entre herramientas inconexas o perder contexto valioso mientras resuelves un problema técnico."
+          }
+        ]
+      },
+      {
+        "title": "Resumen y Próximo Paso en la Suite",
+        "actions": ["desktop", "start"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Ya lo viste: wOS Navigator con la potencia de Dolphin y wOS Terminal con la flexibilidad multipanel de Terminator te dan superpoderes de productividad desde el navegador en el puerto 8899. Mover archivos en Split View, inspeccionar configuraciones con cat, vigilar discos con df y verificar identidad con wos fetch se vuelve un flujo continuo sin fricciones. En el siguiente video vamos a navegar la web con wOS Browser, instalar apps desde wOS Store y probar las herramientas de oficina. ¡No te lo pierdas y nos vemos muy pronto!"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "13_Desktop_Brave_Store_y_Productividad.mp4",
+    "edition": "desktop",
+    "url": "http://localhost:8899/",
+    "title": "Navega, Instala y Crea: Brave, wOS Store y Productividad Diaria",
+    "is_dialogue": false,
+    "scenes": [
+      {
+        "title": "Tu Día a Día Completo Dentro de wOS Desktop",
+        "actions": ["desktop"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "¿Se puede usar wOS Desktop como entorno diario para navegar por internet, instalar aplicaciones nuevas y redactar documentos profesionales sin salir del sistema? ¡La respuesta es un rotundo sí! Hoy vamos a recorrer todo el ecosistema de aplicaciones integradas en v0.1.0-desktop desde el puerto 8899: desde el navegador Brave y la tienda visual wOS Store hasta nuestra calculadora científica y estándar, el editor de notas avanzado y la suite de oficina completa para tu trabajo cotidiano."
+          }
+        ]
+      },
+      {
+        "title": "Abriendo wOS Browser (REA Brave)",
+        "actions": ["open:browser"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Empezamos abriendo wOS Browser, nuestro navegador integrado con la experiencia limpia, rápida y orientada a la privacidad de Brave. Fíjate en la barra de direcciones inteligente, el manejo claro de múltiples pestañas, los marcadores rápidos y los controles de navegación familiares. No necesitas aprender absolutamente nada nuevo: abres la ventana y te sientes inmediatamente en casa, pero operando dentro de tu entorno aislado, ligero y seguro de wOS Desktop."
+          }
+        ]
+      },
+      {
+        "title": "Navegando en Vivo a wisrovi.dev",
+        "actions": ["browse:https://wisrovi.dev"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Introducimos https://wisrovi.dev en la barra de direcciones y navegamos directamente al portal oficial. En pocos segundos cargas la documentación completa del ecosistema, el catálogo de las 23 librerías de la suite wisrovi en PyPI y los proyectos de investigación científica. Tener acceso web directo dentro del escritorio te permite consultar repositorios, APIs o paneles de control sin cambiar de contexto ni romper tu flujo de trabajo diario."
+          }
+        ]
+      },
+      {
+        "title": "Descubriendo wOS Store y wos-pkg",
+        "actions": ["open:pkg"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Ahora damos paso a una de las piezas más queridas por todos los usuarios: wOS Store, impulsada por el gestor de paquetes wos-pkg. Aquí el software no se instala peleándose con dependencias rotas ni comandos interminables en consola; tienes un catálogo visual curado donde buscas aplicaciones educativas, utilidades de desarrollo, juegos o herramientas de sistema y ves al instante su descripción, versión, tamaño exacto y estado de instalación."
+          }
+        ]
+      },
+      {
+        "title": "Instalando wpokemon-kids en Un Clic",
+        "actions": ["pkg:wpokemon-kids"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "¡Vamos a probarlo en vivo ahora mismo! Seleccionamos e instalamos wpokemon-kids desde wOS Store. Observa cómo wos-pkg resuelve el paquete de forma limpia y automática, mostrando el progreso en tiempo real sin bloquear el resto del escritorio. En cuestión de segundos tienes una aplicación interactiva completamente lista para usar, demostrando que wOS sirve tanto para ingeniería avanzada como para aprendizaje y entretenimiento educativo en cualquier hogar."
+          }
+        ]
+      },
+      {
+        "title": "Cálculos Rápidos con Calculator (Win11)",
+        "actions": ["open:calc"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Pasamos a las herramientas de productividad inmediata abriendo Calculator, inspirada en el diseño moderno, limpio y nítido de Windows 11. Con botones amplios, historial claro de operaciones recientes y respuesta instantánea por teclado numérico o ratón, es la compañera perfecta cuando estás revisando presupuestos, calculando subredes IP o haciendo conversiones rápidas mientras desarrollas, estudias o planificas un proyecto."
+          }
+        ]
+      },
+      {
+        "title": "Edición Ágil con Notes (Notepad++)",
+        "actions": ["open:notes"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Junto a la calculadora abrimos Notes, nuestra aplicación de apuntes y edición de texto plano con la esencia práctica, ligera y veloz de Notepad++. Ya sea para guardar fragmentos de código, anotar comandos frecuentes, redactar listas de tareas pendientes o revisar archivos JSON y configuraciones rápidas, Notes arranca en un parpadeo y mantiene tus ideas ordenadas en pestañas limpias sin distracciones ni menús sobrecargados."
+          }
+        ]
+      },
+      {
+        "title": "Documentación Formal en wOS Office (LibreOffice)",
+        "actions": ["open:office"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Y cuando necesitas pasar de unas notas rápidas a documentos formales, hojas de cálculo financieras o presentaciones profesionales, entras en wOS Office, nuestra integración completa de LibreOffice. Aquí dispones de formato avanzado, estilos de párrafo, tablas complejas, exportación limpia a PDF y compatibilidad total con los estándares abiertos de oficina, todo integrado bajo la misma barra de tareas del Universo Binario."
+          }
+        ]
+      },
+      {
+        "title": "Multitarea Real entre Browser, Store y Oficina",
+        "actions": ["open:browser", "open:notes", "open:calc"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Mira qué natural se siente alternar entre el navegador consultando documentación técnica en wisrovi.dev, la aplicación de notas capturando datos clave y la calculadora validando cifras al vuelo. Cada ventana conserva su estado, su posición y sus pestañas activas, respondiendo al instante y demostrando que la arquitectura ligera de wOS Desktop maneja la multitarea cotidiana con la soltura de un sistema de escritorio nativo."
+          }
+        ]
+      },
+      {
+        "title": "Verificando Recursos Durante la Jornada",
+        "actions": ["open:hw"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Incluso con el navegador, la tienda, las notas, la calculadora y la suite de oficina abiertas al mismo tiempo, puedes asomarte a wos-hw y comprobar que el consumo de memoria RAM, almacenamiento y CPU sigue completamente bajo control y sin picos artificiales. Esa eficiencia extrema marca la diferencia cuando trabajas en máquinas modestas, portátiles antiguos o en contenedores remotos compartidos."
+          }
+        ]
+      },
+      {
+        "title": "Lanzamiento Rápido desde Start",
+        "actions": ["start", "open:office"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Todas estas aplicaciones viven a un solo clic de distancia dentro de wOS Start. No importa si eres estudiante, creador de contenido, analista de datos o ingeniero de sistemas: el conjunto de Browser, Store, Calculator, Notes y Office cubre prácticamente el cien por cien de las necesidades diarias desde el primer arranque sin instalaciones externas complicadas, sin licencias costosas ni configuraciones tediosas de por medio."
+          }
+        ]
+      },
+      {
+        "title": "Cierre de la Jornada Productiva en wOS",
+        "actions": ["desktop"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Así de fácil es navegar en Brave, instalar paquetes educativos o técnicos con wos-pkg y producir documentos completos dentro de wOS Desktop v0.1.0 en el puerto 8899. Todo en una imagen ligera de 415 megabytes con el estilo del Universo Binario. En los próximos dos videos te traemos algo muy especial: diálogos dinámicos en vivo entre diseñadores UX, desarrolladores y arquitectos de inteligencia artificial poniendo a prueba cada rincón del sistema operativo. ¡Suscríbete al canal y acompáñanos en la recta final!"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "14_Desktop_Dialogo_Experiencia_Usuario.mp4",
+    "edition": "desktop",
+    "url": "http://localhost:8899/",
+    "title": "Diálogo UX vs Dev: La Regla de las 3 Personas en :8899 y SSH :2222",
+    "is_dialogue": true,
+    "scenes": [
+      {
+        "title": "Duelo Amistoso: Diseñador UX vs Desarrolladora",
+        "actions": ["desktop"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "¡Bienvenidos a un episodio muy especial! Hoy cambiamos el formato habitual porque traemos un reto en vivo. Soy diseñador de experiencia de usuario y quiero comprobar si wOS Desktop cumple de verdad nuestra regla de las tres personas: principiante, usuario avanzado y experto en sistemas."
+          },
+          {
+            "speaker": "F",
+            "text": "¡Acepto el reto encantada! Como desarrolladora principal del sistema te aseguro que entre el escritorio web en el puerto 8899 y el acceso SSH directo en el 2222 cada perfil encuentra exactamente lo que necesita sin estorbar al otro. ¡Ponnos a prueba ahora mismo!"
+          }
+        ]
+      },
+      {
+        "title": "Persona 1 (Principiante): Descubriendo wOS Start",
+        "actions": ["start"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Empecemos por la persona principiante. Imagina alguien que abre wOS por primera vez en su navegador sin haber tocado Linux en su vida. ¿Dónde hace clic para no sentirse perdido ni abrumado?"
+          },
+          {
+            "speaker": "F",
+            "text": "Directamente en el botón wOS Start abajo a la izquierda. Mira qué claro es el menú: iconos reconocibles al instante, nombres directos, categorías lógicas y cero jerga técnica intimidante. Si busca la calculadora, las notas o el navegador, los encuentra en menos de dos segundos."
+          }
+        ]
+      },
+      {
+        "title": "Persona 1 (Principiante): Quick Settings y Navegador",
+        "actions": ["quicksettings", "open:browser"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Debo reconocer que en Quick Settings el Wi-Fi, el Bluetooth y el volumen usan patrones universales que cualquiera entiende a la primera. Y abrir wOS Browser con estética Brave hace que navegar por internet sea cero traumático."
+          },
+          {
+            "speaker": "F",
+            "text": "Exacto. La regla de oro para el principiante es fricción cero desde el segundo uno: si ya sabe usar un portátil o una tablet moderna, ya sabe usar wOS Desktop desde el primer minuto sin leer manuales extensos."
+          }
+        ]
+      },
+      {
+        "title": "Persona 1 (Principiante): Tienda Visual wOS Store",
+        "actions": ["open:pkg"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "¿Y qué pasa si esa persona quiere instalar una aplicación educativa como wpokemon-kids sin tener que abrir una consola negra ni recordar comandos raros?"
+          },
+          {
+            "speaker": "F",
+            "text": "Muy fácil: abre wOS Store, busca la aplicación en el catálogo visual, pulsa instalar y nuestro gestor wos-pkg hace todo el trabajo de dependencias por debajo. Ni un solo comando obligatorio para el usuario básico."
+          }
+        ]
+      },
+      {
+        "title": "Persona 2 (Avanzado): Archivos en Split View",
+        "actions": ["open:files"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Subamos ahora el nivel a la persona avanzada. Aquí ya hablamos de alguien que organiza proyectos grandes, compara carpetas constantemente y valora la velocidad de trabajo por encima de todo."
+          },
+          {
+            "speaker": "F",
+            "text": "Para ese perfil integramos wOS Navigator con Split View al estilo de KDE Dolphin. Dos paneles simultáneos, Drag and Drop fluido y visibilidad total de rutas, permisos y tamaños sin perder el contexto visual en ningún momento."
+          }
+        ]
+      },
+      {
+        "title": "Persona 2 (Avanzado): Telemetría Viva en wos-hw",
+        "actions": ["open:hw"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Y mira wos-hw. Un usuario avanzado agradece muchísimo ver CPU, memoria RAM y red en tiempo real con estética limpia del Universo Binario, en lugar de descifrar tablas interminables cuando solo quiere chequear la salud del equipo."
+          },
+          {
+            "speaker": "F",
+            "text": "Totalmente de acuerdo. Es observabilidad visual inmediata. Detectas un pico de carga al instante y decides en segundos si abres consola o ajustas tus aplicaciones."
+          }
+        ]
+      },
+      {
+        "title": "Persona 2 (Avanzado): Productividad con Notes, Calc y Office",
+        "actions": ["open:notes", "open:calc", "open:office"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Tener Notes estilo Notepad++, Calculator estilo Windows 11 y wOS Office con LibreOffice también responde muy bien a ese usuario avanzado que exige herramientas ligeras pero capaces de producir trabajo real cada día."
+          },
+          {
+            "speaker": "F",
+            "text": "Sí, cero bloatware innecesario. Cada utilidad cumple su función con rapidez, respetando al máximo los recursos de los 415 megabytes de la imagen Desktop."
+          }
+        ]
+      },
+      {
+        "title": "Persona 3 (Experto): Consola Multipanel Terminator",
+        "actions": ["open:term", "term:wos fetch"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Llegamos a la prueba de fuego para mí: el experto en sistemas, SRE o DevOps. Este perfil odia cuando una interfaz bonita le esconde el sistema operativo real detrás de menús cerrados."
+          },
+          {
+            "speaker": "F",
+            "text": "Por eso wOS Terminal integra paneles divididos estilo Terminator con Control más Shift más E y O. Ejecuta wos fetch, inspecciona el sistema con ls o df y tiene un shell real completo, nunca un juguete simulado."
+          }
+        ]
+      },
+      {
+        "title": "Persona 3 (Experto): Acceso SSH Directo en Puerto 2222",
+        "actions": ["open:term", "term:df -h"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Espera un segundo, ¿y si ese experto ni siquiera quiere abrir el navegador en el puerto 8899 y prefiere entrar desde su propia terminal remota en local?"
+          },
+          {
+            "speaker": "F",
+            "text": "¡Tiene el puerto SSH 2222 abierto y escuchando desde el arranque! Puede conectarse por SSH directo, automatizar con Ansible, copiar archivos por SCP o lanzar scripts mientras el escritorio web sigue sirviendo en paralelo."
+          }
+        ]
+      },
+      {
+        "title": "Transición Fluida Entre los Tres Niveles",
+        "actions": ["open:about", "open:term"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Lo más interesante para el diseño UX es que estos tres niveles no están separados en modos rígidos. Un principiante puede curiosear en wOS Terminal cuando quiera aprender, y un experto puede usar About wOS o wos-hw cuando busca rapidez visual."
+          },
+          {
+            "speaker": "F",
+            "text": "Exactamente. La curva de aprendizaje es continua y orgánica: empiezas haciendo clic con el ratón y terminas dominando todo el sistema desde la consola."
+          }
+        ]
+      },
+      {
+        "title": "Veredicto UX sobre la Coexistencia de Perfiles",
+        "actions": ["desktop"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Tengo que admitirlo como diseñador UX: lograr que el principiante, el avanzado y el experto compartan exactamente el mismo sistema operativo sin pisarse ni estorbarse es dificilísimo, y aquí funciona de maravilla en cada pantalla."
+          },
+          {
+            "speaker": "F",
+            "text": "El secreto está en no infantilizar nunca la base técnica ni complicar innecesariamente la superficie visual. La capa gráfica del Universo Binario es amigable e intuitiva, y el motor subyacente es puro acero."
+          }
+        ]
+      },
+      {
+        "title": "Despedida del Duelo UX vs Dev",
+        "actions": ["desktop", "start"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Prueba superada con matrícula de honor. Si eres principiante, usuario avanzado o ingeniero experto, wOS Desktop tiene un lugar pensado para ti tanto en el puerto 8899 como por SSH en el 2222."
+          },
+          {
+            "speaker": "F",
+            "text": "¡Y en el último episodio vamos todavía más lejos! Hablaremos del ecosistema completo Lite, Server, Desktop, las 20 skills y los agentes de IA con wos-mcp. ¡Hasta ahora!"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "15_Desktop_Dialogo_Futuro_Agentes_IA.mp4",
+    "edition": "desktop",
+    "url": "http://localhost:8899/",
+    "title": "Arquitectos IA: De Lite (92 MB) a Desktop (415 MB), 20 Skills, wos-mcp y Baremetal",
+    "is_dialogue": true,
+    "scenes": [
+      {
+        "title": "Bienvenida de los Arquitectos de IA",
+        "actions": ["desktop"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "¡Hola comunidad! Hoy cerramos esta serie de cinco episodios por todo lo alto. Como arquitectos de inteligencia artificial, queremos enseñarte por qué wOS Desktop es mucho más que un escritorio bonito funcionando en el puerto 8899 y por qué marca un antes y un después."
+          },
+          {
+            "speaker": "M",
+            "text": "Exacto. Lo que ves en pantalla es la punta visible de un ecosistema completo de ingeniería diseñado para que humanos y agentes autónomos de IA colaboren sobre una misma infraestructura limpia, reproducible, observable y extremadamente ligera."
+          }
+        ]
+      },
+      {
+        "title": "La Escalera de Ediciones: Lite (92 MB) y Server (123 MB)",
+        "actions": ["open:about"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Empecemos por la base de nuestra arquitectura modular. Todo nace con wOS Lite, una edición minimalista de apenas 92 megabytes pensada para dispositivos edge, microservicios, nodos IoT y contenedores efímeros ultra compactos que arrancan en milisegundos."
+          },
+          {
+            "speaker": "F",
+            "text": "Sobre esa misma base crece wOS Server en 123 megabytes, añadiendo servicios de red, orquestación, gestión de usuarios y exposición segura por SSH y APIs para cargas de backend y pipelines automatizados sin sobrecarga gráfica innecesaria."
+          }
+        ]
+      },
+      {
+        "title": "La Cúspide Visual: wOS Desktop en 415 MB",
+        "actions": ["open:hw"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Y cuando necesitas observabilidad humana directa, depuración visual y productividad completa, entras en wOS Desktop: apenas 415 megabytes con todo el Universo Binario, aplicaciones de escritorio familiares y telemetría viva en tiempo real dentro de wos-hw."
+          },
+          {
+            "speaker": "M",
+            "text": "Escalar de 92 a 123 y 415 megabytes manteniendo exactamente la misma filosofía operativa es una ventaja competitiva enorme frente a distribuciones tradicionales que pesan varios gigabytes antes siquiera de instalar la primera herramienta de trabajo."
+          }
+        ]
+      },
+      {
+        "title": "20 Skills Oficiales para Agentes Autónomos",
+        "actions": ["open:term", "term:wos fetch"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Ahora hablemos de lo que hace brillar a nuestros agentes de inteligencia artificial sobre esta plataforma: el catálogo curado de 20 skills oficiales integradas nativamente en el ecosistema wOS."
+          },
+          {
+            "speaker": "F",
+            "text": "Sí, cada skill encapsula conocimiento operativo verificado y determinista: desde diagnóstico de red y gestión de paquetes con wos-pkg hasta análisis de hardware en vivo, despliegue de contenedores, copias de seguridad automáticas y auditoría continua de seguridad."
+          }
+        ]
+      },
+      {
+        "title": "wos-mcp: El Puente Model Context Protocol",
+        "actions": ["open:term", "term:ls -la"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "¿Y cómo conectas un modelo de lenguaje moderno con este sistema operativo sin inventar scripts frágiles ni acoplamientos peligrosos? Con wos-mcp, nuestro servidor nativo basado en Model Context Protocol."
+          },
+          {
+            "speaker": "M",
+            "text": "Exactamente. Gracias a wos-mcp, un agente LLM puede consultar el estado de wos-hw, inspeccionar archivos de wOS Navigator, ejecutar comandos controlados en terminal o validar paquetes con contratos tipados, auditables y seguros en tiempo de ejecución."
+          }
+        ]
+      },
+      {
+        "title": "Human-in-the-Loop con Navegador y Notas",
+        "actions": ["open:browser", "open:notes"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Lo más fascinante para un arquitecto de IA es el modelo Human-in-the-Loop. El agente trabaja por wos-mcp o SSH mientras tú supervisas documentación en wOS Browser o revisas reportes técnicos detallados en Notes."
+          },
+          {
+            "speaker": "F",
+            "text": "Ya no hay cajas negras opacas. Si el agente instala una herramienta o modifica una configuración, tú puedes abrir wOS Navigator o wOS Office y auditar el resultado al instante en el mismo escritorio."
+          }
+        ]
+      },
+      {
+        "title": "Resiliencia y Suite de 23 Paquetes PyPI",
+        "actions": ["browse:https://wisrovi.dev"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Además, en wisrovi.dev vemos cómo wOS se integra de forma natural con la suite wisrovi de 23 librerías reales en PyPI, incluyendo orquestadores como wpipe y servidores FastMCP dedicados para producción."
+          },
+          {
+            "speaker": "M",
+            "text": "Esa cohesión entre sistema operativo, paquetes Python probados y protocolo MCP convierte a wOS en un laboratorio vivo ideal para MLOps, automatización domótica avanzada y verificación formal de agentes autónomos."
+          }
+        ]
+      },
+      {
+        "title": "Hoja de Ruta: Carpeta baremetal/ e ISO Arranque Real",
+        "actions": ["open:files"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Miremos ahora hacia el futuro inmediato: el roadmap en nuestra carpeta baremetal/ para generar imágenes ISO arrancables directamente sobre hardware físico sin depender de Docker ni hipervisores intermedios."
+          },
+          {
+            "speaker": "F",
+            "text": "Imagina llevar esta misma experiencia de Lite, Server y Desktop desde contenedores hasta un USB booteable que enciende un servidor dedicado o una estación de trabajo real en cuestión de segundos."
+          }
+        ]
+      },
+      {
+        "title": "Unificando Borde, Nube y Escritorio IA",
+        "actions": ["open:hw", "open:term"],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Con baremetal/ en el horizonte, el ciclo arquitectónico queda completamente cerrado: ejecutas en la nube, pruebas en local con el Universo Binario en :8899 y despliegas en hierro puro con exactamente las mismas 20 skills."
+          },
+          {
+            "speaker": "M",
+            "text": "Y siempre manteniendo telemetría honesta en wos-hw, cero dependencias innecesarias y control absoluto tanto para el ingeniero humano como para su equipo de agentes autónomos."
+          }
+        ]
+      },
+      {
+        "title": "Invitación a Construir sobre wOS",
+        "actions": ["start", "open:pkg"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Si desarrollas herramientas de inteligencia artificial, automatización industrial o sistemas embebidos, te invitamos a explorar wOS Desktop v0.1.0, probar wos-pkg desde la tienda visual y conectar tus primeros flujos agénticos con wos-mcp."
+          },
+          {
+            "speaker": "F",
+            "text": "El código fuente, las guías técnicas detalladas y toda la documentación oficial están evolucionando cada semana. Tu feedback, tus pruebas en vivo y tus contribuciones pueden dar forma a las próximas versiones."
+          }
+        ]
+      },
+      {
+        "title": "Resumen del Ecosistema Completo",
+        "actions": ["open:about", "desktop"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Lite en 92 megabytes, Server en 123, Desktop en 415, 20 skills oficiales listas para agentes de IA, puente nativo wos-mcp y el camino abierto hacia imágenes ISO en baremetal/. Todo bajo un mismo techo coherente, reproducible y modular."
+          },
+          {
+            "speaker": "F",
+            "text": "Es la demostración práctica de que la simplicidad bien diseñada y la observabilidad honesta son la mayor sofisticación posible en ingeniería de sistemas modernos."
+          }
+        ]
+      },
+      {
+        "title": "Cierre Épico de la Serie wOS Desktop",
+        "actions": ["desktop"],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Gracias por acompañarnos en estos cinco recorridos completos por wOS Desktop v0.1.0. Del arranque del Universo Binario y la telemetría viva en el puerto 8899 al futuro baremetal de los agentes autónomos de IA, esta aventura tecnológica apenas comienza."
+          },
+          {
+            "speaker": "F",
+            "text": "¡Nos vemos en la terminal multipanel, en el navegador, en SSH 2222 y en el próximo gran lanzamiento de la suite wOS! ¡Hasta muy pronto!"
+          }
+        ]
+      }
+    ]
+  }
+]

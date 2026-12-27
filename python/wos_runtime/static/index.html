@@ -918,7 +918,7 @@
     }
     async function browseDir(dirPath) {
       const data = await fetch("/api/files?dir=" + encodeURIComponent(dirPath)).then(r => r.json());
-      if (data.error) return;
+      if (data.error) { document.getElementById("nav-status").textContent = data.error; return; }
       navCwd = data.cwd; navParent = data.parent; navEntries = data.entries || [];
       const parts = navCwd.split("/").filter(Boolean);
       let acc = "";

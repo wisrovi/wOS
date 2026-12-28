@@ -152,43 +152,96 @@ TOPICS = [
         "slug": "wos_mcp_ai_native_os",
         "title_en": "AI-Native OS: Replacing Shell Scraping with JSON-RPC 2.0 MCP in 0.073 ms",
         "title_es": "SO AI-Nativo: Reemplazando el scraping bash por MCP JSON-RPC 2.0 en 0,073 ms",
-        "hook_en": "LLM agents waste tokens parsing unstructured ps and lscpu output. wOS embeds a native JSON-RPC 2.0 MCP stdio bus that answers tools/list in 0.073 ms and certifies 5 TOML hardware profiles in 3.5 ms.",
-        "hook_es": "Los agentes LLM pierden tokens parseando texto suelto de ps y lscpu. wOS integra un bus stdio MCP JSON-RPC 2.0 nativo que responde tools/list en 0,073 ms y certifica 5 perfiles TOML en 3,5 ms.",
+        "hook_en": "LLM agents waste tokens parsing unstructured shell output (uname -a, nproc, ls). wOS embeds a native JSON-RPC 2.0 MCP stdio bus that answers warm tools/list in 0.073 ms and certifies 5 TOML hardware profiles in 3.5 ms.",
+        "hook_es": "Los agentes LLM pierden tokens parseando texto suelto de shell (uname -a, nproc, ls). wOS integra un bus stdio MCP JSON-RPC 2.0 nativo que responde tools/list warm en 0,073 ms y certifica 5 perfiles TOML en 3,5 ms.",
         "dilemma_en": "Conventional POSIX systems expose state for human eyes, forcing autonomous agents to run brittle regexes over shell streams that break across distributions.",
         "dilemma_es": "Los sistemas POSIX clásicos exponen el estado para lectura humana, obligando a los agentes autónomos a usar regex frágiles sobre salidas de shell.",
-        "arch_en": "wos-mcp v0.1.0 exposes initialize, tools/list, and tools/call over stdio backed by PyO3/Rust wos_sys.scan_hardware(). Five declarative TOML profiles (suite-wisrovi, neuralforge-mlops, esp32-aura-iot, data-fabric, process-audio) return typed ready=true/false contracts and strict -32601/-32602/-32700 JSON-RPC error codes.",
-        "arch_es": "wos-mcp v0.1.0 expone initialize, tools/list y tools/call por stdio apoyado en Rust/PyO3 wos_sys.scan_hardware(). Cinco perfiles TOML declarativos devuelven contratos tipados ready=true/false y códigos de error JSON-RPC estrictos (-32601/-32602/-32700).",
-        "tradeoff_en": "Typed wos_scan_hardware (2.924 ms p50) adds only 1.356 ms over untyped POSIX shell scraping (1.568 ms p50, N=30) while eliminating parsing ambiguity and bundling 21 skill manifests (31,126 B).",
-        "tradeoff_es": "La inspección tipada wos_scan_hardware (2,924 ms p50) añade solo 1,356 ms frente al scraping POSIX sin esquema (1,568 ms p50, N=30), eliminando ambigüedades e incluyendo 21 skills (31.126 B).",
+        "arch_en": "Built FROM scratch (no Ubuntu/Debian base), wos-mcp v0.1.0 exposes initialize, tools/list, and tools/call over stdio backed by PyO3/Rust wos_sys.scan_hardware(). Five declarative TOML profiles (suite-wisrovi, neuralforge-mlops, esp32-aura-iot, data-fabric, process-audio) return typed ready=true/false contracts and strict -32601/-32602/-32700 JSON-RPC error codes.",
+        "arch_es": "Construido FROM scratch (sin base Ubuntu ni Debian), wos-mcp v0.1.0 expone initialize, tools/list y tools/call por stdio apoyado en Rust/PyO3 wos_sys.scan_hardware(). Cinco perfiles TOML declarativos (suite-wisrovi, neuralforge-mlops, esp32-aura-iot, data-fabric, process-audio) devuelven contratos tipados ready=true/false y códigos JSON-RPC estrictos (-32601/-32602/-32700).",
+        "tradeoff_en": "Typed wos_scan_hardware (2.924 ms p50) adds only 1.356 ms over untyped POSIX shell scraping (uname -a && nproc && ls, 1.568 ms p50, N=30) while eliminating parsing ambiguity alongside 21 agentic skill manifests (31,126 B in .agents/skills/ at bench SHA 03489b3).",
+        "tradeoff_es": "La inspección tipada wos_scan_hardware (2,924 ms p50) añade solo 1,356 ms frente al scraping POSIX sin esquema (uname -a && nproc && ls, 1,568 ms p50, N=30), eliminando ambigüedades junto a 21 manifiestos de skills (31.126 B en .agents/skills/ en SHA 03489b3).",
         "bullets_en": [
-            "wos-mcp v0.1.0 JSON-RPC 2.0 stdio server: tools/list in 0.073 ms p50 (N=30)",
-            "5 declarative TOML profiles validated in 3.411-3.539 ms median",
+            "wos-mcp v0.1.0 JSON-RPC 2.0 stdio server: warm tools/list in 0.073 ms p50 (N=30)",
+            "5 declarative TOML profiles validated in 3.411-3.539 ms median via PyO3 wos_sys",
             "Strict -32601 (unknown tool), -32602 (unknown profile), -32700 (parse) contracts",
-            "21 built-in agentic skill specifications (31,126 bytes) shipped inside the OCI image",
+            "21 repo skill manifests (31,126 B in .agents/skills/ at bench SHA 03489b3)",
         ],
         "bullets_es": [
-            "Servidor stdio wos-mcp v0.1.0 JSON-RPC 2.0: tools/list en 0,073 ms p50 (N=30)",
-            "5 perfiles TOML declarativos validados en 3,411-3,539 ms de mediana",
-            "Contratos estrictos -32601 (tool), -32602 (perfil) y -32700 (JSON inválido)",
-            "21 especificaciones de skills agénticas (31.126 bytes) embebidas en la imagen OCI",
+            "Servidor stdio wos-mcp v0.1.0 JSON-RPC 2.0: tools/list warm en 0,073 ms p50 (N=30)",
+            "5 perfiles TOML declarativos validados en 3,411-3,539 ms vía PyO3 wos_sys",
+            "Contratos estrictos -32601 (herramienta), -32602 (perfil) y -32700 (JSON inválido)",
+            "21 manifiestos de skills en repo (31.126 B en .agents/skills/ en SHA 03489b3)",
         ],
         "snippet_12": (
-            "# Inspect declarative TOML profile readiness & query wos-mcp over stdio\n"
-            "docker run --rm --entrypoint python3 wisrovi/wos:v0.1.0-python3.15 -c '\n"
+            "# 1. Warm stdio tools/list: 0.073 ms p50 (after 307.8 ms cold init p99)\n"
+            "docker run --rm --entrypoint python3 \\\n"
+            "  wisrovi/wos:v0.1.0-python3.15 -c '\n"
             "import json, subprocess\n"
-            "p = subprocess.Popen([\"python3\",\"-m\",\"wos_runtime.mcp_server\"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)\n"
-            "p.stdin.write(json.dumps({\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{}})+\"\\n\"); p.stdin.flush()\n"
-            "print(p.stdout.readline()); p.terminate()'\n"
-            "# tools/list: 0.073 ms p50 | wos_scan_hardware: 2.924 ms p50 | suite-wisrovi: ready=true (3.539 ms)"
+            "p = subprocess.Popen([\"python3\",\"-m\",\"wos_runtime.mcp_server\"],\n"
+            "  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)\n"
+            "req = {\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}\n"
+            "p.stdin.write(json.dumps(req)+\"\\n\"); p.stdin.flush()\n"
+            "print(p.stdout.readline()); p.terminate()'\n\n"
+            "# 2. List all 5 declarative TOML hardware profiles\n"
+            "docker run --rm wisrovi/wos:v0.1.0-python3.15 wos projects\n"
+            "# wos_scan_hardware: 2.924 ms p50 | suite-wisrovi: ready=true (3.539 ms)"
         ),
+        "snippet_12_es": (
+            "# 1. Sesión stdio warm tools/list: 0,073 ms p50 (tras 307,8 ms init en frío p99)\n"
+            "docker run --rm --entrypoint python3 \\\n"
+            "  wisrovi/wos:v0.1.0-python3.15 -c '\n"
+            "import json, subprocess\n"
+            "p = subprocess.Popen([\"python3\",\"-m\",\"wos_runtime.mcp_server\"],\n"
+            "  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)\n"
+            "req = {\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}\n"
+            "p.stdin.write(json.dumps(req)+\"\\n\"); p.stdin.flush()\n"
+            "print(p.stdout.readline()); p.terminate()'\n\n"
+            "# 2. Lista los 5 perfiles declarativos TOML de hardware\n"
+            "docker run --rm wisrovi/wos:v0.1.0-python3.15 wos projects\n"
+            "# wos_scan_hardware: 2,924 ms p50 | suite-wisrovi: ready=true (3,539 ms)"
+        ),
+        "sub1_en": "3-Layer AI-Native Architecture · N=30 Real Benchmarks · Open Science",
+        "sub1_es": "Arquitectura AI-Nativa en 3 Capas · Benchmarks N=30 · Ciencia Abierta",
+        "svg_en": (
+            '<svg viewBox="0 0 280 120" width="100%" style="background:#020617;border-radius:8px;border:1px solid #334155;">'
+            '<rect x="10" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>'
+            '<text x="67" y="31" fill="#38bdf8" font-size="8" font-weight="bold" text-anchor="middle">Stage 1: Bookworm</text>'
+            '<text x="67" y="43" fill="#cbd5e1" font-size="6.8" text-anchor="middle">CPython 3.15.3 + PyO3 wos_sys</text>'
+            '<line x1="125" y1="33" x2="152" y2="33" stroke="#10b981" stroke-width="2"/>'
+            '<rect x="155" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>'
+            '<text x="212" y="31" fill="#10b981" font-size="8" font-weight="bold" text-anchor="middle">Stage 2: FROM scratch</text>'
+            '<text x="212" y="43" fill="#cbd5e1" font-size="6.8" text-anchor="middle">wos:v0.1.0-python3.15 (glibc)</text>'
+            '<rect x="20" y="68" width="240" height="38" rx="6" fill="#0f172a" stroke="#6366f1" stroke-width="1.5"/>'
+            '<text x="140" y="85" fill="#a5b4fc" font-size="8" font-weight="bold" text-anchor="middle">JSON-RPC 2.0 MCP Stdio + PyO3 wos_sys.scan_hardware()</text>'
+            '<text x="140" y="97" fill="#e2e8f0" font-size="6.4" text-anchor="middle">5 TOML Profiles (OCI) + 21 Repo Skills (.agents/skills/, SHA 03489b3)</text>'
+            '</svg>'
+        ),
+        "svg_es": (
+            '<svg viewBox="0 0 280 120" width="100%" style="background:#020617;border-radius:8px;border:1px solid #334155;">'
+            '<rect x="10" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>'
+            '<text x="67" y="31" fill="#38bdf8" font-size="8" font-weight="bold" text-anchor="middle">Etapa 1: Bookworm</text>'
+            '<text x="67" y="43" fill="#cbd5e1" font-size="6.8" text-anchor="middle">CPython 3.15.3 + PyO3 wos_sys</text>'
+            '<line x1="125" y1="33" x2="152" y2="33" stroke="#10b981" stroke-width="2"/>'
+            '<rect x="155" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>'
+            '<text x="212" y="31" fill="#10b981" font-size="8" font-weight="bold" text-anchor="middle">Etapa 2: FROM scratch</text>'
+            '<text x="212" y="43" fill="#cbd5e1" font-size="6.8" text-anchor="middle">wos:v0.1.0-python3.15 (glibc)</text>'
+            '<rect x="20" y="68" width="240" height="38" rx="6" fill="#0f172a" stroke="#6366f1" stroke-width="1.5"/>'
+            '<text x="140" y="85" fill="#a5b4fc" font-size="7.2" font-weight="bold" text-anchor="middle">Bus Stdio MCP JSON-RPC 2.0 + PyO3 wos_sys.scan_hardware()</text>'
+            '<text x="140" y="97" fill="#e2e8f0" font-size="6.2" text-anchor="middle">5 Perfiles TOML (OCI) + 21 Skills Repo (.agents/skills/, SHA 03489b3)</text>'
+            '</svg>'
+        ),
+        "x_t1_en": "🧵 1/3 Agents waste tokens parsing uname/nproc/ls. Built FROM scratch (no Ubuntu/Debian base), wos-mcp v0.1.0 embeds JSON-RPC 2.0 stdio via PyO3/Rust wos_sys.scan_hardware(): warm tools/list 0.073 ms + 21 repo skills (.agents/skills/, SHA 03489b3).",
+        "x_t1_es": "🧵 1/3 Agentes pierden tokens parseando uname/nproc/ls. FROM scratch (sin base Ubuntu/Debian), wos-mcp v0.1.0 integra stdio JSON-RPC 2.0 vía PyO3/Rust wos_sys.scan_hardware(): tools/list warm 0,073 ms + 21 skills repo (.agents/skills/, SHA 03489b3).",
+        "x_t2_en": "2/3 Certifies 5 declarative TOML profiles (3.411-3.539 ms) with typed ready=true/false & -32601/-32602/-32700 contracts (2.924 vs 1.568 ms bash, N=30). Native MCP buses in OSes? Try: docker run --rm wisrovi/wos:v0.1.0-python3.15 wos projects",
+        "x_t2_es": "2/3 Certifica 5 perfiles TOML declarativos (3,411-3,539 ms) con contratos tipados ready=true/false y -32601/-32602/-32700 (2,924 frente a 1,568 ms bash, N=30). ¿MCP nativo en SO? Prueba: docker run --rm wisrovi/wos:v0.1.0-python3.15 wos projects",
         "install_cmd": "docker run --rm wisrovi/wos:v0.1.0-python3.15 wos projects",
         "chart": "03_mcp_stdio_latency.png",
         "chart2": "01_lite_footprints.png",
         "doi": "https://doi.org/10.5281/zenodo.25716905",
         "tags_en": "ai, mcp, rust, python",
         "tags_es": "ai, mcp, opensource, spanish",
-        "hashtags_en": "#MCP #AINativeOS #Rust #Python #AgenticAI #OpenSource #WisroviSuite",
-        "hashtags_es": "#MCP #SOAINativo #Rust #Python #AgentesIA #OpenSource #WisroviSuite",
+        "hashtags_en": "#MCP #AINativeOS #Rust #Python #WisroviSuite",
+        "hashtags_es": "#MCP #SOAINativo #Rust #Python #SuiteWisrovi",
         "question_en": "Should operating systems expose native JSON-RPC/MCP introspection buses so AI agents stop scraping human shell text?",
         "question_es": "¿Deberían los sistemas operativos exponer buses JSON-RPC/MCP nativos para que los agentes IA dejen de parsear texto humano de bash?",
     },
@@ -341,10 +394,10 @@ def render_a6_pdf(topic: dict, lang: str, out_pdf: Path) -> None:
     chart2_uri = (MKT / "assets" / "charts" / topic["chart2"]).resolve().as_uri()
 
     if lang == "en":
-        sub1 = "2-Layer Architecture · N=30 Real Benchmarks · Open Science"
+        sub1 = topic.get("sub1_en", "2-Layer Architecture · N=30 Real Benchmarks · Open Science")
         f2 = "Zero-hype systems analysis · Wisrovi Suite"
         s3_title = "03 · Verified Architecture Flow"
-        s3_body = (
+        default_svg_en = (
             '<svg viewBox="0 0 280 120" width="100%" style="background:#020617;border-radius:8px;border:1px solid #334155;">'
             '<rect x="10" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>'
             '<text x="67" y="31" fill="#38bdf8" font-size="8.5" font-weight="bold" text-anchor="middle">Stage 1: Builder</text>'
@@ -357,7 +410,10 @@ def render_a6_pdf(topic: dict, lang: str, out_pdf: Path) -> None:
             '<text x="140" y="85" fill="#a5b4fc" font-size="8.5" font-weight="bold" text-anchor="middle">Runtime Boot &amp; Verification</text>'
             '<text x="140" y="97" fill="#e2e8f0" font-size="7" text-anchor="middle">wos-init PID 1 + N=30 Real Telemetry</text>'
             '</svg>'
-            f'<ul style="font-size:8pt;padding-left:14px;margin:8px 0 0;color:#cbd5e1;line-height:1.35;"><li>{bullets[0]}</li><li>{bullets[2]}</li></ul>'
+        )
+        s3_body = (
+            topic.get("svg_en", default_svg_en)
+            + f'<ul style="font-size:8pt;padding-left:14px;margin:8px 0 0;color:#cbd5e1;line-height:1.35;"><li>{bullets[0]}</li><li>{bullets[2]}</li></ul>'
         )
         f3 = "Reproducible OCI & Rust pipeline · Wisrovi Suite"
         s4_title = "04 · Try in 10 Seconds"
@@ -378,10 +434,10 @@ def render_a6_pdf(topic: dict, lang: str, out_pdf: Path) -> None:
         )
         f7 = 'Portal: <a href="https://wos.wisrovi.dev" style="color:#38bdf8;">https://wos.wisrovi.dev</a> · <a href="https://wisrovi.dev" style="color:#38bdf8;">https://wisrovi.dev</a>'
     else:
-        sub1 = "Arquitectura en 2 Capas · Benchmarks Reales N=30 · Ciencia Abierta"
+        sub1 = topic.get("sub1_es", "Arquitectura en 2 Capas · Benchmarks Reales N=30 · Ciencia Abierta")
         f2 = "Análisis de sistemas sin humo · Suite Wisrovi"
         s3_title = "03 · Flujo de Arquitectura Verificada"
-        s3_body = (
+        default_svg_es = (
             '<svg viewBox="0 0 280 120" width="100%" style="background:#020617;border-radius:8px;border:1px solid #334155;">'
             '<rect x="10" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>'
             '<text x="67" y="31" fill="#38bdf8" font-size="8.5" font-weight="bold" text-anchor="middle">Etapa 1: Builder</text>'
@@ -394,7 +450,10 @@ def render_a6_pdf(topic: dict, lang: str, out_pdf: Path) -> None:
             '<text x="140" y="85" fill="#a5b4fc" font-size="8.5" font-weight="bold" text-anchor="middle">Arranque y Verificación</text>'
             '<text x="140" y="97" fill="#e2e8f0" font-size="7" text-anchor="middle">wos-init PID 1 + Telemetría N=30</text>'
             '</svg>'
-            f'<ul style="font-size:8pt;padding-left:14px;margin:8px 0 0;color:#cbd5e1;line-height:1.35;"><li>{bullets[0]}</li><li>{bullets[2]}</li></ul>'
+        )
+        s3_body = (
+            topic.get("svg_es", default_svg_es)
+            + f'<ul style="font-size:8pt;padding-left:14px;margin:8px 0 0;color:#cbd5e1;line-height:1.35;"><li>{bullets[0]}</li><li>{bullets[2]}</li></ul>'
         )
         f3 = "Pipeline reproducible OCI y Rust · Suite Wisrovi"
         s4_title = "04 · Pruébalo en 10 Segundos"

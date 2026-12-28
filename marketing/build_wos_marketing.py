@@ -450,38 +450,87 @@ TOPICS = [
         "hook_es": "La mayoría de proyectos publican cifras sin pruebas reproducibles. Cada subsistema de wOS cuenta con 14 papers IEEE bilingües (EN/ES) de 4 páginas, benchmarks reales N=30 y 53 DOIs en Zenodo y ORCID.",
         "dilemma_en": "Bridging production systems engineering and doctoral-level scientific rigor requires eliminating synthetic benchmarks and separating pure Development (D) from empirical R&D (I+D) and original innovation (I+D+i).",
         "dilemma_es": "Unir ingeniería de sistemas en producción con rigor científico doctoral exige eliminar datos sintéticos y distinguir claramente entre Desarrollo (D), I+D e I+D+i.",
-        "arch_en": "Each of the 14 papers in wOS/papers/ ships an automated evidencias/run_all.sh harness, environment.json, N=30 measurements, 0 Overfull hbox LaTeX PDFs in EN & ES, and passed an independent 3-lens IEEE audit before minting CERN/Zenodo DOIs linked to ORCID 0009-0005-0710-1861.",
-        "arch_es": "Cada uno de los 14 papers en wOS/papers/ incluye su script evidencias/run_all.sh, environment.json, mediciones N=30, PDFs LaTeX de 4 páginas con 0 Overfull hbox en EN y ES, y auditoría IEEE de 3 lentes antes de emitir su DOI en CERN/Zenodo vinculado a ORCID 0009-0005-0710-1861.",
-        "tradeoff_en": "Combining 14 wOS systems papers with 13 IDE/HCI papers and 26 Causal/Explainable AI preprints creates a unified 53-work reproducible portfolio plus a 1-page PhD Research Statement.",
-        "tradeoff_es": "Sumar los 14 papers de sistemas wOS a los 13 de IDE/HCI y 26 preprints de IA Causal/XAI consolida un portfolio reproducible de 53 trabajos junto con un PhD Research Statement de 1 página.",
+        "arch_en": "Separating pure Development (D=5) from empirical R&D (I+D=5) and original Innovation (I+D+i=4), each of the 14 papers in wOS/papers/ ships an automated evidencias/bench_*.py harness with zero synthetic data, environment.json, N=30 measurements, and 4-page IEEEtran LaTeX PDFs in EN & ES (0 Overfull hbox) audited before minting CERN/Zenodo DOIs linked to ORCID 0009-0005-0710-1861.",
+        "arch_es": "Separando Desarrollo puro (D=5) de I+D empírica (5) e Innovación original (I+D+i=4), cada uno de los 14 papers en wOS/papers/ incluye su harness evidencias/bench_*.py con cero datos sintéticos, environment.json, mediciones N=30 y PDFs LaTeX IEEEtran de 4 páginas en EN y ES (0 Overfull hbox) auditados antes de emitir su DOI CERN/Zenodo vinculado a ORCID 0009-0005-0710-1861.",
+        "tradeoff_en": "Combining 14 wOS systems papers with 13 IDE/HCI papers and 26 Causal/Explainable AI preprints creates a unified 53-work reproducible portfolio plus a 1-page PhD Research Statement (wisrovi.dev).",
+        "tradeoff_es": "Sumar los 14 papers de sistemas wOS a los 13 de IDE/HCI y 26 preprints de IA Causal/XAI consolida un portfolio reproducible de 53 trabajos junto con un PhD Research Statement de 1 página (wisrovi.dev).",
         "bullets_en": [
-            "14 IEEEtran papers (5 D, 5 I+D, 4 I+D+i) in EN & ES, 4 pages each, 0 warnings",
-            "Every metric comes from N=30 real host/container runs (evidencias/run_all.sh)",
+            "14 IEEEtran papers separating D (5), I+D (5), and I+D+i (4) in EN & ES, 4 pp, 0 Overfull hbox",
+            "Zero synthetic data: every metric comes from N=30 real host/container runs (evidencias/bench_*.py)",
             "All 53 works indexed with CERN/Zenodo DOIs & ORCID (0009-0005-0710-1861)",
-            "Open PhD Research Statement PDF & CITATION.cff ready for academic collaboration",
+            "CITATION.cff in repo + open 1-page PhD Research Statement PDF (wisrovi.dev)",
         ],
         "bullets_es": [
-            "14 papers IEEEtran (5 D, 5 I+D, 4 I+D+i) en EN y ES, 4 páginas, 0 advertencias",
-            "Cada métrica sale de N=30 ejecuciones reales en host/contenedor (evidencias/run_all.sh)",
+            "14 papers IEEEtran separando D (5), I+D (5) e I+D+i (4) en EN y ES, 4 pp, 0 Overfull hbox",
+            "Cero datos sintéticos: cada métrica sale de N=30 ejecuciones reales (evidencias/bench_*.py)",
             "53 trabajos indexados con DOIs de CERN/Zenodo y ORCID (0009-0005-0710-1861)",
-            "PhD Research Statement PDF y CITATION.cff listos para colaboración académica",
+            "CITATION.cff en repo y PhD Research Statement PDF de 1 página (wisrovi.dev)",
         ],
         "snippet_12": (
-            "# Reproduce any paper benchmark directly from the wOS repository\n"
-            "git clone https://github.com/wisrovi/wOS.git && cd wOS\n"
+            "# 1. Clone wOS and verify 14/14 approved bilingual IEEE papers\n"
+            "gh repo clone wisrovi/wOS && cd wOS\n"
             "cat papers/PAPERS_STATUS.csv\n"
-            "bash papers/IDI/paper_idi3_ai_native_os_agent_orchestration/evidencias/run_all.sh\n"
-            "# Output: 14/14 APPROVED | EN 4pp + ES 4pp | 0 Overfull \\hbox\n"
-            "# Research Statement: https://wisrovi.dev/research_statement.pdf"
+            "cat CITATION.cff | head -n 10\n\n"
+            "# 2. Re-run real N=30 evidence harness (e.g., Paper IDI-3)\n"
+            "bash papers/IDI/paper_idi3_ai_native_os_agent_orchestration/\\\n"
+            "evidencias/run_all.sh\n"
+            "# [bench_paper_idi3] Done -> bench_paper_idi3.json (N=30, zero synthetic data)\n"
+            "# [generate_figures_idi3] Generated EN and ES PDF figures."
         ),
-        "install_cmd": "git clone https://github.com/wisrovi/wOS.git && cat wOS/papers/PAPERS_STATUS.csv",
+        "snippet_12_es": (
+            "# 1. Clona wOS y verifica los 14/14 papers IEEE bilingües aprobados\n"
+            "gh repo clone wisrovi/wOS && cd wOS\n"
+            "cat papers/PAPERS_STATUS.csv\n"
+            "cat CITATION.cff | head -n 10\n\n"
+            "# 2. Re-ejecuta el harness real N=30 (p. ej., Paper IDI-3)\n"
+            "bash papers/IDI/paper_idi3_ai_native_os_agent_orchestration/\\\n"
+            "evidencias/run_all.sh\n"
+            "# [bench_paper_idi3] Done -> bench_paper_idi3.json (N=30, cero datos sintéticos)\n"
+            "# [generate_figures_idi3] Generated EN and ES PDF figures."
+        ),
+        "sub1_en": "14 IEEE Papers · 53 Zenodo DOIs · N=30 Real Benchmarks · Open Science",
+        "sub1_es": "14 Papers IEEE · 53 DOIs Zenodo · Benchmarks N=30 · Ciencia Abierta",
+        "svg_en": (
+            '<svg viewBox="0 0 280 120" width="100%" style="background:#020617;border-radius:8px;border:1px solid #334155;">'
+            '<rect x="10" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>'
+            '<text x="67" y="31" fill="#38bdf8" font-size="8" font-weight="bold" text-anchor="middle">14 IEEEtran Papers</text>'
+            '<text x="67" y="43" fill="#cbd5e1" font-size="6.8" text-anchor="middle">5 D · 5 I+D · 4 I+D+i (EN/ES)</text>'
+            '<line x1="125" y1="33" x2="152" y2="33" stroke="#10b981" stroke-width="2"/>'
+            '<rect x="155" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>'
+            '<text x="212" y="31" fill="#10b981" font-size="8" font-weight="bold" text-anchor="middle">N=30 Real Evidence</text>'
+            '<text x="212" y="43" fill="#cbd5e1" font-size="6.8" text-anchor="middle">bench_*.py + 0 Overfull hbox</text>'
+            '<rect x="20" y="68" width="240" height="38" rx="6" fill="#0f172a" stroke="#6366f1" stroke-width="1.5"/>'
+            '<text x="140" y="85" fill="#a5b4fc" font-size="7.5" font-weight="bold" text-anchor="middle">53 CERN/Zenodo DOIs + ORCID (0009-0005-0710-1861)</text>'
+            '<text x="140" y="97" fill="#e2e8f0" font-size="6.5" text-anchor="middle">14 wOS + 13 IDE/HCI + 26 Causal/XAI + PhD Statement</text>'
+            '</svg>'
+        ),
+        "svg_es": (
+            '<svg viewBox="0 0 280 120" width="100%" style="background:#020617;border-radius:8px;border:1px solid #334155;">'
+            '<rect x="10" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>'
+            '<text x="67" y="31" fill="#38bdf8" font-size="8" font-weight="bold" text-anchor="middle">14 Papers IEEEtran</text>'
+            '<text x="67" y="43" fill="#cbd5e1" font-size="6.8" text-anchor="middle">5 D · 5 I+D · 4 I+D+i (EN/ES)</text>'
+            '<line x1="125" y1="33" x2="152" y2="33" stroke="#10b981" stroke-width="2"/>'
+            '<rect x="155" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>'
+            '<text x="212" y="31" fill="#10b981" font-size="8" font-weight="bold" text-anchor="middle">Evidencia Real N=30</text>'
+            '<text x="212" y="43" fill="#cbd5e1" font-size="6.8" text-anchor="middle">bench_*.py + 0 Overfull hbox</text>'
+            '<rect x="20" y="68" width="240" height="38" rx="6" fill="#0f172a" stroke="#6366f1" stroke-width="1.5"/>'
+            '<text x="140" y="85" fill="#a5b4fc" font-size="7.3" font-weight="bold" text-anchor="middle">53 DOIs CERN/Zenodo + ORCID (0009-0005-0710-1861)</text>'
+            '<text x="140" y="97" fill="#e2e8f0" font-size="6.4" text-anchor="middle">14 wOS + 13 IDE/HCI + 26 IA Causal/XAI + PhD Statement</text>'
+            '</svg>'
+        ),
+        "x_t1_en": "🧵 1/3 Most OSS ships claims without proof. wOS separates Development (D=5) vs R&D (I+D=5) vs Innovation (I+D+i=4) across 14 bilingual 4-page IEEEtran papers (0 Overfull hbox) using N=30 bench_*.py runs with zero synthetic data.",
+        "x_t1_es": "🧵 1/3 Mucho OSS publica sin pruebas. wOS separa Desarrollo (D=5) vs I+D (5) vs I+D+i (4) en 14 papers IEEEtran bilingües de 4 pp (0 Overfull hbox) con benchmarks reales N=30 (bench_*.py) y cero datos sintéticos.",
+        "x_t2_en": "2/3 14 wOS + 13 IDE/HCI + 26 Causal/XAI = 53 CERN/Zenodo DOIs on ORCID + CITATION.cff & PhD Research Statement. Should OSS adopt N=30 paper harnesses? Run: gh repo clone wisrovi/wOS && cat wOS/papers/PAPERS_STATUS.csv",
+        "x_t2_es": "2/3 14 wOS + 13 IDE/HCI + 26 IA Causal/XAI = 53 DOIs CERN/Zenodo en ORCID + CITATION.cff y PhD Research Statement. ¿Debería el OSS usar harnesses N=30? Ejecuta: gh repo clone wisrovi/wOS && cat wOS/papers/PAPERS_STATUS.csv",
+        "short_cmd": "gh repo clone wisrovi/wOS",
+        "install_cmd": "gh repo clone wisrovi/wOS && cat wOS/papers/PAPERS_STATUS.csv",
         "chart": "06_14_papers_metrics.png",
         "chart2": "03_mcp_stdio_latency.png",
-        "doi": "https://orcid.org/0009-0005-0710-1861",
+        "doi": "https://doi.org/10.5281/zenodo.25716978",
         "tags_en": "research, openscience, rust, ai",
         "tags_es": "investigacion, cienciaabierta, opensource, spanish",
-        "hashtags_en": "#OpenScience #IEEE #Zenodo #ORCID #PhDResearch #SystemsEngineering #WisroviSuite",
-        "hashtags_es": "#CienciaAbierta #IEEE #Zenodo #ORCID #Doctorado #IngenieriaDeSistemas #WisroviSuite",
+        "hashtags_en": "#OpenScience #IEEE #Zenodo #ORCID #WisroviSuite",
+        "hashtags_es": "#CienciaAbierta #IEEE #Zenodo #ORCID #SuiteWisrovi",
         "question_en": "Should open-source infrastructure projects adopt reproducible N=30 paper harnesses as standard engineering documentation?",
         "question_es": "¿Deberían los proyectos open-source de infraestructura adoptar benchmarks reproducibles N=30 y papers técnicos como documentación estándar?",
     },

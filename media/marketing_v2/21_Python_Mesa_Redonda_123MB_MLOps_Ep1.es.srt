@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:19,760
+Estamos en vivo por SSH en el puerto 2223 sobre wisrovi/wos:v0.1.0-python3.15. Hoy auditamos por qué 123.05 MB de ISO y 386 MB de imagen Docker bastan para cargas MLOps reales sin sacrificar herramientas.
+
+2
+00:00:20,110 --> 00:00:29,734
+Y con un rootfs.cpio.gz de apenas 106.05 MB, eliminando capas heredadas de Ubuntu y demonios de systemd que consumen memoria en reposo.
+
+3
+00:00:30,084 --> 00:00:43,164
+Lo más valioso para sysadmins es la paridad exacta con wOS Lite: mismo PID 1 en Rust, Dropbear SSH, Zsh 5.9 con tema Jonatan, wos-tui y binarios CLI compilados en Rust y Go.
+
+4
+00:00:43,514 --> 00:00:51,170
+Tienes ripgrep, jaq, eza, bat, duf y dust listos desde el primer login sin instalar paquetes adicionales.

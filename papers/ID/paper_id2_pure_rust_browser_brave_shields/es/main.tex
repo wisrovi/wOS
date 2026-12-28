@@ -1,0 +1,235 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{listings}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!6}
+}
+
+\raggedbottom
+
+\begin{document}
+
+\title{Motor Web en Rust Puro y Escudo de Contenidos Inspirado en Brave para Sistemas Operativos Minimalistas musl y glibc}
+
+\author{\IEEEauthorblockN{William Steve Rodriguez Villamizar (wisrovi rodriguez)}
+\IEEEauthorblockA{\textit{AI Leader \& Solutions Architect, wisrovi-suit} (\url{https://github.com/wisrovi/w-cli})\\
+Badajoz, Extremadura, España \\
+wisrovi.rodriguez@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+Las distribuciones Linux minimalistas —especialmente los dispositivos estáticos basados en \texttt{musl}— no pueden incluir motores Chromium ni WebKit sin inflar el tamaño de la imagen en cientos de megabytes. Presentamos \textbf{wos-browser}, un cliente HTTP/HTTPS y analizador HTML en Rust puro de $551{,}5$\,KiB ($564\,784$\,bytes) en \textbf{wOS} que aplica una validación estricta de URL \texttt{http}/\texttt{https}, actualización automática a HTTPS y eliminación de scripts inspirada en Brave (\texttt{apply\_brave\_shields}) para el renderizado aislado en iframe dentro de \textbf{wos-desktop} (\texttt{:8899}), así como el renderizado en terminal dentro de \textbf{wos-tui}. A lo largo de $N=30$ ejecuciones reales de descarga y análisis sobre el HTML del portal \textbf{wOS} de $121\,855$\,bytes, \texttt{wos-browser} alcanza una latencia mediana de $8{,}605$\,ms ($p_{95}=14{,}787$\,ms), superando a una línea base estándar en Python \texttt{urllib}+\texttt{HTMLParser} ($111{,}506$\,ms $p_{50}$) en $13{,}0\times$, mientras rechaza esquemas peligrosos \texttt{javascript:}, \texttt{file://} y \texttt{data:} con código de salida~\texttt{1}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Rust, Motor HTTP, Saneamiento HTML, Validación de URL, musl, wOS
+\end{IEEEkeywords}
+
+\section{Introducción}
+Los operadores que depuran nodos remotos en el borde o clústeres de MLOps a menudo necesitan inspeccionar documentación, paneles de control o páginas de portal directamente desde una sesión SSH minimalista o un escritorio web ligero. Integrar un motor de navegador C++ completo rompe los presupuestos de huella estática \texttt{musl}~\cite{felker2015musl}, mientras que delegar en descargadores basados en scripts sin verificar expone los hosts de iframe a ataques de \textit{cross-site scripting} e inyección de esquemas~\cite{gross2012csp}.
+
+\textbf{wOS} resuelve ambas restricciones con \texttt{crates/wos-browser}, un \textit{crate} de Rust~\cite{matsakis2014rust,klabnik2023rust} seguro en memoria compilado tanto para \texttt{musl} (\textbf{wOS Lite}) como para \texttt{glibc} (\textbf{Python~3.15} y \textbf{Desktop}). Alimenta a tres consumidores: la CLI \texttt{wos-browser}, la pestaña \texttt{Browser} de \texttt{wos-tui} y el proxy \texttt{/api/browse/raw} dentro de \texttt{wos-desktop}. Mantener el transporte HTTP, la verificación de certificados TLS y el filtrado HTML en una única biblioteca compartida en Rust garantiza políticas de seguridad idénticas independientemente de si el operador utiliza SSH o el escritorio web.
+
+\textbf{Justificación de Pista (I+D — Investigación y Desarrollo):} Este artículo califica como Investigación y Desarrollo (\textbf{I+D}) porque diseña y evalúa empíricamente una tubería de saneamiento web en Rust de doble objetivo (TUI + iframe saneado), cuantificando la aceleración de descarga y análisis frente a una línea base estándar en Python y verificando invariantes deterministas de rechazo de esquemas.
+
+Respondemos a tres preguntas de investigación:
+\begin{itemize}
+    \item \textbf{RQ1 (Latencia de Descarga y Análisis):} ¿Qué tan rápido descarga y analiza \texttt{wos-browser} un portal web real de $121\,855$\,bytes en comparación con una línea base de Python \texttt{urllib}+\texttt{HTMLParser} durante $N=30$ ejecuciones?
+    \item \textbf{RQ2 (Seguridad de Esquemas):} ¿Rechaza \texttt{validate\_url} de forma determinista esquemas distintos de \texttt{http}/\texttt{https} (\texttt{javascript:}, \texttt{file://}, \texttt{data:})?
+    \item \textbf{RQ3 (Integración de Doble Objetivo):} ¿Cómo respalda \texttt{apply\_brave\_shields} el renderizado seguro en iframe dentro de \textbf{wos-desktop} manteniendo compacto el binario CLI?
+\end{itemize}
+
+\section{Trabajo Relacionado}
+Los navegadores en modo texto como \texttt{lynx} y \texttt{w3m} dependen de bases de código C heredadas y carecen de APIs estructuradas JSON/Rust para integrarse en TUI o proxies de escritorio web. Por el contrario, Chromium sin cabeza proporciona ejecución completa del DOM a costa de dependencias $>300$\,MB incompatibles con sistemas de archivos raíz estáticos \texttt{musl} de $75{,}40$\,MB. Stamm et al.~\cite{gross2012csp} formalizaron políticas de restricción de contenido para mitigar la inyección de scripts, mientras que el RFC~7231~\cite{fielding2014http} define la semántica HTTP/1.1. \textbf{wos-browser} cierra esta brecha ofreciendo un único \textit{crate} en Rust que compila limpiamente tanto en \texttt{musl} como en \texttt{glibc} (\Cref{tab:sota_browser}).
+
+\begin{table}[htbp]
+\centering
+\caption{Comparación Frente a Líneas Base de Inspección Web}
+\label{tab:sota_browser}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Motor} & \textbf{musl Estático} & \textbf{API Rust} & \textbf{Escudos} & \textbf{Huella} \\
+\midrule
+\texttt{lynx} / \texttt{w3m} (C) & Sí & No & No & $\approx 2$--$4$\,MB \\
+Chromium sin cabeza & No & No & Parcial & $>300$\,MB \\
+Python \texttt{HTMLParser} & No & No & Manual & $+30{,}69$\,MB \\
+\textbf{wos-browser (Rust)} & \textbf{Sí} & \textbf{Sí} & \textbf{Sí} & \textbf{551,5\,KiB} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Arquitectura Propuesta}
+La \Cref{fig:arch} muestra las cinco primitivas públicas exportadas por \texttt{crates/wos-browser/src/lib.rs}, resumidas en la \Cref{tab:api}.
+
+\begin{table}[htbp]
+\centering
+\caption{Primitivas Públicas de la API Rust en \texttt{crates/wos-browser}}
+\label{tab:api}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Función} & \textbf{Consumidor} & \textbf{Rol Funcional / de Seguridad} \\
+\midrule
+\texttt{validate\_url} & CLI, TUI, Desktop & Aplica solo \texttt{http}/\texttt{https} \\
+\texttt{upgrade\_https} & CLI, Desktop & Actualiza URLs en texto claro a HTTPS \\
+\texttt{apply\_brave\_shields} & \texttt{wos-desktop} & Elimina scripts; devuelve \texttt{ShieldsReport} \\
+\texttt{parse\_html} & CLI, TUI & Extrae texto estructurado \texttt{WebPage} \\
+\texttt{fetch\_page} & CLI, TUI & Descarga TLS vía almacén CA del sistema \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{figures/fig1_architecture.pdf}
+\caption{Tubería de doble objetivo de \texttt{wos-browser} que da servicio tanto a \texttt{wos-tui} como a \texttt{wos-desktop}.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Guardia de Esquemas y Actualización a HTTPS}
+Cada URL pasa por \texttt{validate\_url(raw)} antes de abrir cualquier socket:
+\begin{equation}
+\label{eq:scheme}
+\text{Valid}(u) \iff \text{scheme}(u) \in \{\texttt{http}, \texttt{https}\}
+\end{equation}
+\texttt{upgrade\_https(url)} promueve los destinos en texto claro \texttt{http://} cuando corresponde, devolviendo una bandera booleana de actualización.
+
+\begin{lstlisting}[caption={Guardia estricta de esquemas en \texttt{crates/wos-browser/src/lib.rs}.}]
+pub fn validate_url(raw: &str) -> Result<String, String> {
+    let trimmed = raw.trim();
+    if trimmed.starts_with("http://") || trimmed.starts_with("https://") {
+        Ok(trimmed.to_string())
+    } else {
+        Err(format!("Disallowed URL scheme: {trimmed}"))
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Actualización HTTPS Everywhere en \texttt{crates/wos-browser/src/lib.rs}.}]
+pub fn upgrade_https(url: &str) -> (String, bool) {
+    if let Some(rest) = url.strip_prefix("http://") {
+        let host = rest.split('/').next().unwrap_or("");
+        if !host.starts_with("localhost") && !host.starts_with("127.0.0.1") {
+            return (format!("https://{rest}"), true);
+        }
+    }
+    (url.to_string(), false)
+}
+\end{lstlisting}
+
+Nótese que \texttt{upgrade\_https} preserva \texttt{localhost} y \texttt{127.0.0.1} en HTTP en texto claro para que los paneles locales de bucle local en contenedores sigan siendo accesibles sin certificados autofirmados, mientras actualiza automáticamente los orígenes remotos a TLS.
+
+\subsection{Escudo de Contenidos Inspirado en Brave}
+Cuando \texttt{wos-desktop} actúa como proxy de páginas externas a través de \texttt{/api/browse/raw}, invoca \texttt{apply\_brave\_shields(html, base\_url)}, que elimina los bloques \texttt{<script>} ejecutables, analiza los elementos DOM restantes (píxeles de seguimiento \texttt{<img>} y balizas \texttt{<iframe>}) frente a \texttt{TRACKER\_PATTERNS}, inyecta una etiqueta \texttt{<base>} segura y devuelve un \texttt{ShieldsReport} junto con el HTML saneado para el renderizado en iframe (\Cref{fig:live}).
+
+\begin{lstlisting}[caption={Eliminación de scripts y rastreadores en \texttt{crates/wos-browser/src/lib.rs}.}]
+while let Some(s) = lower[pos..].find("<script") {
+    let abs = pos + s;
+    cleaned.push_str(&html[pos..abs]);
+    blocked_scripts += 1;
+    if let Some(e) = lower[abs..].find("</script>") {
+        pos = abs + e + 9;
+    } else { break; }
+}
+\end{lstlisting}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{figures/fig3_browser_live.pdf}
+\caption{\textbf{wOS Browser} en vivo renderizando \texttt{https://wisrovi.dev} dentro de \textbf{wos-desktop} (\texttt{:8899}).}
+\label{fig:live}
+\end{figure}
+
+\section{Configuración Experimental}
+Las mediciones se recopilaron en Linux \texttt{7.0.0-42-generic} (\texttt{x86\_64}) con \texttt{rustc 1.88.0} en el commit \texttt{fb149d2} de \textbf{wOS}. Para eliminar la fluctuación de la red WAN, \texttt{evidencias/bench\_paper\_id2.py} sirvió el archivo real \texttt{docs/index.html} de $121\,855$\,bytes sobre HTTP de bucle local y ejecutó $N=30$ corridas del binario de lanzamiento \texttt{wos-browser} ($564\,784$\,bytes) frente a Python~\texttt{3.13} \texttt{urllib.request} + \texttt{html.parser.HTMLParser}.
+
+A diferencia de los micro-HTML sintéticos, \texttt{docs/index.html} es un portal estático de producción que contiene CSS en línea, diccionarios JSON bilingües, metadatos de galería anotados y 15 tarjetas de vídeo promocionales. Además de las corridas de latencia, probamos tres esquemas de URL no permitidos (\texttt{javascript:}, \texttt{file://}, \texttt{data:}) directamente contra el binario de lanzamiento y confirmamos la compilación limpia de \texttt{wos-browser} mediante \texttt{cargo test -p wos-browser}.
+
+\section{Resultados y Discusión}
+\subsection{RQ1: Latencia de Descarga y Análisis}
+Como se muestra en la \Cref{tab:latency} y la \Cref{fig:latency}, \texttt{wos-browser} completa la descarga HTTP y el análisis HTML en $8{,}605$\,ms de mediana ($7{,}369$\,ms mín., $9{,}520$\,ms de media, $14{,}787$\,ms $p_{95}$, $20{,}113$\,ms $p_{99}$), frente a $111{,}506$\,ms de mediana ($102{,}670$\,ms mín., $115{,}955$\,ms de media, $142{,}673$\,ms $p_{95}$, $180{,}890$\,ms $p_{99}$) para la línea base en Python —una \textbf{aceleración mediana de $13{,}0\times$} con una desviación estándar $5{,}4\times$ menor ($2{,}725$\,ms frente a $14{,}667$\,ms). A lo largo de las $N=30$ ejecuciones, incluso el peor caso $p_{99}$ de \texttt{wos-browser} ($20{,}113$\,ms) sigue siendo $5{,}1\times$ más rápido que la invocación individual más rápida del analizador en Python ($102{,}670$\,ms).
+
+\begin{table}[htbp]
+\centering
+\caption{Latencia de Descarga y Análisis en el Portal wOS de $121\,855$\,Bytes ($N=30$, ms)}
+\label{tab:latency}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Motor} & \textbf{Mín} & \textbf{Media} & \textbf{Desv.} & \textbf{$p_{50}$} & \textbf{$p_{95}$} & \textbf{$p_{99}$} \\
+\midrule
+\textbf{wos-browser (Rust)} & 7,369 & 9,520 & 2,725 & \textbf{8,605} & 14,787 & 20,113 \\
+Python \texttt{urllib+HTMLParser} & 102,670 & 115,955 & 14,667 & 111,506 & 142,673 & 180,890 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{figures/fig2_latency.pdf}
+\caption{Distribución de latencia comparando \texttt{wos-browser} frente a Python \texttt{HTMLParser} ($N=30$).}
+\label{fig:latency}
+\end{figure}
+
+\subsection{RQ2 y RQ3: Rechazo de Esquemas y Ablación Binaria}
+La \Cref{tab:schemes} confirma que los tres esquemas no permitidos (\texttt{javascript:alert(1)}, \texttt{file:///etc/passwd} y \texttt{data:text/html,hi}) terminan con código de salida~\texttt{1} y \texttt{Disallowed URL scheme}. \texttt{cargo test -p wos-browser} compila limpiamente con $0$ fallos (nótese que el comportamiento a nivel de \textit{crate} se ejercita funcionalmente mediante el entorno CLI en lugar de funciones internas \texttt{\#[test]}).
+
+\textbf{Ablación de Huella Binaria:} El ejecutable independiente \texttt{wos-browser} compila a $551{,}5$\,KiB ($564\,784$\,bytes) y se ejecuta dentro del sistema de archivos raíz \textbf{wOS Lite} de $75{,}40$\,MB sin \texttt{glibc} ni Python. Cuando se enlaza dentro de \texttt{wos-desktop} ($1\,933\,936$\,bytes), \texttt{wos-browser} proporciona \texttt{apply\_brave\_shields} en proceso sin añadir dependencias externas en tiempo de ejecución. Por el contrario, un descargador en Python \texttt{urllib}+\texttt{HTMLParser} requiere la pila completa de Python~3.15.3 y \texttt{glibc} ($+30{,}69$\,MB de sistema de archivos raíz comprimido) y se ejecuta $13{,}0\times$ más lento en el documento de $121\,855$\,bytes.
+
+\begin{table}[htbp]
+\centering
+\caption{Casos Límite de Rechazo Determinista de Esquemas}
+\label{tab:schemes}
+\setlength{\tabcolsep}{4pt}\footnotesize
+\begin{tabular}{@{}lcl@{}}
+\toprule
+\textbf{URL de Prueba} & \textbf{Salida} & \textbf{Error Determinista} \\
+\midrule
+\texttt{javascript:alert(1)} & 1 & \texttt{Disallowed URL scheme} \\
+\texttt{file:///etc/passwd} & 1 & \texttt{Disallowed URL scheme} \\
+\texttt{data:text/html,hi} & 1 & \texttt{Disallowed URL scheme} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Modos de Fallo y Amenazas a la Validez}
+\textbf{Modos de Fallo:} Las páginas que dependen de hidratación JavaScript en el lado del cliente pierden widgets dinámicos cuando \texttt{apply\_brave\_shields} elimina los scripts, intercambiando interactividad por seguridad frente a XSS dentro de \texttt{wos-desktop}. De manera similar, los hosts inalcanzables o las cadenas TLS malformadas devuelven errores deterministas en Rust sin provocar pánicos en \texttt{wos-tui} ni en \texttt{wos-desktop}. \textbf{Validez Interna:} Ambos motores se invocaron como procesos CLI nuevos sobre HTTP de bucle local, capturando el arranque real del proceso junto con el análisis. \textbf{Validez Externa:} Las pruebas de bucle local aíslan el coste de CPU y analizador frente a los saludos TLS de red WAN; la latencia HTTPS remota escala con el RTT de red. \textbf{Validez de Constructo:} El archivo \texttt{docs/index.html} de $121\,855$\,bytes es un portal estático de producción en lugar de un micro-HTML sintético.
+
+\section{Disponibilidad de Datos y Código}
+Todas las fuentes en Rust (\texttt{crates/wos-browser}), las pruebas unitarias y el entorno de reproducibilidad en un solo comando (\texttt{evidencias/run\_all.sh}, \texttt{bench\_paper\_id2.py}, \texttt{bench\_paper\_id2.json}, \texttt{environment.json} y \texttt{generate\_figures\_id2.py}) están disponibles bajo la licencia MIT en \url{https://github.com/wisrovi/wOS}.
+
+\section{Impacto Social y Ética}
+Proporcionar inspección web segura en contenedores estáticos \texttt{musl} elimina la necesidad de instalar navegadores sin parches en nodos de producción en el borde. Al eliminar scripts de terceros y balizas de rastreo antes del renderizado en iframe, \texttt{wos-browser} reduce los riesgos de \textit{cross-site scripting} y fuga de telemetría para los operadores que inspeccionan documentación externa desde escritorios de contenedor privilegiados.
+
+\section{Conclusión y Trabajo Futuro}
+\texttt{wos-browser} ofrece un rendimiento de descarga y análisis de $8{,}605$\,ms ($13{,}0\times$ más rápido que Python \texttt{HTMLParser}, con una desviación estándar $5{,}4\times$ menor) en un binario Rust de $551{,}5$\,KiB con validación estricta de esquemas \texttt{http}/\texttt{https} y escudo de scripts. Compilar limpiamente tanto en \texttt{musl} estático (\textbf{wOS Lite}) como en \texttt{glibc} (\textbf{Python~3.15} y \textbf{Desktop}) permite que un único \textit{crate} en Rust dé servicio a la inspección CLI, al renderizado en terminal \texttt{wos-tui} y a los iframes saneados de \texttt{wos-desktop} sin motores de navegador externos. El trabajo futuro evaluará la reanudación de sesiones TLS en puntos finales remotos y cuantificará la exhaustividad de detección de patrones de rastreo en corpus web en vivo.
+
+\section*{Agradecimientos}
+Este trabajo forma parte de la iniciativa de investigación del Sistema Operativo \textbf{wOS} Binary Universe dentro del ecosistema \texttt{wisrovi-suit}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

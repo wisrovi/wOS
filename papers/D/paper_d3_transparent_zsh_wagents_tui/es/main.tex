@@ -1,0 +1,217 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{listings}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!6}
+}
+
+\raggedbottom
+
+\begin{document}
+
+\title{Administración de Sistemas sin Curva de Aprendizaje: Mapeo Transparente de Comandos por Memoria Muscular a Binarios Estáticos Rust/Go y TUI en ratatui}
+
+\author{\IEEEauthorblockN{William Steve Rodriguez Villamizar (wisrovi rodriguez)}
+\IEEEauthorblockA{\textit{AI Leader \& Solutions Architect, wisrovi-suit} (\url{https://github.com/wisrovi/w-cli})\\
+Badajoz, Extremadura, España \\
+wisrovi.rodriguez@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+La adopción de distribuciones Linux mínimas basadas en \texttt{FROM scratch} o \texttt{musl} suele imponer una fuerte fricción operativa cuando las utilidades GNU habituales se sustituyen por applets recortados de BusyBox o por indicadores CLI modernos poco familiares. Presentamos el entorno híbrido de shell y espacio de trabajo en terminal de \textbf{wOS}: un entorno estático \texttt{Zsh 5.9} (tema \texttt{jonathan}) que mapea de forma transparente los comandos clásicos de memoria muscular de Ubuntu (\texttt{ls}, \texttt{cat}, \texttt{top}, \texttt{df}, \texttt{du}, \texttt{grep}, \texttt{jq}, \texttt{ping}) a binarios estáticos en Rust y Go (\texttt{eza}, \texttt{bat}, \texttt{btm}, \texttt{duf}, \texttt{dust}, \texttt{rg}, \texttt{jaq}, \texttt{gping}), junto con un espacio de trabajo \texttt{ratatui} de cuatro pestañas (\texttt{wos-tui}) y un MOTD ANSI de dos columnas (\texttt{wos fetch}). A lo largo de $N=30$ invocaciones reales en contenedor por par de herramientas, los reemplazos estáticos \texttt{musl} en \textbf{wOS Lite} logran paridad de latencia mediana ($46{,}397$--$50{,}646$\,ms mediante \texttt{docker exec}) frente a las utilidades GNU en \texttt{ubuntu:24.04} ($46{,}633$--$51{,}197$\,ms), mientras que \texttt{bat} reduce la latencia de cola $p_{95}$ en un $40{,}2\%$ respecto a \texttt{cat} ($65{,}021$\,ms frente a $108{,}734$\,ms).
+\end{abstract}
+
+\begin{IEEEkeywords}
+Zsh, musl, Rust CLI, ratatui, Interfaz de Usuario en Terminal, Administración de Sistemas, wOS
+\end{IEEEkeywords}
+
+\section{Introducción}
+Las compilaciones minimalistas de Linux~\cite{beekmans2016lfs,felker2015musl} sacrifican con frecuencia la ergonomía del operador para mantenerse por debajo de los $100$\,MB comprimidos. Los ingenieros que acceden a contenedores en el borde mediante SSH esperan paginadores con resaltado de sintaxis, listados de directorios conscientes del árbol y monitores interactivos de recursos, pero las shells estándar de BusyBox carecen de estas capacidades. Por el contrario, distribuir herramientas modernas en Rust/Go bajo nuevos nombres de comando obliga a los operadores a reaprender décadas de memoria muscular.
+
+\textbf{wOS} resuelve esta tensión combinando alias interactivos transparentes en Zsh con un panel de terminal compilado en Rust~\cite{matsakis2014rust,klabnik2023rust} (\texttt{wos-tui}, construido sobre \texttt{ratatui = "=0.26.3"} y \texttt{crossterm = "=0.27.0"}). Tanto \textbf{wOS Lite} (\texttt{musl} estático) como \textbf{wOS Python~3.15} (\texttt{glibc}) ofrecen exactamente la misma ergonomía de shell, garantizando una curva de aprendizaje nula en despliegues sin cabeza y de escritorio.
+
+\textbf{Justificación de la categoría (D — Desarrollo):} Este artículo se encuadra en Desarrollo (\textbf{D}) porque documenta ingeniería de sistemas reproducible: compilación cruzada de herramientas CLI/TUI estáticas en \texttt{musl}, paridad de shell interactiva entre ediciones de contenedor y evaluación comparativa de latencia real frente a GNU coreutils en \texttt{ubuntu:24.04}.
+
+Evaluamos tres preguntas:
+\begin{itemize}
+    \item \textbf{RQ1 (Paridad de latencia):} ¿Igualan o superan los reemplazos estáticos \texttt{musl} en Rust/Go (\texttt{eza}, \texttt{bat}, \texttt{rg}, \texttt{duf}, \texttt{dust}) a GNU coreutils (\texttt{ls}, \texttt{cat}, \texttt{grep}, \texttt{df}, \texttt{du}) en $N=30$ ejecuciones en contenedor?
+    \item \textbf{RQ2 (Cobertura ergonómica):} ¿Cómo preserva el mapeo transparente los flujos de trabajo clásicos del operador al tiempo que expone \texttt{wos-tui} y \texttt{wos fetch}?
+    \item \textbf{RQ3 (Portabilidad entre ediciones):} ¿Se ejecuta exactamente la misma pila de terminal de forma idéntica sobre \texttt{musl} (\textbf{Lite}) sin \texttt{glibc} ni Python?
+\end{itemize}
+
+\section{Trabajos relacionados}
+Las shells en contenedores~\cite{merkel2014docker} suelen recurrir por defecto a un \texttt{/bin/sh} básico o a un \texttt{bash} mínimo acompañado de GNU coreutils o applets de BusyBox. Aunque marcos como Oh My Zsh mejoran los prompts interactivos y \texttt{tmux} o \texttt{zellij} ofrecen multiplexación de terminal, los operadores en dispositivos mínimos deben instalar y configurar manualmente cada binario, un flujo imposible en imágenes inmutables \texttt{FROM scratch} sin gestores de paquetes como \texttt{apt} o \texttt{apk}.
+
+Las reescrituras recientes de CLI en Rust (\texttt{eza}, \texttt{bat}, \texttt{ripgrep}, \texttt{bottom}, \texttt{dust})~\cite{klabnik2023rust} ofrecen seguridad de memoria y una experiencia de usuario moderna, y \texttt{musl libc}~\cite{felker2015musl} permite compilarlas en ejecutables estáticos autónomos. Sin embargo, pocas distribuciones unifican reemplazos CLI estáticos en \texttt{musl}, alias transparentes por memoria muscular y una TUI en \texttt{ratatui} consciente del hardware dentro de un único rootfs sin base. \textbf{wOS} integra las tres capas de serie en sus ediciones sin cabeza y de escritorio.
+
+\section{Arquitectura propuesta}
+La \Cref{tab:aliases} enumera los mapeos transparentes \texttt{Ubuntu $\to$ wOS} activos en sesiones interactivas de \texttt{Zsh 5.9}. Los scripts \texttt{sh} no interactivos permanecen intactos para preservar la compatibilidad POSIX.
+
+\begin{table}[htbp]
+\centering
+\caption{Mapeo transparente de comandos por memoria muscular en Zsh 5.9 de wOS}
+\label{tab:aliases}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Entrada clásica} & \textbf{Destino wOS} & \textbf{Capacidad mejorada} \\
+\midrule
+\texttt{ls} / \texttt{ll} / \texttt{tree} & \texttt{eza} & Iconos, estado de Git, vista en árbol \\
+\texttt{cat} & \texttt{bat} & Paginador con resaltado de sintaxis \\
+\texttt{top} / \texttt{htop} & \texttt{btm} & Monitor en tiempo real de CPU/RAM/disco/red \\
+\texttt{df} / \texttt{du} & \texttt{duf} / \texttt{dust} & Vista visual de montajes y árbol de directorios \\
+\texttt{grep} / \texttt{jq} / \texttt{ping} & \texttt{rg} / \texttt{jaq} / \texttt{gping} & Regex rápida, consulta JSON, gráfico de latencia \\
+\texttt{Ctrl+R} / \texttt{files} & \texttt{fzf} / \texttt{broot} & Historial difuso y navegador en árbol \\
+\texttt{panel} / \texttt{split} / \texttt{motd} & \texttt{wos-tui} / \texttt{zellij} / \texttt{wos fetch} & TUI de 4 pestañas, mosaicos, banner ANSI \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{\texttt{wos-tui} y \texttt{wos fetch}}
+Construido sobre \texttt{ratatui 0.26.3}, \texttt{wos-tui} ofrece cuatro pestañas controladas por teclado a través de SSH (\Cref{tab:tui}): \textbf{Hardware} (telemetría en vivo de \texttt{wos-hw}), \textbf{App Center} (catálogo \texttt{wos-pkg}), \textbf{Wisrovi Projects} (\texttt{profiles/*.toml}) y \textbf{Browser} (\texttt{wos-browser}). Al iniciar sesión por SSH, \texttt{scripts/wos-welcome.sh} (\Cref{fig:zsh_live}) muestra un resumen ANSI en dos columnas.
+
+\begin{table}[htbp]
+\centering
+\caption{Arquitectura del espacio de trabajo de cuatro pestañas de \texttt{wos-tui} (\texttt{ratatui 0.26.3})}
+\label{tab:tui}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Pestaña} & \textbf{Crate / Fuente backend} & \textbf{Capacidad del operador} \\
+\midrule
+1. Hardware & \texttt{wos-hw} (\texttt{/sys}, \texttt{/proc}) & Estado en vivo de GPU, NIC, ALSA, ESP32 \\
+2. App Center & \texttt{wos-pkg} (\texttt{/var/lib/wos-pkg}) & Explorar e instalar paquetes SHA-256 \\
+3. Wisrovi Projects & \texttt{/opt/wos/profiles/*.toml} & Inspeccionar perfiles de suite y MLOps \\
+4. Browser & \texttt{wos-browser} (Rust TLS) & Obtener y leer documentación web por SSH \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{lstlisting}[caption={Inicialización por defecto del estado de cuatro pestañas verificada en \texttt{wos-tui}.}]
+// crates/wos-tui/src/main.rs (verificado por cargo test)
+enum ActiveTab { Hardware, AppCenter, Projects, Browser }
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Alias interactivos de Zsh por memoria muscular en \textbf{wOS}.}]
+alias ls='eza --icons --group-directories-first'
+alias ll='eza -la --icons --git'
+alias cat='bat --paging=never'
+alias top='btm'
+alias grep='rg'
+alias df='duf'
+alias du='dust'
+\end{lstlisting}
+
+Dado que estos alias se cargan únicamente dentro de shells de inicio de sesión interactivas \texttt{Zsh 5.9}, los scripts de automatización no interactivos \texttt{/bin/sh} continúan invocando las utilidades POSIX estándar de BusyBox sin ninguna desviación de comportamiento.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{figures/fig3_zsh_live.pdf}
+\caption{Sesión en vivo de \textbf{wOS} Zsh (\texttt{jonathan}) con el MOTD \texttt{wos fetch} y comprobaciones.}
+\label{fig:zsh_live}
+\end{figure}
+
+\section{Configuración experimental}
+Las pruebas comparativas se ejecutaron mediante \texttt{evidencias/bench\_paper\_d3.py} en Linux \texttt{7.0.0-42-generic} (\texttt{x86\_64}), Docker \texttt{29.1.3}, en el commit \texttt{fb149d2} de \textbf{wOS}. Para aislar la latencia de comando sin ruido de arranque en frío del contenedor, mantuvimos un contenedor persistente en ejecución para \texttt{wisrovi/wos:v0.1.0-lite} (\texttt{musl}) y otro para \texttt{ubuntu:24.04} (\texttt{glibc}), y ejecutamos $N=30$ invocaciones \texttt{docker exec} para cinco pares representativos de comandos: \texttt{eza -la /etc} frente a \texttt{ls -la /etc}, \texttt{bat -pp /etc/passwd} frente a \texttt{cat /etc/passwd}, \texttt{rg -q root /etc/passwd} frente a \texttt{grep -q root /etc/passwd}, \texttt{duf} frente a \texttt{df -h}, y \texttt{dust -d 1 /etc} frente a \texttt{du -sh /etc}. También ejecutamos \texttt{cargo test -p wos-tui}.
+
+\section{Resultados y discusión}
+\subsection{RQ1: Paridad de latencia y comportamiento de cola}
+La \Cref{tab:bench}, la \Cref{fig:p50} y la \Cref{fig:p95} recogen las $N=30$ mediciones. En las cinco cargas de trabajo, las herramientas estáticas \texttt{musl} de \textbf{wOS Lite} igualan a GNU coreutils dentro de un margen de $0{,}3$--$2{,}7$\,ms de latencia mediana ($46{,}397$--$50{,}646$\,ms frente a $46{,}633$--$51{,}197$\,ms), lo que confirma que la comunicación IPC de \texttt{docker exec} domina las llamadas CLI de corta duración y que las herramientas enriquecidas en Rust/Go no introducen penalización en la mediana. Además, \texttt{bat} logra una cola $p_{95}$ un $40{,}2\%$ inferior a la de \texttt{cat} ($65{,}021$\,ms frente a $108{,}734$\,ms, $\sigma=5{,}865$\,ms frente a $16{,}971$\,ms), y \texttt{dust} supera ligeramente a \texttt{du} tanto en $p_{50}$ ($46{,}397$\,ms frente a $47{,}109$\,ms) como en $p_{95}$ ($51{,}524$\,ms frente a $52{,}872$\,ms).
+
+\begin{table}[htbp]
+\centering
+\caption{Latencia de wOS Lite (musl) frente a Ubuntu 24.04 (GNU) ($N=30$, ms)}
+\label{tab:bench}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Carga} & \textbf{Media wOS} & \textbf{wOS $p_{50}$} & \textbf{wOS $p_{95}$} & \textbf{Media GNU} & \textbf{GNU $p_{50}$} & \textbf{GNU $p_{95}$} \\
+\midrule
+\texttt{eza} / \texttt{ls} & 52,282 & 50,540 & 62,468 & 52,106 & 50,226 & 62,912 \\
+\texttt{bat} / \texttt{cat} & 51,410 & 49,567 & \textbf{65,021} & 55,648 & 51,197 & 108,734 \\
+\texttt{rg} / \texttt{grep} & 52,089 & 50,646 & 70,411 & 47,617 & 47,952 & 52,119 \\
+\texttt{duf} / \texttt{df} & 49,502 & 49,152 & 54,356 & 46,775 & 46,633 & 54,382 \\
+\texttt{dust} / \texttt{du} & 47,061 & \textbf{46,397} & \textbf{51,524} & 47,630 & 47,109 & 52,872 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{figures/fig1_tools_p50.pdf}
+\caption{Paridad de latencia mediana ($p_{50}$) entre herramientas estáticas \texttt{musl} y GNU coreutils ($N=30$).}
+\label{fig:p50}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{figures/fig2_tools_p95.pdf}
+\caption{Latencia de cola ($p_{95}$) en cargas de trabajo estáticas \texttt{musl} y GNU ($N=30$).}
+\label{fig:p95}
+\end{figure}
+
+La \Cref{tab:tails} detalla además la dispersión ($\sigma$) y los límites del peor caso $p_{99}$ en las $N=30$ ejecuciones. En particular, \texttt{bat} presenta una desviación estándar casi $3\times$ menor que \texttt{cat} de GNU ($5{,}865$\,ms frente a $16{,}971$\,ms) y reduce $p_{99}$ de $121{,}139$\,ms a $72{,}822$\,ms, mientras que \texttt{dust} mantiene $\sigma=3{,}006$\,ms frente a $3{,}455$\,ms de \texttt{du}.
+
+\begin{table}[htbp]
+\centering
+\caption{Dispersión ($\sigma$) y límites del peor caso $p_{99}$ ($N=30$, ms)}
+\label{tab:tails}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Carga} & \textbf{wOS $\sigma$} & \textbf{wOS $p_{99}$} & \textbf{GNU $\sigma$} & \textbf{GNU $p_{99}$} \\
+\midrule
+\texttt{eza} / \texttt{ls} & 5,113 & 65,753 & 5,795 & 62,914 \\
+\texttt{bat} / \texttt{cat} & \textbf{5,865} & \textbf{72,822} & 16,971 & 121,139 \\
+\texttt{rg} / \texttt{grep} & 7,972 & 84,147 & 2,770 & 52,515 \\
+\texttt{duf} / \texttt{df} & 3,159 & 60,454 & 2,996 & 54,828 \\
+\texttt{dust} / \texttt{du} & \textbf{3,006} & 58,669 & 3,455 & 57,343 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{RQ2 y RQ3: Ablación, modos de fallo y amenazas a la validez}
+La ejecución de \texttt{cargo test -p wos-tui} supera \texttt{test\_app\_state\_defaults} limpiamente en $0{,}00$\,s. En \textbf{wOS Lite}, \texttt{nano} recibe el alias \texttt{edit}, mientras que \textbf{Python~3.15} y \textbf{Desktop} incluyen \texttt{microsoft/edit}, preservando la paridad de comandos sin incorporar \texttt{glibc} en \textbf{Lite}.
+
+\textbf{Ablación interactiva frente a no interactiva:} Las sesiones SSH interactivas cargan \texttt{Zsh 5.9} (\texttt{jonathan}), \texttt{zsh-autosuggestions}, \texttt{zsh-syntax-highlighting} y \texttt{zoxide} junto con los 14 alias transparentes de la \Cref{tab:aliases}. Por el contrario, las invocaciones no interactivas \texttt{/bin/sh -c} omiten por completo los scripts de inicio de Zsh y ejecutan directamente los applets de BusyBox para que las comprobaciones automáticas de estado del contenedor y los scripts \texttt{verify\_wos.sh} no se vean afectados por paginadores con color ni por tablas orientadas a lectura humana.
+
+\textbf{Modos de fallo:} Dado que \texttt{docker exec} añade $\approx 45$\,ms de sobrecarga de conexión al contenedor por comando, las invocaciones CLI breves están limitadas por IPC y no por CPU. Además, encadenar comandos con alias dentro de Zsh interactivo requiere respetar los indicadores de cada herramienta (p. ej., \texttt{bat --paging=never}) para que los scripts no se bloqueen en un paginador. \textbf{Validez interna:} Mantener los contenedores activos durante las $N=30$ ejecuciones aísla la ejecución del comando frente al jitter de arranque en frío. \textbf{Validez externa:} Las mediciones reflejan \texttt{/etc} en \texttt{x86\_64}; los árboles profundos de varios gigabytes amplifican aún más el paralelismo de \texttt{rg} y \texttt{dust}. \textbf{Validez de constructo:} Los scripts \texttt{sh} no interactivos omiten intencionadamente los alias de Zsh para evitar fallos en scripts POSIX.
+
+\section{Disponibilidad de datos y código}
+Todas las configuraciones de Zsh, el código fuente de \texttt{wos-tui} y \texttt{evidencias/run\_all.sh} están publicados bajo licencia MIT en \url{https://github.com/wisrovi/wOS}.
+
+\section{Impacto social y ética}
+El uso de alias sin curva de aprendizaje reduce los errores del operador durante la respuesta a incidentes en clústeres de borde y MLOps sin cabeza. Ofrecer inspección con resaltado de sintaxis, árboles visuales de disco y una TUI de hardware de cuatro pestañas dentro de una imagen estática \texttt{musl} de $75{,}40$\,MB evita obligar a los ingenieros a instalar paquetes pesados de depuración en los nodos de producción.
+
+\section{Conclusión y trabajo futuro}
+\textbf{wOS} ofrece una experiencia moderna de CLI en Rust/Go y TUI en \texttt{ratatui} sobre \texttt{musl} estático con paridad de latencia mediana ($46{,}397$--$50{,}646$\,ms) frente a GNU coreutils y un $40{,}2\%$ menos de latencia de cola $p_{95}$ para \texttt{bat} ($65{,}021$\,ms frente a $108{,}734$\,ms). Al mapear de forma transparente los comandos clásicos de memoria muscular de Linux en \texttt{Zsh 5.9} interactivo mientras mantiene intactos los scripts \texttt{sh} no interactivos, \textbf{wOS} logra una administración sin curva de aprendizaje en \textbf{Lite}, \textbf{Python~3.15} y \textbf{Desktop} sin añadir \texttt{glibc} ni Python a la edición base de $75{,}40$\,MB. Como trabajo futuro se evaluará la ejecución en bucle dentro del contenedor sobre bases de código de varios gigabytes y se medirá la latencia de renderizado de fotogramas de \texttt{wos-tui} interactivo sobre enlaces SSH de alta latencia.
+
+\section*{Agradecimientos}
+Este trabajo forma parte del esfuerzo de ingeniería del sistema operativo \textbf{wOS} Binary Universe dentro del ecosistema \texttt{wisrovi-suit}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

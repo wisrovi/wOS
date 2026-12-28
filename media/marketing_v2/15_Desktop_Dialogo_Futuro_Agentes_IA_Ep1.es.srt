@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:16,928
+Cerramos la serie analizando cómo wisrovi/wos:v0.1.0-desktop en el puerto 8899 encaja dentro de la arquitectura completa de tres niveles, sus 20 skills agénticas y la compilación baremetal.
+
+2
+00:00:17,278 --> 00:00:29,110
+Exacto. Todo arranca con un simple docker pull wisrovi/wos:v0.1.0-desktop, pero comparte exactamente la misma base modular que puedes llevar hasta hardware físico e ISO arrancable.
+
+3
+00:00:29,460 --> 00:00:47,916
+Veamos la escalera oficial de ediciones. La base es wOS Lite en apenas 92.40 MB ISO para nodos mínimos y servicios esenciales. Encima vive wOS Python 3.15 en 123.05 MB ISO, incorporando el runtime Python moderno para automatización y microservicios.
+
+4
+00:00:48,266 --> 00:01:05,474
+Y en la cúspide está wOS Desktop con 415.66 MB ISO: suma el servidor Rust multihilo wos-desktop en :8899, index.html embebido en compilación, las diez aplicaciones REA y SSH en :2222.

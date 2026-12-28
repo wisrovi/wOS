@@ -1,0 +1,28 @@
+{
+  "title": "Mesa Redonda: 92.40 MB de wOS Lite vs Distros de 3 GB | Parte 1/2 #Shorts",
+  "series": "Mesa Redonda: 92.40 MB de wOS Lite",
+  "episode": "Ep. 1/2",
+  "duration_s": 42.57,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "Mesa Redonda: 92.40 MB de wOS Lite vs Distro (Parte 1)"
+    },
+    {
+      "time": "00:23",
+      "title": "Cero libc.so*, Cero glibc y Cero Python"
+    }
+  ],
+  "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+  "doi": "https://wos.wisrovi.dev",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -it wisrovi/wos:v0.1.0-lite\n\nPaper IEEE & DOI Zenodo: https://wos.wisrovi.dev\nSiguiente episodio: Mesa Redonda: 92.40 MB de wOS Li (Parte 2)",
+  "tags": [
+    "wOS",
+    "lite",
+    "Rust",
+    "Linux",
+    "Shorts"
+  ]
+}

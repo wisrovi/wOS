@@ -1,0 +1,241 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!5},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  xleftmargin=1.5em
+}
+
+\title{De RootFS From Scratch a Initramfs Bare-Metal en wOS: Tuber\'ia Reproducible de Empaquetado Contenedor-a-CPIO y Arranque}
+
+\author{
+  \IEEEauthorblockN{William Steve Rodriguez Villamizar}
+  \IEEEauthorblockA{
+    wisrovi-suit\\
+    Badajoz, Extremadura, Espa\~na\\
+    \texttt{wisrovi.rodriguez@gmail.com}
+  }
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Conectar sistemas operativos contenerizados \texttt{FROM scratch} con el arranque sobre hardware real (\textit{bare-metal}) o hipervisores exige extraer de forma determinista el sistema de archivos ra\'iz OCI hacia un \texttt{initramfs} \texttt{newc} comprimido, junto con la configuraci\'on del gestor de arranque y del n\'ucleo. Este art\'iculo documenta la tuber\'ia de empaquetado \textit{bare-metal} de \texttt{wOS} (\texttt{wOS/baremetal/}), compuesta por siete artefactos modulares (\texttt{build\_iso.sh}, \texttt{grub.cfg}, \texttt{initramfs\_init.sh}, \texttt{kernel.config}, \texttt{test\_qemu.sh}, \texttt{wayland\_session.sh} y \texttt{README.md}). La exportaci\'on en vivo del contenedor \texttt{wisrovi/wos:v0.1.0-lite} produce un archivo tar del rootfs de $174{,}08\,\text{MB}$ ($182\,533\,120\,\text{bytes}$) en $754{,}503\,\text{ms}$. A lo largo de $N=30$ ejecuciones reales de empaquetado \texttt{cpio -o -H newc | gzip} sobre la etapa central de 22 archivos binarios ($160{,}422\,\text{MB}$ sin comprimir), \texttt{gzip -1} comprime hasta $76{,}775\,\text{MB}$ (relaci\'on $2{,}09\times$) en una mediana de $2\,837{,}634\,\text{ms}$, mientras que \texttt{gzip -9} alcanza $70{,}672\,\text{MB}$ ($2{,}27\times$) en una mediana de $17\,996{,}474\,\text{ms}$ ($6{,}34\times$ m\'as lento que \texttt{gzip -1} y $2{,}43\times$ m\'as lento que \texttt{gzip -6} con $7\,392{,}372\,\text{ms}$ para solo un $0{,}45\%$ de reducci\'on adicional). La ausencia en el anfitri\'on de los binarios \texttt{xorriso} y \texttt{qemu-system-x86\_64} se documenta de forma transparente como etapas no ejecutadas.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Linux Bare-Metal, Initramfs, CPIO, GRUB2, Docker Export, Empaquetado Reproducible, wOS.
+\end{IEEEkeywords}
+
+\section{Introducci\'on}
+Los contenedores construidos con \texttt{FROM scratch}~\cite{merkel2014docker} se ejecutan directamente sobre el n\'ucleo del anfitri\'on, mientras que los despliegues en hardware real o virtualizados~\cite{bellard2005qemu} requieren una imagen autoarrancable que combine un n\'ucleo, un \texttt{initramfs} \texttt{cpio} comprimido~\cite{linux_initramfs} y un gestor de arranque como GNU GRUB2~\cite{grub2_manual}. Mantener guiones de construcci\'on separados para contenedores e im\'agenes \textit{bare-metal} suele provocar deriva del rootfs, haciendo que los binarios, bibliotecas o configuraciones diverjan entre los contenedores de desarrollo y las im\'agenes arrancables.
+
+En \texttt{wOS}~\cite{wos_repo_2026}, \texttt{baremetal/build\_iso.sh} reutiliza exactamente el mismo rootfs del contenedor exportando una imagen Docker de \texttt{wOS} hacia un archivo \texttt{initramfs} y vincul\'andolo con \texttt{initramfs\_init.sh}, \texttt{kernel.config} y \texttt{grub.cfg}. Al tratar la imagen OCI como \'unica fuente de verdad para los binarios de espacio de usuario, la tuber\'ia elimina el mantenimiento duplicado y preserva el empaquetado determinista.
+
+Este art\'iculo aporta tres contribuciones concretas:
+\begin{enumerate}
+  \item Una auditor\'ia estructural completa de los siete artefactos en \texttt{wOS/baremetal/} en el commit git \texttt{03489b3}, detallando la exportaci\'on del contenedor, la entrega temprana de PID~1 en espacio de usuario, el fragmento de configuraci\'on del n\'ucleo, la cadena de respaldo Wayland y el gui\'on de verificaci\'on QEMU.
+  \item Una evaluaci\'on emp\'irica de \texttt{docker export} en vivo sobre \texttt{wisrovi/wos:v0.1.0-lite} y de $N=30$ ejecuciones repetidas de \texttt{cpio -o -H newc | gzip} en los niveles de compresi\'on \texttt{-1}, \texttt{-6} y \texttt{-9}.
+  \item Una auditor\'ia transparente de herramientas del anfitri\'on que separa las etapas de empaquetado ejecutadas de la generaci\'on de ISO (\texttt{xorriso=false}) y del arranque en hipervisor (\texttt{qemu-system-x86\_64=false}) no ejecutados.
+\end{enumerate}
+
+\subsection{Justificaci\'on de la L\'inea: Desarrollo (D)}
+Este art\'iculo pertenece estrictamente a la l\'inea de \textbf{Desarrollo (D)} porque documenta y mide una tuber\'ia reproducible de empaquetado de sistemas (\texttt{docker export} $\rightarrow$ \texttt{cpio} $\rightarrow$ \texttt{gzip} $\rightarrow$ disposici\'on GRUB2) empleando herramientas est\'andar de Linux, en lugar de proponer nuevos algoritmos de compresi\'on o arquitecturas de hipervisores.
+
+\section{Trabajos Relacionados}
+Landley~\cite{linux_initramfs} document\'o el formato \texttt{cpio} \texttt{newc} de \texttt{initramfs} en Linux, que el n\'ucleo desempaqueta en una ra\'iz \texttt{tmpfs}/\texttt{ramfs} respaldada por RAM antes de ejecutar \texttt{/init} como PID~1. A diferencia de las im\'agenes heredadas \texttt{initrd} sobre dispositivo de bloques, \texttt{initramfs} no exige ning\'un controlador de sistema de archivos en el n\'ucleo para montar la ra\'iz inicial, lo que resulta id\'oneo para entornos de usuario m\'inimos \texttt{FROM scratch}.
+
+GNU GRUB2~\cite{grub2_manual} proporciona generaci\'on de ISO h\'ibrida UEFI/BIOS y multiboot mediante \texttt{grub-mkrescue}, que delega la masterizaci\'on ISO-9660 El Torito a \texttt{xorriso}. Bellard~\cite{bellard2005qemu} introdujo QEMU para la traducci\'on binaria din\'amica y virtualizaci\'on de hardware x86\_64 acelerada por KVM, permitiendo la verificaci\'on de arranque por consola serie sin cabecera antes de grabar medios f\'isicos.
+
+\section{Arquitectura de la Tuber\'ia Bare-Metal}
+La Tabla~\ref{tab:bm_files} inventar\'ia los siete archivos de \texttt{wOS/baremetal/} en el commit git \texttt{03489b3}, sumando $5\,273\,\text{bytes}$ en $147\,\text{l\'ineas}$.
+
+\begin{table}[t]
+\centering
+\caption{Artefactos Auditados de la Tuber\'ia Bare-Metal en \texttt{wOS/baremetal/}.}
+\label{tab:bm_files}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Artefacto} & \textbf{Bytes} & \textbf{L\'ineas} \\
+\midrule
+\texttt{build\_iso.sh} & 1\,481 & 35 \\
+\texttt{wayland\_session.sh} & 793 & 18 \\
+\texttt{test\_qemu.sh} & 780 & 25 \\
+\texttt{README.md} & 690 & 13 \\
+\texttt{initramfs\_init.sh} & 644 & 18 \\
+\texttt{kernel.config} & 593 & 26 \\
+\texttt{grub.cfg} & 292 & 12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Extracci\'on Contenedor-a-Initramfs (\texttt{build\_iso.sh})}
+El Listado~\ref{lst:build_iso} reproduce la l\'ogica central de empaquetado de \texttt{build\_iso.sh} ($1\,481\,\text{bytes}$, 35 l\'ineas). El gui\'on acepta una etiqueta de imagen opcional cuyo valor por defecto es \texttt{wisrovi/wos:0.1.0}, crea un espacio de trabajo limpio bajo \texttt{dist-iso/rootfs} y \texttt{dist-iso/iso/boot/grub}, e instancia un contenedor temporal mediante \texttt{docker create}. Al canalizar \texttt{docker export} directamente hacia \texttt{tar -xf -}, se extrae el sistema de archivos OCI aplanado sin ejecutar el demonio del contenedor, tras lo cual se elimina el contenedor temporal.
+
+A continuaci\'on, \texttt{build\_iso.sh} instala \texttt{baremetal/initramfs\_init.sh} como \texttt{/init} ejecutable dentro del rootfs extra\'ido, copia \texttt{baremetal/grub.cfg} en \texttt{iso/boot/grub/} y empaqueta todo el \'arbol mediante \texttt{cpio --null -ov --format=newc} delimitado por nulos hacia \texttt{gzip -9} para generar \texttt{initrd.img}. Finalmente, si \texttt{/boot/vmlinuz-\$(uname -r)} existe en el anfitri\'on de compilaci\'on, copia el n\'ucleo e invoca \texttt{grub-mkrescue} para emitir \texttt{wos-0.1.0-x86\_64.iso}.
+
+\begin{lstlisting}[language=bash,caption={Tuber\'ia verificada contenedor-a-ISO en \texttt{build\_iso.sh}.},label={lst:build_iso}]
+IMAGE_TAG="${1:-wisrovi/wos:0.1.0}"
+OUT_DIR="$(pwd)/dist-iso"
+ROOTFS_DIR="${OUT_DIR}/rootfs"
+ISO_DIR="${OUT_DIR}/iso"
+rm -rf "${OUT_DIR}"
+mkdir -p "${ROOTFS_DIR}" "${ISO_DIR}/boot/grub"
+CONTAINER_ID=$(docker create "${IMAGE_TAG}")
+docker export "${CONTAINER_ID}" | tar -C "${ROOTFS_DIR}" -xf -
+docker rm "${CONTAINER_ID}" >/dev/null
+cp baremetal/initramfs_init.sh "${ROOTFS_DIR}/init"
+chmod +x "${ROOTFS_DIR}/init"
+cp baremetal/grub.cfg "${ISO_DIR}/boot/grub/grub.cfg"
+(cd "${ROOTFS_DIR}" && find . -print0 | cpio --null -ov --format=newc | gzip -9 > "${ISO_DIR}/boot/initrd.img")
+if [ -f "/boot/vmlinuz-$(uname -r)" ]; then
+    cp "/boot/vmlinuz-$(uname -r)" "${ISO_DIR}/boot/vmlinuz"
+    grub-mkrescue -o "${OUT_DIR}/wos-0.1.0-x86_64.iso" "${ISO_DIR}"
+fi
+\end{lstlisting}
+
+\subsection{Entrega Temprana de Arranque (\texttt{initramfs\_init.sh})}
+Una vez que el n\'ucleo Linux descomprime el \texttt{initramfs}, ejecuta \texttt{/init} como PID~1. El Listado~\ref{lst:init} muestra \texttt{initramfs\_init.sh} ($644\,\text{bytes}$, 18 l\'ineas). El gui\'on monta los cuatro seudosistemas de archivos esenciales (\texttt{proc}, \texttt{sysfs}, \texttt{devtmpfs} y \texttt{devpts} tras crear \texttt{/dev/pts} y \texttt{/run/wos}). Si \texttt{udevd} est\'a presente en el rootfs, inicia el demonio, dispara eventos de adici\'on de dispositivos (\texttt{udevadm trigger --action=add}) y espera hasta $10\,\text{s}$ (\texttt{udevadm settle --timeout=10}) para que se pueblen los nodos de dispositivo. Despu\'es se reemplaza mediante \texttt{exec /usr/local/bin/wos-init serve}, transfiriendo la propiedad de PID~1 al supervisor en Rust \texttt{wos-init}.
+
+\begin{lstlisting}[language=bash,caption={Entrega temprana de arranque verificada en \texttt{initramfs\_init.sh}.},label={lst:init}]
+#!/bin/sh
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts /run/wos
+mount -t devpts devpts /dev/pts
+if command -v udevd >/dev/null 2>&1; then
+    udevd --daemon
+    udevadm trigger --action=add
+    udevadm settle --timeout=10
+fi
+exec /usr/local/bin/wos-init serve
+\end{lstlisting}
+
+\subsection{Gestor de Arranque, Fragmento del N\'ucleo, Wayland y QEMU}
+El Listado~\ref{lst:grub} reproduce \texttt{grub.cfg} ($292\,\text{bytes}$, 12 l\'ineas), que configura un tiempo de espera de $3\,\text{s}$ y dos entradas de arranque (\texttt{quiet loglevel=3} y \texttt{loglevel=7} para descubrimiento detallado de controladores), pasando ambas \texttt{init=/init} e \texttt{initrd /boot/initrd.img} (mientras que la consola serie \texttt{ttyS0} se configura en tiempo de ejecuci\'on mediante \texttt{test\_qemu.sh}).
+
+\begin{lstlisting}[caption={Configuraci\'on verificada de arranque n\'ucleo/initrd en \texttt{grub.cfg}.},label={lst:grub}]
+set timeout=3
+set default=0
+
+menuentry "wOS 0.1.0 (Rust PID 1 + Python 3.15.3)" {
+    linux /boot/vmlinuz quiet loglevel=3 init=/init
+    initrd /boot/initrd.img
+}
+
+menuentry "wOS 0.1.0 (Verbose Driver Discovery)" {
+    linux /boot/vmlinuz loglevel=7 init=/init
+    initrd /boot/initrd.img
+}
+\end{lstlisting}
+
+Los tres guiones restantes de configuraci\'on y ejecuci\'on completan la pila \textit{bare-metal}:
+\begin{itemize}
+  \item \textbf{\texttt{kernel.config}} ($593\,\text{bytes}$, 26 l\'ineas): Define las opciones del n\'ucleo Linux 6.12+ LTS requeridas por \texttt{wOS}, habilitando \texttt{DEVTMPFS}, \texttt{CGROUPS}, \texttt{NAMESPACES}, \texttt{SQUASHFS} con compresi\'on XZ, \texttt{OVERLAY\_FS}, \texttt{DRM} con emulaci\'on fbdev, \texttt{INPUT\_EVDEV}, m\'odulos USB HID/serie (\texttt{CP210X}, \texttt{CH341}, \texttt{FTDI\_SIO}), audio ALSA/USB y almacenamiento NVMe (\texttt{CONFIG\_NVME\_CORE}, \texttt{CONFIG\_BLK\_DEV\_NVME}).
+  \item \textbf{\texttt{wayland\_session.sh}} ($793\,\text{bytes}$, 18 l\'ineas): Configura \texttt{XDG\_RUNTIME\_DIR=/run/user/0} con permisos \texttt{0700} e implementa una cadena gr\'afica de respaldo en tres niveles: \texttt{labwc} (lanzando \texttt{wos-desktop}, \texttt{alacritty -e zsh} y \texttt{chromium --kiosk} en \texttt{http://127.0.0.1:8899}), modo quiosco \texttt{cage}, o \texttt{/usr/local/bin/wos-init serve} sin cabecera exponiendo SSH (\texttt{:2222}) y Desktop (\texttt{:8899}).
+  \item \textbf{\texttt{test\_qemu.sh}} ($780\,\text{bytes}$, 25 l\'ineas): Verifica tanto el artefacto ISO como el binario \texttt{qemu-system-x86\_64} antes de invocar la emulaci\'on acelerada por KVM con $4\,096\,\text{MB}$ de RAM, 4 vCPU, \texttt{virtio-gpu-pci}, \texttt{virtio-net-pci} en modo usuario reenviando los puertos \texttt{8899} y \texttt{2222}, y \texttt{-serial stdio}.
+\end{itemize}
+
+\section{Configuraci\'on Experimental y Herramientas del Anfitri\'on}
+Todas las mediciones se ejecutaron en Linux \texttt{7.0.0-42-generic} (\texttt{x86\_64}, \texttt{glibc 2.39}), Docker \texttt{29.1.3} (compilaci\'on \texttt{29.1.3-0ubuntu3\~24.04.2}), en el commit git \texttt{03489b3}. Las comprobaciones de herramientas del anfitri\'on confirmaron \texttt{grub-mkrescue=true}, \texttt{cpio=true} y \texttt{gzip=true}, mientras que \texttt{xorriso=false} y \texttt{qemu-system-x86\_64=false}.
+
+En consecuencia, ejecutamos y medimos el \texttt{docker export} real de \texttt{wisrovi/wos:v0.1.0-lite} y $N=30$ ejecuciones secuenciales de empaquetado \texttt{cpio -o -H newc | gzip} en los niveles \texttt{-1}, \texttt{-6} y \texttt{-9} sobre la etapa central de 22 archivos binarios (\texttt{usr/local/bin} m\'as \texttt{initramfs\_init.sh}, con un total de $168\,214\,324\,\text{bytes}$ o $160{,}422\,\text{MB}$), sin fabricar tiempos de masterizaci\'on ISO ni de arranque QEMU.
+
+\section{Resultados Emp\'iricos}
+\subsection{Reducci\'on de Tama\~no Contenedor-a-Initramfs}
+Exportar \texttt{wisrovi/wos:v0.1.0-lite} produce un archivo tar de $174{,}08\,\text{MB}$ ($182\,533\,120\,\text{bytes}$) en $754{,}503\,\text{ms}$. Aislar la etapa central de 22 archivos ($160{,}422\,\text{MB}$) y comprimir con \texttt{cpio}/\texttt{gzip} reduce la carga \'util a $76{,}775\,\text{MB}$ ($80\,504\,040\,\text{bytes}$) con \texttt{gzip -1}, $70{,}991\,\text{MB}$ ($74\,439\,216\,\text{bytes}$) con \texttt{gzip -6} y $70{,}672\,\text{MB}$ ($74\,104\,858\,\text{bytes}$) con \texttt{gzip -9}, como se muestra en la Fig.~\ref{fig:funnel}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.31\textheight,keepaspectratio]{figures/fig1_size_funnel.pdf}
+  \caption{Reducci\'on de tama\~no de artefacto desde el tar de \texttt{docker export} hasta los archivos \texttt{initramfs.cpio.gz} comprimidos.}
+  \label{fig:funnel}
+\end{figure}
+
+\subsection{Latencia de Compresi\'on frente a Relaci\'on (\texorpdfstring{$N=30$}{N=30})}
+La Tabla~\ref{tab:cpio}, la Tabla~\ref{tab:cpio_tails}, la Fig.~\ref{fig:cpio_lat} y la Fig.~\ref{fig:pareto} cuantifican el compromiso entre velocidad y tama\~no en $N=30$ ejecuciones. Mientras que \texttt{gzip -6} ($7\,392{,}372\,\text{ms}$ p50) ahorra $5{,}784\,\text{MB}$ respecto a \texttt{gzip -1} ($2\,837{,}634\,\text{ms}$ p50), \texttt{gzip -9} ($17\,996{,}474\,\text{ms}$ p50) es $2{,}43\times$ m\'as lento que \texttt{gzip -6} para solo $0{,}319\,\text{MB}$ ($0{,}45\%$) de reducci\'on adicional.
+
+\begin{table}[t]
+\centering
+\caption{Tama\~no y Latencia Central de Empaquetado \texttt{cpio+gzip} ($N=30$, ms).}
+\label{tab:cpio}
+\setlength{\tabcolsep}{4pt}
+{\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Nivel} & \textbf{Tam. (MB)} & \textbf{Relaci\'on} & \textbf{M\'in.} & \textbf{Media} & \textbf{Desv.} \\
+\midrule
+\texttt{gzip -1} & 76,775 & 2,09$\times$ & 2\,789,310 & 2\,841,383 & 36,650 \\
+\texttt{gzip -6} & 70,991 & 2,26$\times$ & 7\,093,809 & 7\,416,084 & 170,880 \\
+\texttt{gzip -9} & 70,672 & 2,27$\times$ & 17\,489,850 & 18\,188,240 & 556,346 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Percentiles de Cola de Empaquetado \texttt{cpio+gzip} ($N=30$, ms).}
+\label{tab:cpio_tails}
+\setlength{\tabcolsep}{5pt}
+{\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Nivel} & \textbf{p50} & \textbf{p95} & \textbf{p99} & \textbf{M\'ax.} \\
+\midrule
+\texttt{gzip -1} & 2\,837,634 & 2\,898,911 & 2\,966,556 & 2\,966,556 \\
+\texttt{gzip -6} & 7\,392,372 & 7\,732,364 & 7\,794,004 & 7\,794,004 \\
+\texttt{gzip -9} & 17\,996,474 & 19\,126,108 & 19\,272,583 & 19\,272,583 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.31\textheight,keepaspectratio]{figures/fig2_cpio_latency.pdf}
+  \caption{Latencia de empaquetado \texttt{cpio+gzip} del \texttt{initramfs} (p50, p95, p99) seg\'un nivel de compresi\'on ($N=30$).}
+  \label{fig:cpio_lat}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.31\textheight,keepaspectratio]{figures/fig3_pareto_ratio.pdf}
+  \caption{Relaci\'on de compresi\'on frente a tiempo mediano de empaquetado en \texttt{gzip -1}, \texttt{-6} y \texttt{-9}.}
+  \label{fig:pareto}
+\end{figure}
+
+\section{Discusi\'on y Amenazas a la Validez}
+Para compilaciones r\'apidas de CI \textit{bare-metal}, \texttt{gzip -1} ($2{,}84\,\text{s}$, $2{,}09\times$) maximiza la velocidad de iteraci\'on con varianza m\'inima ($\text{desv.}=36{,}650\,\text{ms}$), mientras que \texttt{gzip -6} ($7{,}39\,\text{s}$, $2{,}26\times$) captura el $94{,}8\%$ del ahorro de bytes de \texttt{gzip -9} en menos de la mitad de tiempo. Cabe destacar que \texttt{build\_iso.sh} fija actualmente \texttt{gzip -9}; parametrizar el nivel de compresi\'on mediante una variable de entorno permitir\'ia seleccionar \texttt{-1} en iteraci\'on local y \texttt{-6} para artefactos de publicaci\'on.
+
+\textbf{Validez Interna:} Las 30 iteraciones se ejecutaron secuencialmente sobre la misma cach\'e de p\'aginas del anfitri\'on, manteniendo caliente la E/S entre ejecuciones. \textbf{Validez Externa:} Debido a la ausencia de \texttt{xorriso} y \texttt{qemu-system-x86\_64} en el anfitri\'on, la creaci\'on final de la imagen ISO y la ejecuci\'on del arranque en QEMU permanecen sin verificar en esta m\'aquina. \textbf{Validez de Constructo:} Las mediciones se centraron en la etapa central de 22 archivos binarios ($160{,}422\,\text{MB}$) en lugar de los activos completos de escritorio en \texttt{/usr/lib}.
+
+\section{Conclusi\'on}
+Este art\'iculo document\'o y midi\'o la tuber\'ia de empaquetado contenedor-a-initramfs de \texttt{wOS}. Las mediciones en vivo confirman $754{,}503\,\text{ms}$ de exportaci\'on del contenedor y un claro punto \'optimo en \texttt{gzip -6} ($70{,}991\,\text{MB}$, compresi\'on $2{,}26\times$ en $7\,392{,}372\,\text{ms}$ de mediana), informando con transparencia las etapas no ejecutadas de ISO y QEMU.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

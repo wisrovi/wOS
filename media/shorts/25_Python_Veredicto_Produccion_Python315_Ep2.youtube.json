@@ -1,0 +1,28 @@
+{
+  "title": "Veredicto Técnico Final: wisrovi/wos:v0.1.0-python3.15 en Producci | Parte 2/2 #Shorts",
+  "series": "Veredicto Técnico Final: wisrovi/w",
+  "episode": "Ep. 2/2",
+  "duration_s": 53.13,
+  "resolution": "1080x1920",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "Veredicto Técnico Final: wisrovi/wos:v0.1.0- (Parte 2)"
+    },
+    {
+      "time": "00:30",
+      "title": "Operación Agéntica Auditada con wos-mcp"
+    }
+  ],
+  "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+  "doi": "https://wos.wisrovi.dev",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -it wisrovi/wos:v0.1.0-python3.15\n\nPaper IEEE & DOI Zenodo: https://wos.wisrovi.dev\nSiguiente episodio: Siguiente serie en wos.wisrovi.dev",
+  "tags": [
+    "wOS",
+    "python",
+    "Rust",
+    "Linux",
+    "Shorts"
+  ]
+}

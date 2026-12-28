@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:13,808
+En la parte uno vimos la base de Mesa Redonda: 92.40 MB de wOS Lite vs Distros. Hoy vamos directo a wos-tui (ratatui 0.26.3) y Herramientas Modernas.
+
+2
+00:00:14,158 --> 00:00:22,894
+Si tecleas panel abres wos-tui sobre ratatui 0.26.3 con cuatro pestañas; top y htop abren btm; ping abre gping; y split abre zellij.
+
+3
+00:00:23,244 --> 00:00:38,508
+El acceso SSH corre sobre Dropbear 2024.86 en el puerto 2224 con DROPBEAR_SVR_PASSWORD_AUTH=0: autenticación exclusiva por llave pública.
+
+4
+00:00:38,858 --> 00:00:56,186
+Y si necesitas paquetes adicionales, wos-pkg exige verificación SHA-256 antes de instalar, completando los seis crates junto a wos-cli y wos-browser. La combinación de Dropbear key-only y verificación SHA-256 en wos-pkg cubre tanto el perímetro de acceso como la cadena de suministro.

@@ -308,9 +308,11 @@ All **wOS** papers are authored in IEEE double-column format (`en/` & `es/`) wit
 | ID | Track | Title | Status | PDFs |
 | :--- | :---: | :--- | :---: | :--- |
 | `paper_d1` | `D` | Zero-Base Operating System Engineering: Architectural Parity and Footprint Scaling Across Static musl, Python 3.15, and Embedded Web Desktop Editions | `APPROVED` (4 pp.) | [EN](papers/D/paper_d1_zero_base_editions_parity/en/main.pdf) · [ES](papers/D/paper_d1_zero_base_editions_parity/es/main.pdf) |
+| `paper_d2` | `D` | Memory-Safe PID 1 Supervision in Rust: Deterministic Hardware Snapshotting and Multi-Daemon Lifecycle Control in wos-init | `APPROVED` (4 pp.) | [EN](papers/D/paper_d2_pid1_rust_supervision/en/main.pdf) · [ES](papers/D/paper_d2_pid1_rust_supervision/es/main.pdf) |
 | `paper_d3` | `D` | Zero-Learning-Curve Systems Administration: Transparent Muscle-Memory Command Mapping to Static Rust/Go Binaries and ratatui TUI | `APPROVED` (4 pp.) | [EN](papers/D/paper_d3_transparent_zsh_wagents_tui/en/main.pdf) · [ES](papers/D/paper_d3_transparent_zsh_wagents_tui/es/main.pdf) |
 | `paper_id1` | `I+D` | Single-Binary Embedded Web Desktops in Rust: HTTP/WebSocket PTY Multiplexing, Per-Boot CSRF Tokens, and Path Confinement | `APPROVED` (4 pp.) | [EN](papers/ID/paper_id1_rust_web_desktop_pty_security/en/main.pdf) · [ES](papers/ID/paper_id1_rust_web_desktop_pty_security/es/main.pdf) |
 | `paper_id2` | `I+D` | Pure-Rust Web Engine and Brave-Inspired Content Shielding for Minimalist musl and glibc Operating Systems | `APPROVED` (4 pp.) | [EN](papers/ID/paper_id2_pure_rust_browser_brave_shields/en/main.pdf) · [ES](papers/ID/paper_id2_pure_rust_browser_brave_shields/es/main.pdf) |
+| `paper_id4` | `I+D` | SHA-256 Verified Package Management and Declarative TOML Workload Profiles for Modular Linux Distributions | `APPROVED` (4 pp.) | [EN](papers/ID/paper_id4_sha256_pkg_declarative_profiles/en/main.pdf) · [ES](papers/ID/paper_id4_sha256_pkg_declarative_profiles/es/main.pdf) |
 | `paper_idi1` | `I+D+i` | Deterministic Hardware Truth for Autonomous AI Agents: Zero-Copy Kernel Sysfs Discovery via Rust, PyO3, and Model Context Protocol | `APPROVED` (4 pp.) | [EN](papers/IDI/paper_idi1_deterministic_hw_pyo3_mcp/en/main.pdf) · [ES](papers/IDI/paper_idi1_deterministic_hw_pyo3_mcp/es/main.pdf) |
 
 ---

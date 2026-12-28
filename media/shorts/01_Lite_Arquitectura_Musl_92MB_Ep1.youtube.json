@@ -1,0 +1,28 @@
+{
+  "title": "wOS Lite v0.1.0: FROM scratch, musl-gcc y 92.40 MB Reales | Parte 1/2 #Shorts",
+  "series": "wOS Lite v0.1.0: FROM scratch, mus",
+  "episode": "Ep. 1/2",
+  "duration_s": 58.47,
+  "resolution": "1080x1920",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "wOS Lite v0.1.0: FROM scratch, musl-gcc y 92 (Parte 1)"
+    },
+    {
+      "time": "00:29",
+      "title": "Cero libc.so* y Cero glibc"
+    }
+  ],
+  "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+  "doi": "https://wos.wisrovi.dev",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -it wisrovi/wos:v0.1.0-lite\n\nPaper IEEE & DOI Zenodo: https://wos.wisrovi.dev\nSiguiente episodio: wOS Lite v0.1.0: FROM scratch, m (Parte 2)",
+  "tags": [
+    "wOS",
+    "lite",
+    "Rust",
+    "Linux",
+    "Shorts"
+  ]
+}

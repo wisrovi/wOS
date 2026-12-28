@@ -1,0 +1,11 @@
+1
+00:00:02,000 --> 00:00:14,168
+En la parte uno vimos la base de wOS Browser (Brave), wOS Store (wos-pkg SHA-2. Hoy vamos directo a wOS Notes (REA Notepad++) vía /api/notes.
+
+2
+00:00:14,518 --> 00:00:33,574
+A su lado lanzamos wOS Notes, basada en Notepad++. Sirve para editar snippets, payloads JSON o listas técnicas con persistencia directa mediante POST /api/notes. Al compartir el mismo mecanismo de sesión que wOS Calculator y wOS Navigator, tus apuntes quedan respaldados sin levantar editores pesados.
+
+3
+00:00:33,924 --> 00:00:56,724
+Para documentación estructurada abrimos wOS Office, nuestra aplicación REA inspirada en LibreOffice, ampliable con libreoffice-full desde wOS Store cuando requieres la suite extendida. Permite redactar informes técnicos, tablas y documentos sin salir del entorno web en :8899, guardando artefactos en /opt/wos accesibles también por SSH en el puerto 2222.

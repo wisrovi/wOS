@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:12,536
+En auditoría de seguridad importa lo que existe en disco. En wOS Lite FROM scratch contamos cero archivos libc.so* y cero por ciento glibc.
+
+2
+00:00:12,886 --> 00:00:28,798
+Todo el espacio de usuario se compila contra musl-gcc en estático, dejando el rootfs.cpio.gz en 75.40 MB y la imagen Docker en 268 MB. Cada binario ausente en disco es una vulnerabilidad que jamás tendrás que parchear de urgencia en tu flota de servidores.
+
+3
+00:00:29,148 --> 00:00:36,732
+Al eliminar Python —cero por ciento Python en el sistema base— desaparecen de golpe los riesgos de pip y módulos interpretados.
+
+4
+00:00:37,082 --> 00:00:53,402
+Y en nuestros escaneos de contenedores en CI/CD eso reduce casi a cero las alertas de vulnerabilidades heredadas. En entornos regulados o de alta criticidad, eliminar intérpretes completos del sistema base simplifica enormemente las auditorías de cumplimiento.

@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:12,152
+En la parte uno vimos la base de Diálogo Frontend vs Rust: 10 Apps REA, CSRF y. Hoy vamos directo a Productividad Real: Calculator, Notes y Office.
+
+2
+00:00:12,502 --> 00:00:25,798
+wOS Calculator estilo Windows 11, wOS Notes estilo Notepad++ y wOS Office estilo LibreOffice cubren el trabajo diario con endpoints dedicados como /api/calc y /api/notes.
+
+3
+00:00:26,148 --> 00:00:39,252
+Ahora el sysadmin abre wOS Terminal, basada en GNOME Terminator: divide vertical con Ctrl+Shift+E, horizontal con Ctrl+Shift+O, hace zoom con Ctrl+Shift+X y ejecuta wos fetch en Zsh tema jonathan.
+
+4
+00:00:39,602 --> 00:00:45,722
+Con aliases de Ubuntu listos y POST /api/terminal protegido por el mismo token por boot.

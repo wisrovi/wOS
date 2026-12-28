@@ -1,0 +1,7 @@
+1
+00:00:02,000 --> 00:00:40,352
+En este episodio analizamos dos herramientas centrales de wisrovi/wos:v0.1.0-desktop en el puerto 8899: wOS Navigator, modelada sobre KDE Dolphin, y wOS Terminal, modelada sobre GNOME Terminator. Vamos a ver cómo combinan productividad de escritorio dentro de nuestra ISO de 415.66 MB con seguridad estricta en el servidor HTTP/1.1 multihilo wos-desktop escrito en Rust, que embebe python/wos_runtime/static/index.html en compilación.
+
+2
+00:00:40,702 --> 00:01:13,798
+Abrimos wOS Navigator. Un detalle crítico de ingeniería en el servidor Rust wos-desktop es la canonicalización estricta de rutas: cada petición a /api/browse —protegida por el token criptográfico X-WOS-Token generado por arranque— resuelve enlaces simbólicos y secuencias punto-punto para confinar el explorador exclusivamente a /opt/wos, /etc/wos y /run/wos, impidiendo cualquier intento de path traversal fuera de ese perímetro autorizado.

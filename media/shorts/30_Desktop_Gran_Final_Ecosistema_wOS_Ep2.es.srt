@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:12,608
+En la parte uno vimos la base de Gran Final: Ecosistema 3-Tier, 10 Apps REA, 2. Hoy vamos directo a wOS Browser: wos-browser y Guard http/https.
+
+2
+00:00:12,958 --> 00:00:19,006
+wOS Browser renderiza https://wisrovi.dev con diseño REA de Brave.
+
+3
+00:00:19,146 --> 00:00:26,130
+En wOS Store instalamos bajo demanda vía wos-pkg y /api/packages/*.
+
+4
+00:00:26,270 --> 00:00:31,118
+Catálogo con wpokemon-kids, wagents-toolkit, brave-full y libreoffice-full.

@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:14,120
+En la parte uno vimos la base de Debate DevSecOps: wisrovi/wprotect, Nuitka .s. Hoy vamos directo a Verificación Previa de GPU con wos_sys.get_gpus().
+
+2
+00:00:14,470 --> 00:00:29,086
+En neuralforge-mlops, antes de descifrar pesos en RAM, el puente PyO3 crates/wos-sys confirma la GTX 1650 Ti de 4096 MB con cuda_ready en true y los 24 drivers activos.
+
+3
+00:00:29,436 --> 00:00:40,524
+Este esquema protege pipelines construidos con las 23 librerías PyPI de la Suite Wisrovi: wpipe, wkafka, wredis, wsqlite, wpostgresql, wyolo y ProcessAudio en tiempo real.
+
+4
+00:00:40,874 --> 00:00:52,514
+Todo sobre cinco perfiles declarativos en /opt/wos/profiles y con la misma ergonomía Zsh, wos-tui y CLI Rust/Go de wOS Lite.

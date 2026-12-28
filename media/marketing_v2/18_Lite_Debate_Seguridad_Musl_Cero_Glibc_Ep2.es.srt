@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:13,256
+En la parte uno vimos la base de Debate de Seguridad: 0 libc.so*, Dropbear Key. Hoy vamos directo a wos-pkg con Verificación SHA-256.
+
+2
+00:00:13,606 --> 00:00:22,558
+Cuando hace falta instalar un complemento, wos-pkg verifica estrictamente el hash SHA-256 antes de descomprimir nada en disco.
+
+3
+00:00:22,908 --> 00:00:32,220
+Para telemetría segura, wos-hw lee /sys, /proc y /dev en Rust sin lanzar shells intermedios y jaq filtra la salida JSON.
+
+4
+00:00:32,570 --> 00:01:00,074
+Eliminamos vectores clásicos de inyección de comandos en scripts de inventario. Exponer datos de /sys, /proc y /dev mediante wos-hw y filtrarlos con jaq reemplaza cadenas frágiles de awk y sed en scripts de auditoría. Exponer datos de /sys, /proc y /dev mediante wos-hw y filtrarlos con jaq reemplaza cadenas frágiles de awk y sed en scripts de auditoría.

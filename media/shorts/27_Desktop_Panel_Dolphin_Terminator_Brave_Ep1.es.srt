@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:19,376
+Hoy diseccionamos las tres apps más exigidas por ingenieros en wisrovi/wos:v0.1.0-desktop en el puerto 8899: wOS Navigator, wOS Terminal y wOS Browser, dentro de una ISO de 415.66 MB lista con docker pull.
+
+2
+00:00:19,726 --> 00:00:32,254
+Modeladas con ingeniería REA sobre KDE Dolphin, GNOME Terminator y Brave, servidas por wos-desktop, el servidor HTTP/1.1 multihilo en Rust en :8899.
+
+3
+00:00:32,604 --> 00:00:38,796
+Empezamos por wOS Navigator. ¿Qué hace exactamente el backend cuando navegas directorios?
+
+4
+00:00:38,936 --> 00:00:54,848
+Cada llamada a /api/browse canonicaliza la ruta y confina el acceso exclusivamente a /opt/wos, /etc/wos y /run/wos, validando la cabecera CSRF X-WOS-Token.

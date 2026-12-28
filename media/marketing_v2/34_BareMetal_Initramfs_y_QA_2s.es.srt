@@ -1,0 +1,11 @@
+1
+00:00:02,000 --> 00:00:12,656
+Empaquetar wOS a initramfs con gzip menos seis logra setenta coma noventa y nueve megabytes con el noventa y cuatro coma ocho por ciento del ahorro de gzip nueve en menos de la mitad de tiempo.
+
+2
+00:00:13,006 --> 00:00:18,790
+Y toda la verificación de Rust más Python PyO3 corre en uno coma ocho segundos dentro del contenedor.
+
+3
+00:00:19,140 --> 00:00:24,108
+En el próximo episodio enfrentamos la calculadora nativa en Rust contra Python.

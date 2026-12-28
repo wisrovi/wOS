@@ -1,0 +1,12 @@
+{
+  "timestamp_utc": "2026-12-28T09:01:37Z",
+  "hostname": "2025cima-0065d",
+  "kernel": "7.0.0-42-generic",
+  "arch": "x86_64",
+  "cpu_model": "Intel(R) Core(TM) i7-9700F CPU @ 3.00GHz",
+  "cpu_cores": 8,
+  "rustc_version": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+  "wos_git_sha": "075d7b3",
+  "binary_size_bytes": 1933936,
+  "n_runs": 30
+}

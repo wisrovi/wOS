@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:13,256
+En la parte uno vimos la base de Arquitecto vs Seguridad: Por Qué FROM scratch. Hoy vamos directo a wos-hw Leyendo /sys, /proc y /dev.
+
+2
+00:00:13,606 --> 00:00:23,590
+Para auditoría de hardware en vivo, wos-hw lee directamente /sys, /proc y /dev y entrega JSON limpio que filtramos con jaq.
+
+3
+00:00:23,940 --> 00:00:36,156
+Quien administra Ubuntu mantiene sus hábitos intactos: ls, ll y tree llaman a eza; cat a bat; top y htop a btm; df a duf; du a dust; grep a rg; jq a jaq; y ping a gping.
+
+4
+00:00:36,506 --> 00:00:55,442
+Sumado a Ctrl+R y Ctrl+T con fzf, files con broot, split con zellij y el alias panel que lanza wos-tui sobre ratatui 0.26.3 con cuatro pestañas. Cada alias vive únicamente en la sesión interactiva de Zsh, dejando intacto el binario de BusyBox 1.37.0 para cualquier automatización POSIX.

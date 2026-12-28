@@ -1,0 +1,1 @@
+PID 1 seguro en memoria con Rust: 544 KB VmRSS y telemetría hardware al arrancar

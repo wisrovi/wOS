@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:13,808
+En la parte uno vimos la base de Panel Técnico: De Ubuntu a wOS Lite en Zsh 5.. Hoy vamos directo a wos-tui (ratatui 0.26.3) y zellij.
+
+2
+00:00:14,158 --> 00:00:22,270
+Con panel lanzas wos-tui sobre ratatui 0.26.3 en cuatro pestañas, y con split divides la terminal usando zellij.
+
+3
+00:00:22,620 --> 00:00:30,708
+¿Y mis scripts heredados de Ubuntu con cabecera #!/bin/sh? ¿No fallan con los aliases?
+
+4
+00:00:30,848 --> 00:00:53,456
+En absoluto: #!/bin/sh ejecuta BusyBox 1.37.0 puro sin cargar aliases de Zsh, conservando la salida POSIX exacta de grep, cat y ls. Mantener BusyBox 1.37.0 limpio para #!/bin/sh asegura cero regresiones al migrar scripts de respaldo, monitoreo o arranque desde otras distros.

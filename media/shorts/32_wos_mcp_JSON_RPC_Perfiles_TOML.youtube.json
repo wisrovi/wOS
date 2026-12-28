@@ -1,0 +1,25 @@
+{
+  "title": "Un SO pensado para Agentes IA: wos-mcp en 0.073 ms | wOS #Shorts",
+  "series": "AI-Native OS",
+  "episode": "Ep. 1/1",
+  "duration_s": 27.84,
+  "resolution": "1080x1920",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "wos-mcp JSON-RPC 2.0 y 5 Perfiles TOML"
+    }
+  ],
+  "docker_run": "docker run --rm wisrovi/wos:v0.1.0-python3.15 wos projects",
+  "doi": "https://doi.org/10.5281/zenodo.25716905",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm wisrovi/wos:v0.1.0-python3.15 wos projects\n\nPaper IEEE & DOI Zenodo: https://doi.org/10.5281/zenodo.25716905\nSiguiente episodio: 33: Zero-Disk Edge AI con memfd_create",
+  "tags": [
+    "MCP",
+    "AI",
+    "JSONRPC",
+    "wOS",
+    "Agents",
+    "Shorts"
+  ]
+}

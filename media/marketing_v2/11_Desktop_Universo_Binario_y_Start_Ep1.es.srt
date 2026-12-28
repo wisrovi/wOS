@@ -1,0 +1,7 @@
+1
+00:00:02,000 --> 00:00:30,848
+Lo que estás viendo en el puerto 8899 es wOS Desktop v0.1.0-desktop corriendo tras ejecutar docker pull wisrovi/wos:v0.1.0-desktop. Detrás de esta interfaz no hay Electron ni un servidor Node pesado: corre wos-desktop, un servidor HTTP/1.1 multihilo escrito en Rust que embebe python/wos_runtime/static/index.html en tiempo de compilación en una ISO de 415.66 MB.
+
+2
+00:00:31,198 --> 00:01:03,790
+Antes de abrir ventanas, revisemos el modelo de seguridad de la sesión. En cada arranque, wos-desktop genera un token criptográfico X-WOS-Token único por boot. Todas las peticiones POST a /api/terminal, /api/calc, /api/notes, /api/file/save, /api/browse, /api/packages/* y /api/run exigen esa cabecera exacta, bloqueando ataques CSRF desde pestañas externas.

@@ -2,14 +2,14 @@ paper_id,track,folder,title,status,pages_en,pages_es
 paper_d1,D,D/paper_d1_zero_base_editions_parity,"Zero-Base Operating System Engineering: Architectural Parity and Footprint Scaling Across Static musl, Python 3.15, and Embedded Web Desktop Editions",APPROVED,4,4
 paper_d2,D,D/paper_d2_pid1_rust_supervision,"Memory-Safe PID 1 Supervision in Rust: Deterministic Hardware Snapshotting and Multi-Daemon Lifecycle Control in wos-init",APPROVED,4,4
 paper_d3,D,D/paper_d3_transparent_zsh_wagents_tui,"Zero-Learning-Curve Systems Administration: Transparent Muscle-Memory Command Mapping to Static Rust/Go Binaries and ratatui TUI",APPROVED,4,4
-paper_d4,D,D/paper_d4_baremetal_iso_qemu_pipeline,"From Scratch RootFS to Bootable Bare-Metal ISO: Reproducible Container-to-Initramfs Packaging and QEMU Verification",PLANNED,0,0
-paper_d5,D,D/paper_d5_cross_compilation_musl_toolchain,"Reproducible Upstream Source Compilation for Minimalist Linux: Static musl vs. glibc Toolchain Pipelines in wOS",PLANNED,0,0
+paper_d4,D,D/paper_d4_baremetal_iso_qemu_pipeline,"From Scratch RootFS to Bootable Bare-Metal ISO: Reproducible Container-to-Initramfs Packaging and QEMU Verification",APPROVED,4,4
+paper_d5,D,D/paper_d5_cross_compilation_musl_toolchain,"Reproducible Upstream Source Compilation for Minimalist Linux: Static musl vs. glibc Toolchain Pipelines in wOS",APPROVED,4,4
 paper_id1,ID,ID/paper_id1_rust_web_desktop_pty_security,"Single-Binary Embedded Web Desktops in Rust: HTTP/WebSocket PTY Multiplexing, Per-Boot CSRF Tokens, and Path Confinement",APPROVED,4,4
 paper_id2,ID,ID/paper_id2_pure_rust_browser_brave_shields,"Pure-Rust Web Engine and Brave-Inspired Content Shielding for Minimalist musl and glibc Operating Systems",APPROVED,4,4
-paper_id3,ID,ID/paper_id3_rea_zero_framework_desktop_apps,"REA-Driven Web Desktop Architecture: Systematic Capability Distillation from Mature Native Apps into a Zero-Framework Workspace",PLANNED,0,0
+paper_id3,ID,ID/paper_id3_rea_zero_framework_desktop_apps,"REA-Driven Web Desktop Architecture: Systematic Capability Distillation from Mature Native Apps into a Zero-Framework Workspace",APPROVED,4,4
 paper_id4,ID,ID/paper_id4_sha256_pkg_declarative_profiles,"SHA-256 Verified Package Management and Declarative TOML Workload Profiles for Modular Linux Distributions",APPROVED,4,4
-paper_id5,ID,ID/paper_id5_rust_calc_net_notes_subsystems,"Dependency-Free Interactive OS Subsystems in Rust: Multi-Base Arithmetic, Network State Control, and Persistent Notes",PLANNED,0,0
+paper_id5,ID,ID/paper_id5_rust_calc_net_notes_subsystems,"Dependency-Free Interactive OS Subsystems in Rust: Multi-Base Arithmetic, Network State Control, and Persistent Notes",APPROVED,4,4
 paper_idi1,IDI,IDI/paper_idi1_deterministic_hw_pyo3_mcp,"Deterministic Hardware Truth for Autonomous AI Agents: Zero-Copy Kernel Sysfs Discovery via Rust, PyO3, and Model Context Protocol",APPROVED,4,4
-paper_idi2,IDI,IDI/paper_idi2_wprotect_memfd_edge_ai,"In-Memory Confidentiality for Edge AI Microservices on Minimalist Linux: Selective Nuitka Compilation and AES-256-GCM via memfd_create",PLANNED,0,0
-paper_idi3,IDI,IDI/paper_idi3_ai_native_os_agent_orchestration,"AI-Native Operating System Orchestration: Pre-Flight Hardware Contract Validation via FastMCP and Operational Agent Skills",PLANNED,0,0
-paper_idi4,IDI,IDI/paper_idi4_automated_qa_and_audiovisual_twin,"Continuous Multi-Edition Verification and Reproducible Audiovisual Twin Generation for From-Scratch Operating Systems",PLANNED,0,0
+paper_idi2,IDI,IDI/paper_idi2_wprotect_memfd_edge_ai,"In-Memory Confidentiality for Edge AI Microservices on Minimalist Linux: Selective Nuitka Compilation and AES-256-GCM via memfd_create",APPROVED,4,4
+paper_idi3,IDI,IDI/paper_idi3_ai_native_os_agent_orchestration,"AI-Native Operating System Orchestration: Pre-Flight Hardware Contract Validation via FastMCP and Operational Agent Skills",APPROVED,4,4
+paper_idi4,IDI,IDI/paper_idi4_automated_qa_and_audiovisual_twin,"Continuous Multi-Edition Verification and Reproducible Audiovisual Twin Generation for From-Scratch Operating Systems",APPROVED,4,4

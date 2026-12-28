@@ -1,0 +1,124 @@
+{
+  "git_commit": "03489b3",
+  "window_ids": [
+    "win-about",
+    "win-apps",
+    "win-browser",
+    "win-calc",
+    "win-files",
+    "win-hw",
+    "win-notes",
+    "win-office",
+    "win-pkg",
+    "win-term"
+  ],
+  "window_count": 10,
+  "icon_files": [
+    "README.md",
+    "browser.svg",
+    "calc.svg",
+    "files.svg",
+    "hardware.svg",
+    "launcher.svg",
+    "notes.svg",
+    "office.svg",
+    "packages.svg",
+    "refresh.svg",
+    "terminal.svg"
+  ],
+  "framework_hits": {
+    "react": 0,
+    "vuejs": 0,
+    "angular": 0,
+    "svelte": 0,
+    "webpack": 0,
+    "cdn.jsdelivr": 0,
+    "unpkg.com": 0
+  },
+  "asset_sizes": {
+    "index_html_bytes": 141816,
+    "index_html_lines": 2192,
+    "wallpaper_png_bytes": 126464,
+    "splash_gif_bytes": 47745,
+    "logo_svg_bytes": 1070,
+    "icons_count": 11,
+    "icons_total_bytes": 10759,
+    "vendor_files": [
+      "addon-fit.min.js",
+      "xterm.min.css",
+      "xterm.min.js"
+    ]
+  },
+  "http_n30": {
+    "get_index_html": {
+      "status": 200,
+      "bytes": 141831,
+      "latency_ms": {
+        "n": 30,
+        "min": 0.389,
+        "mean": 2.097,
+        "std": 3.995,
+        "p50": 0.724,
+        "p95": 11.971,
+        "p99": 19.74,
+        "max": 19.74
+      }
+    },
+    "get_wallpaper_png": {
+      "status": 200,
+      "bytes": 126464,
+      "latency_ms": {
+        "n": 30,
+        "min": 0.42,
+        "mean": 2.752,
+        "std": 2.506,
+        "p50": 2.116,
+        "p95": 9.745,
+        "p99": 10.331,
+        "max": 10.331
+      }
+    },
+    "get_logo_svg": {
+      "status": 200,
+      "bytes": 1070,
+      "latency_ms": {
+        "n": 30,
+        "min": 0.405,
+        "mean": 0.939,
+        "std": 1.043,
+        "p50": 0.558,
+        "p95": 4.078,
+        "p99": 4.992,
+        "max": 4.992
+      }
+    },
+    "get_notes_api": {
+      "status": 200,
+      "bytes": 14,
+      "latency_ms": {
+        "n": 30,
+        "min": 0.318,
+        "mean": 0.727,
+        "std": 0.716,
+        "p50": 0.474,
+        "p95": 2.862,
+        "p99": 3.244,
+        "max": 3.244
+      }
+    },
+    "get_icons_calc": {
+      "status": 200,
+      "bytes": 1021,
+      "latency_ms": {
+        "n": 30,
+        "min": 0.305,
+        "mean": 0.498,
+        "std": 0.462,
+        "p50": 0.383,
+        "p95": 0.979,
+        "p99": 2.853,
+        "max": 2.853
+      }
+    }
+  }
+}

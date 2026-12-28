@@ -1,0 +1,11 @@
+1
+00:00:02,000 --> 00:00:09,224
+En el episodio anterior vimos los catorce papers de wOS. Hoy comprobamos su publicación oficial.
+
+2
+00:00:09,574 --> 00:00:17,206
+Cada PDF en inglés y español ya tiene DOI permanente de CERN Zenodo e indexación directa en ORCID, sumando cincuenta y tres trabajos verificables.
+
+3
+00:00:17,556 --> 00:00:23,628
+En el próximo vídeo probamos en vivo el servidor MCP JSON-RPC del propio sistema operativo.

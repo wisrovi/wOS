@@ -1,0 +1,28 @@
+{
+  "title": "wOS Lite: Aliases Ubuntu->wOS en Zsh 5.9 Sin Romper #!/bin/sh | Parte 2/2 #Shorts",
+  "series": "wOS Lite: Aliases Ubuntu->wOS en Z",
+  "episode": "Ep. 2/2",
+  "duration_s": 65.63,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "wOS Lite: Aliases Ubuntu->wOS en Zsh 5.9 Sin (Parte 2)"
+    },
+    {
+      "time": "00:31",
+      "title": "Ctrl+R, Ctrl+T con fzf y files con broot"
+    }
+  ],
+  "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+  "doi": "https://wos.wisrovi.dev",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -it wisrovi/wos:v0.1.0-lite\n\nPaper IEEE & DOI Zenodo: https://wos.wisrovi.dev\nSiguiente episodio: Siguiente serie en wos.wisrovi.dev",
+  "tags": [
+    "wOS",
+    "lite",
+    "Rust",
+    "Linux",
+    "Shorts"
+  ]
+}

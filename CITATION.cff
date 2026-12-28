@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use wOS in your research or engineering workflows, please cite it using these metadata."
+type: software
+title: "wOS: Zero-Base AI-Native Operating System"
+abstract: "A zero-base polyglot Linux distribution built FROM scratch across static musl, Python 3.15.3, and embedded Rust web desktop editions, featuring a memory-safe PID 1 supervisor (wos-init), pure-Rust HTTP/PTY desktop and browser engines, and a native JSON-RPC 2.0 Model Context Protocol (MCP) introspection bus."
+authors:
+  - family-names: "Rodriguez Villamizar"
+    given-names: "William Steve"
+    orcid: "https://orcid.org/0009-0005-0710-1861"
+    affiliation: "wisrovi-suit AI Research Initiative"
+repository-code: "https://github.com/wisrovi/wOS"
+url: "https://wisrovi.dev"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-28"
+keywords:
+  - operating-systems
+  - rust
+  - musl
+  - ai-native-os
+  - model-context-protocol
+  - formal-verification

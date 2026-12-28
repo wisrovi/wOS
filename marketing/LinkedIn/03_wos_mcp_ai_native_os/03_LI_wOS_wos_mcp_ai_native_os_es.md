@@ -1,0 +1,33 @@
+Los agentes LLM pierden tokens parseando texto suelto de shell (uname -a, nproc, ls). wOS integra un bus stdio MCP JSON-RPC 2.0 nativo que responde tools/list warm en 0,073 ms y certifica 5 perfiles TOML en 3,5 ms.
+
+Construido FROM scratch (sin base Ubuntu ni Debian), wos-mcp v0.1.0 expone initialize, tools/list y tools/call por stdio apoyado en Rust/PyO3 wos_sys.scan_hardware(). Cinco perfiles TOML declarativos (suite-wisrovi, neuralforge-mlops, esp32-aura-iot, data-fabric, process-audio) devuelven contratos tipados ready=true/false y códigos JSON-RPC estrictos (-32601/-32602/-32700).
+
+La inspección tipada wos_scan_hardware (2,924 ms p50) añade solo 1,356 ms frente al scraping POSIX sin esquema (uname -a && nproc && ls, 1,568 ms p50, N=30), eliminando ambigüedades junto a 21 manifiestos de skills (31.126 B en .agents/skills/ en SHA 03489b3).
+
+▸ Servidor stdio wos-mcp v0.1.0 JSON-RPC 2.0: tools/list warm en 0,073 ms p50 (N=30)
+▸ 5 perfiles TOML declarativos validados en 3,411-3,539 ms vía PyO3 wos_sys
+▸ Contratos estrictos -32601 (herramienta), -32602 (perfil) y -32700 (JSON inválido)
+
+Pruébalo y verifícalo en 10 segundos:
+# 1. Sesión stdio warm tools/list: 0,073 ms p50 (tras 307,8 ms init en frío p99)
+docker run --rm --entrypoint python3 \
+  wisrovi/wos:v0.1.0-python3.15 -c '
+import json, subprocess
+p = subprocess.Popen(["python3","-m","wos_runtime.mcp_server"],
+  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+req = {"jsonrpc":"2.0","id":1,"method":"tools/list"}
+p.stdin.write(json.dumps(req)+"\n"); p.stdin.flush()
+print(p.stdout.readline()); p.terminate()'
+
+# 2. Lista los 5 perfiles declarativos TOML de hardware
+docker run --rm wisrovi/wos:v0.1.0-python3.15 wos projects
+# wos_scan_hardware: 2,924 ms p50 | suite-wisrovi: ready=true (3,539 ms)
+
+Desliza la guía técnica A6 de 7 diapositivas adjunta (companion_es.pdf) para ver el diagrama de arquitectura, ambos gráficos N=30 y las referencias de Suite Wisrovi.
+
+❓ ¿Deberían los sistemas operativos exponer buses JSON-RPC/MCP nativos para que los agentes IA dejen de parsear texto humano de bash?
+
+Autor: William Steve Rodriguez Villamizar (Wisrovi)
+🔗 Repositorio GitHub, DOI Zenodo, portal Suite Wisrovi y ORCID en el primer comentario y en la Diapositiva 7 del PDF adjunto.
+
+#MCP #SOAINativo #Rust #Python #SuiteWisrovi

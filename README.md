@@ -56,9 +56,9 @@
 
 | Edition | Dockerfile | Compose File | Ports | Docker Size | `rootfs.cpio.gz` | Est. Bootable ISO (`+ ~17 MB` kernel) | C Runtime | Python 3.15.3 | Terminal UX | Desktop GUI (`:8899`) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **wOS Desktop** | [`docker/Dockerfile`](docker/Dockerfile) | [`docker-compose.yml`](docker-compose.yml) | SSH `:2222` · Web `:8899` | `1.34 GB` | `398.66 MB` | **`~415.66 MB`** | `glibc` | **Yes** (`PyO3`, `pip`, `pytest`) | **Yes** | **Yes** (10 REA Apps) |
-| **wOS Python 3.15** | [`docker/Dockerfile.python`](docker/Dockerfile.python) | [`docker-compose.python.yml`](docker-compose.python.yml) | SSH `:2223` | `386 MB` | `106.05 MB` | **`~123.05 MB`** | `glibc` | **Yes** (`PyO3`, `pip`, `pytest`) | **Yes** | Headless |
-| **wOS Lite** | [`docker/Dockerfile.lite`](docker/Dockerfile.lite) | [`docker-compose.lite.yml`](docker/compose.lite.yml) | SSH `:2224` | `268 MB` | `75.40 MB` | **`~92.40 MB`** | **100% Static `musl`** | **No** (`0%` Python, `0%` `glibc`) | **Yes** (`musl` Zsh `5.9` + static Rust/Go tools) | Headless |
+| **wOS Desktop** | [`docker/Dockerfile`](docker/Dockerfile) | [`docker-compose.yml`](docker-compose.yml) | SSH `:2222` · Web `:8899` | `852.54 MB` (`894 MB` SI) | `398.66 MB` | **`~415.66 MB`** | `glibc` | **Yes** (`PyO3`, `pip`, `pytest`) | **Yes** | **Yes** (10 REA Apps) |
+| **wOS Python 3.15** | [`docker/Dockerfile.python`](docker/Dockerfile.python) | [`docker-compose.python.yml`](docker-compose.python.yml) | SSH `:2223` | `248.44 MB` (`261 MB` SI) | `106.05 MB` | **`~123.05 MB`** | `glibc` | **Yes** (`PyO3`, `pip`, `pytest`) | **Yes** | Headless |
+| **wOS Lite** | [`docker/Dockerfile.lite`](docker/Dockerfile.lite) | [`docker-compose.lite.yml`](docker/compose.lite.yml) | SSH `:2224` | `172.32 MB` (`181 MB` SI) | `75.40 MB` | **`~92.40 MB`** | **100% Static `musl`** | **No** (`0%` Python, `0%` `glibc`) | **Yes** (`musl` Zsh `5.9` + static Rust/Go tools) | Headless |
 
 > **Lite vs. Python 3.15 Parity Rule:** `wOS Lite` and `wOS Python 3.15` share the exact same terminal look, Zsh theme (`jonathan`), plugins, `wos fetch` MOTD banner, `wos-tui`, and Rust CLI/TUI toolset. `wOS Python 3.15` adds **Python 3.15.3** (`glibc`, `pip`, `pytest`, `wos_sys`, `wos_runtime`) for Python workloads and `wisrovi/wprotect`-hardened AI microservices.
 

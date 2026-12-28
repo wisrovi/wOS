@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:17,408
+Mateo, estamos en la sesión SSH 2223 de wisrovi/wos:v0.1.0-python3.15 para ejecutar una auditoría QA completa antes de pasar este nodo a producción MLOps y Edge.
+
+2
+00:00:17,758 --> 00:00:30,502
+Empecemos inspeccionando /opt/wos/scripts/verify_wos.sh, la versión de CPython 3.15.3 compilada desde python.org y el estado de memoria con free -m.
+
+3
+00:00:30,852 --> 00:00:46,668
+El script sigue cuatro compuertas estrictas sin tolerar fallos: valida Python 3.15.3, ejecuta wos hw check y wos hw scan sobre crates/wos-sys compilado con maturin y PyO3, consulta wos status y dispara la suite completa de pytest.
+
+4
+00:00:47,018 --> 00:00:53,234
+Ejecutémoslo ahora mismo para observar cada verificación contra el hardware real del servidor en directo.

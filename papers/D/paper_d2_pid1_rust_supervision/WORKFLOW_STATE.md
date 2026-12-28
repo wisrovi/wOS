@@ -1,0 +1,5 @@
+PAPER_ID: paper_d2_pid1_rust_supervision
+TRACK: D
+STATUS: APPROVED
+ROUND: 1
+LAST_UPDATED: 2026-12-28

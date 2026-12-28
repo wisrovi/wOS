@@ -5,7 +5,7 @@ description: Experiencia de terminal híbrida inspirada en wAgents: Zsh jonathan
 
 # Skill: wOS Shell & `wAgents` TUI/CLI Suite
 
-Estandariza el entorno de consola en `wos-lite`, `wos-server` y `wos` Desktop.
+Estandariza el entorno de consola en `wos-lite`, `wos-python` y `wos` Desktop.
 
 ## 1. Stack de Shell
 - **Zsh** con Oh My Zsh podado: tema `jonathan`, `zsh-autosuggestions` y `zsh-syntax-highlighting`.
@@ -14,4 +14,4 @@ Estandariza el entorno de consola en `wos-lite`, `wos-server` y `wos` Desktop.
 
 ## 2. Herramientas TUI/CLI Incluidas
 - `zellij` (multiplexor de terminal), `bat`, `rg` (ripgrep), `fd`, `zoxide`, `btm` (bottom), `dust`, `gitui`, `xh`.
-- Editor en terminal: `microsoft/edit` en `wos-server`/`wos` (`glibc`), y `nano` estático (`musl`) con symlink `/usr/local/bin/edit` en `wos-lite`.
+- Editor en terminal: `microsoft/edit` en `wos-python`/`wos` (`glibc`), y `nano` estático (`musl`) con symlink `/usr/local/bin/edit` en `wos-lite`.

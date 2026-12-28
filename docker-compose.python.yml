@@ -1,11 +1,11 @@
 services:
-  wos-server:
+  wos-python:
     build:
       context: .
-      dockerfile: docker/Dockerfile.server
-    image: wisrovi/wos:v0.1.0-server-python3.15
-    container_name: wos-server
-    hostname: wos-server
+      dockerfile: docker/Dockerfile.python
+    image: wisrovi/wos:v0.1.0-python3.15
+    container_name: wos-python
+    hostname: wos-python
     restart: unless-stopped
     privileged: true
     network_mode: host
@@ -22,11 +22,11 @@ services:
       - /run/udev:/run/udev:ro
       - /lib/modules:/lib/modules:ro
       - ./profiles:/opt/wos/profiles:ro
-      - wos_server_state:/run/wos
+      - wos_python_state:/run/wos
       - wos_ssh:/root/.ssh
-      - wos_server_dropbear:/etc/dropbear
-      - wos_server_apps:/opt/wos/apps
-      - wos_server_pkg:/var/lib/wos-pkg
+      - wos_python_dropbear:/etc/dropbear
+      - wos_python_apps:/opt/wos/apps
+      - wos_python_pkg:/var/lib/wos-pkg
     deploy:
       resources:
         reservations:
@@ -36,8 +36,8 @@ services:
               capabilities: [gpu]
 
 volumes:
-  wos_server_state:
+  wos_python_state:
   wos_ssh:
-  wos_server_dropbear:
-  wos_server_apps:
-  wos_server_pkg:
+  wos_python_dropbear:
+  wos_python_apps:
+  wos_python_pkg:

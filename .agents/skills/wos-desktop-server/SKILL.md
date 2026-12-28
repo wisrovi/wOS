@@ -13,4 +13,4 @@ description: Servidor HTTP/API de escritorio embebido en Rust (crates/wos-deskto
 
 ## 2. Exclusión por Edición
 - Presente únicamente en **wOS Desktop** (`docker/Dockerfile`).
-- Excluido de **wOS Server Pro** y **wOS Lite**.
+- Excluido de **wOS Python 3.15** y **wOS Lite**.

@@ -1,7 +1,7 @@
 """Produce 15 live-recorded, narrated & conversational (>= 5 min each) marketing videos for wOS.
 
 - Videos 01-05: wOS Lite (SSH :2224 live pexpect + pyte ANSI terminal capture)
-- Videos 06-10: wOS Server Pro (SSH :2223 live pexpect + pyte ANSI terminal capture)
+- Videos 06-10: wOS Python 3.15 (SSH :2223 live pexpect + pyte ANSI terminal capture)
 - Videos 11-15: wOS Desktop (Playwright live Google Chrome interaction on :8899)
 """
 
@@ -297,7 +297,7 @@ def capture_ssh_scene_frames(port: int, commands: list[str], num_frames: int) ->
 def produce_terminal_video(spec: dict, workdir: Path) -> Path:
     audio_path, timeline = asyncio.run(synth_dialogue(spec, workdir))
     total_dur = timeline[-1]["end"] if timeline else 300.0
-    edition_label = "wOS Lite v0.1.0" if spec["edition"] == "lite" else "wOS Server Pro v0.1.0"
+    edition_label = "wOS Lite v0.1.0" if spec["edition"] == "lite" else "wOS Python 3.15 v0.1.0"
 
     # Group timeline by scene
     scene_ranges: dict[int, tuple[float, float]] = {}

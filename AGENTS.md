@@ -12,12 +12,12 @@
 | Edición | Dockerfile | Compose | Puerto SSH / Web | Stack Base |
 | :--- | :--- | :--- | :--- | :--- |
 | **wOS Desktop** | `docker/Dockerfile` | `docker-compose.yml` | SSH `:2222` · Web `:8899` | Rust + Python 3.15.3 (`PyO3`) + Zsh + 10 herramientas `wAgents` + Escritorio REA completo |
-| **wOS Server Pro** | `docker/Dockerfile.server` | `docker-compose.server.yml` | SSH `:2223` | Headless `glibc` + Python 3.15.3 (`PyO3`, `pip`, `pytest`, `wos_runtime`) + Zsh + 10 herramientas `wAgents` |
+| **wOS Python 3.15** | `docker/Dockerfile.python` | `docker-compose.python.yml` | SSH `:2223` | Headless `glibc` + Python 3.15.3 (`PyO3`, `pip`, `pytest`, `wos_runtime`) + Zsh + 10 herramientas `wAgents` |
 | **wOS Lite** | `docker/Dockerfile.lite` | `docker-compose.lite.yml` | SSH `:2224` | **100% estático `musl`** (`0% glibc`, `0% Python`) + BusyBox `1.37.0` + Dropbear + Zsh `5.9` estático + `nano`/`edit` + herramientas Rust `musl` |
 
-### Regla Canónica de Paridad (`wos-lite` vs `wos-server`)
-- **`wos-lite` y `wos-server` comparten exactamente la misma experiencia visual de terminal**: Zsh (`jonathan` + `zsh-autosuggestions` + `zsh-syntax-highlighting`), `wos-welcome.sh` (`wos fetch`), `wos-tui`, `wos`, `wos-pkg`, `wos-init` y utilidades TUI/CLI modernas.
-- **Única diferencia funcional:** `wos-server` añade **Python 3.15.3** y sus dependencias (`glibc`, `pip`, `pytest`, `wos_sys`, `wos_runtime`) para ejecutar aplicaciones Python y microservicios protegidos con `wisrovi/wprotect`.
+### Regla Canónica de Paridad (`wos-lite` vs `wos-python`)
+- **`wos-lite` y `wos-python` comparten exactamente la misma experiencia visual de terminal**: Zsh (`jonathan` + `zsh-autosuggestions` + `zsh-syntax-highlighting`), `wos-welcome.sh` (`wos fetch`), `wos-tui`, `wos`, `wos-pkg`, `wos-init` y utilidades TUI/CLI modernas.
+- **Única diferencia funcional:** `wos-python` añade **Python 3.15.3** y sus dependencias (`glibc`, `pip`, `pytest`, `wos_sys`, `wos_runtime`) para ejecutar aplicaciones Python y microservicios protegidos con `wisrovi/wprotect`.
 
 ---
 

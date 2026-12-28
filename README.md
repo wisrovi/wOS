@@ -5,14 +5,14 @@
 <h1 align="center">wOS — Binary Universe Operating System (Built From Scratch)</h1>
 
 <p align="center">
-  <strong>A 100% <code>FROM scratch</code> Linux Operating System engineered in Rust &amp; Python 3.15.3 across three editions (Desktop, Server Pro, and Static <code>musl</code> Lite) for Real Hardware Discovery, MLOps, Embedded IoT, and Autonomous AI Agents.</strong>
+  <strong>A 100% <code>FROM scratch</code> Linux Operating System engineered in Rust &amp; Python 3.15.3 across three editions (Desktop, Python 3.15, and Static <code>musl</code> Lite) for Real Hardware Discovery, MLOps, Embedded IoT, and Autonomous AI Agents.</strong>
 </p>
 
 <p align="center">
   <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/Rust-1.85+-000000?style=for-the-badge&logo=rust" alt="Rust" /></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.15.3-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.15.3" /></a>
   <a href="docker/Dockerfile"><img src="https://img.shields.io/badge/Base-FROM%20scratch-f97316?style=for-the-badge" alt="FROM scratch" /></a>
-  <a href="docker/Dockerfile.lite"><img src="https://img.shields.io/badge/Editions-Desktop%20%7C%20Server%20%7C%20Lite-6366f1?style=for-the-badge" alt="Three Editions" /></a>
+  <a href="docker/Dockerfile.lite"><img src="https://img.shields.io/badge/Editions-Desktop%20%7C%20Python%203.15%20%7C%20Lite-6366f1?style=for-the-badge" alt="Three Editions" /></a>
   <a href="crates/wos-init/README.md"><img src="https://img.shields.io/badge/SSH-Dropbear%20:2222--2224-10b981?style=for-the-badge" alt="Dropbear SSH" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge" alt="MIT License" /></a>
 </p>
@@ -31,7 +31,7 @@
 - [`wos-pkg` Package Manager & Ecosystem Profiles](#wos-pkg-package-manager--ecosystem-profiles)
 - [AI Workload Hardening (`wisrovi/wprotect` Integration)](#ai-workload-hardening-wisroviwprotect-integration)
 - [Visual Tour (Annotated Live Screenshots)](#visual-tour-annotated-live-screenshots)
-- [Quickstart (Desktop, Server Pro & Lite)](#quickstart-desktop-server-pro--nano)
+- [Quickstart (Desktop, Python 3.15 & Lite)](#quickstart-desktop-server-pro--nano)
 - [Bare-Metal ISO & QEMU Boot](#bare-metal-iso--qemu-boot)
 - [Security, QA & Verification](#security-qa--verification)
 - [Agentic Skills & `AGENTS.md`](#agentic-skills--agentsmd)
@@ -47,7 +47,7 @@
 ### Core Engineering Principles
 - **Zero Legacy Distribution Bloat:** No `apt`, `dpkg`, or `systemd`. Every runtime layer starts from a 0-byte `scratch` image populated exclusively with binaries compiled from upstream sources (**BusyBox 1.37.0**, **Zsh 5.9**, **Dropbear SSH 2024.86**, **GNU nano 8.3**, **Python 3.15.3** where applicable, and **8 Rust crates**).
 - **Deterministic Hardware Truth:** `wos-hw` reads `/sys`, `/proc`, `/dev`, ALSA, NICs, and `nvidia-smi` directly so operators and AI agents always observe real host hardware — never mocked or simulated telemetry.
-- **Identical Terminal UX Across Editions:** Both headless editions (`wOS Lite` and `wOS Server Pro`) deliver the exact same modern Zsh + `wos fetch` + `wos-tui` + Rust CLI/TUI experience; **Python 3.15.3** (and its `glibc`/`PyO3` runtime dependencies) is the sole functional differentiator between `Lite` and `Server Pro`.
+- **Identical Terminal UX Across Editions:** Both headless editions (`wOS Lite` and `wOS Python 3.15`) deliver the exact same modern Zsh + `wos fetch` + `wos-tui` + Rust CLI/TUI experience; **Python 3.15.3** (and its `glibc`/`PyO3` runtime dependencies) is the sole functional differentiator between `Lite` and `Python 3.15`.
 - **Agent-Native by Design:** Ships with a native **Model Context Protocol (`wos-mcp`)** JSON-RPC server, per-boot cryptographic CSRF tokens (`X-WOS-Token`), strict path-traversal confinement, and `20` domain skills in `.agents/skills/`.
 
 ---
@@ -57,10 +57,10 @@
 | Edition | Dockerfile | Compose File | Ports | Docker Size | `rootfs.cpio.gz` | Est. Bootable ISO (`+ ~17 MB` kernel) | C Runtime | Python 3.15.3 | Terminal UX | Desktop GUI (`:8899`) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **wOS Desktop** | [`docker/Dockerfile`](docker/Dockerfile) | [`docker-compose.yml`](docker-compose.yml) | SSH `:2222` · Web `:8899` | `1.34 GB` | `398.66 MB` | **`~415.66 MB`** | `glibc` | **Yes** (`PyO3`, `pip`, `pytest`) | **Yes** | **Yes** (10 REA Apps) |
-| **wOS Server Pro** | [`docker/Dockerfile.server`](docker/Dockerfile.server) | [`docker-compose.server.yml`](docker-compose.server.yml) | SSH `:2223` | `386 MB` | `106.05 MB` | **`~123.05 MB`** | `glibc` | **Yes** (`PyO3`, `pip`, `pytest`) | **Yes** | Headless |
+| **wOS Python 3.15** | [`docker/Dockerfile.python`](docker/Dockerfile.python) | [`docker-compose.python.yml`](docker-compose.python.yml) | SSH `:2223` | `386 MB` | `106.05 MB` | **`~123.05 MB`** | `glibc` | **Yes** (`PyO3`, `pip`, `pytest`) | **Yes** | Headless |
 | **wOS Lite** | [`docker/Dockerfile.lite`](docker/Dockerfile.lite) | [`docker-compose.lite.yml`](docker/compose.lite.yml) | SSH `:2224` | `268 MB` | `75.40 MB` | **`~92.40 MB`** | **100% Static `musl`** | **No** (`0%` Python, `0%` `glibc`) | **Yes** (`musl` Zsh `5.9` + static Rust/Go tools) | Headless |
 
-> **Lite vs. Server Pro Parity Rule:** `wOS Lite` and `wOS Server Pro` share the exact same terminal look, Zsh theme (`jonathan`), plugins, `wos fetch` MOTD banner, `wos-tui`, and Rust CLI/TUI toolset. `wOS Server Pro` adds **Python 3.15.3** (`glibc`, `pip`, `pytest`, `wos_sys`, `wos_runtime`) for Python workloads and `wisrovi/wprotect`-hardened AI microservices.
+> **Lite vs. Python 3.15 Parity Rule:** `wOS Lite` and `wOS Python 3.15` share the exact same terminal look, Zsh theme (`jonathan`), plugins, `wos fetch` MOTD banner, `wos-tui`, and Rust CLI/TUI toolset. `wOS Python 3.15` adds **Python 3.15.3** (`glibc`, `pip`, `pytest`, `wos_sys`, `wos_runtime`) for Python workloads and `wisrovi/wprotect`-hardened AI microservices.
 
 ---
 
@@ -124,10 +124,10 @@ Every application in **wOS Desktop** was designed through **REA (Reverse Enginee
 
 ## Hybrid Terminal & `wAgents` TUI/CLI Experience
 
-Inspired by [`wisrovi/wAgents`](https://github.com/wisrovi/wAgents), **wOS** ships a modern, keyboard-centric SSH & console environment across **Desktop**, **Server Pro**, and **Nano**:
+Inspired by [`wisrovi/wAgents`](https://github.com/wisrovi/wAgents), **wOS** ships a modern, keyboard-centric SSH & console environment across **Desktop**, **Python 3.15**, and **Nano**:
 
 - **Shell & Prompt:** **Zsh 5.9** with pruned Oh My Zsh (`jonathan` theme), `zsh-autosuggestions`, `zsh-syntax-highlighting`, and `zoxide` smart directory jumping.
-- **Terminal Multiplexer & Editor:** `zellij` (workspace tiling) + `microsoft/edit` (on `Server Pro` / `Desktop`) or static `musl` `nano` aliased as `edit` (on `Nano`).
+- **Terminal Multiplexer & Editor:** `zellij` (workspace tiling) + `microsoft/edit` (on `Python 3.15` / `Desktop`) or static `musl` `nano` aliased as `edit` (on `Nano`).
 - **Modern Rust/Go CLI Suite (with transparent Ubuntu aliases in interactive Zsh):**
   - `ls` / `ll` / `la` / `tree` → `eza` (icons, colors, Git status, tree view)
   - `cat` → `bat` (syntax-highlighted pager)
@@ -173,7 +173,7 @@ Run `wos-tui` over SSH or in any terminal for a zero-GUI interactive dashboard:
 
 ## AI Workload Hardening (`wisrovi/wprotect` Integration)
 
-On **wOS Server Pro** (which includes shared **Python 3.15.3**), complex AI microservices can be hardened using [`wisrovi/wprotect`](https://github.com/wisrovi/wprotect):
+On **wOS Python 3.15** (which includes shared **Python 3.15.3**), complex AI microservices can be hardened using [`wisrovi/wprotect`](https://github.com/wisrovi/wprotect):
 - **Selective Native Compilation:** Compiles proprietary Python business logic to stripped Linux `.so` extensions via `Nuitka --module` while sharing a single system Python 3.15.3 runtime.
 - **O(1)-RAM Model Confidentiality:** Encrypts multi-GB model weights (`.onnx`, `.pt`, `.safetensors`, `.trt`, `.engine`) with streaming `AES-256-GCM` (`WENC\x02`) and decrypts them strictly in kernel RAM via `os.memfd_create` (`/proc/self/fd/<fd>`) — never touching disk or `/tmp`.
 - **Zero-Trust Execution:** Enforces `Ed25519` manifest signatures, `RLIMIT_CORE=(0, 0)`, and `prctl(PR_SET_DUMPABLE, 0)` anti-dump protection.
@@ -204,7 +204,7 @@ On **wOS Server Pro** (which includes shared **Python 3.15.3**), complex AI micr
 
 ---
 
-## Quickstart (Desktop, Server Pro & Lite)
+## Quickstart (Desktop, Python 3.15 & Lite)
 
 ### 1. Clone & Boot Your Chosen Edition
 ```bash
@@ -214,8 +214,8 @@ cd wOS
 # Option A: Full wOS Desktop (SSH :2222 + Web Desktop :8899)
 docker compose up -d --build
 
-# Option B: Headless wOS Server Pro with Python 3.15.3 (SSH :2223)
-docker compose -f docker-compose.server.yml up -d --build
+# Option B: Headless wOS Python 3.15 with Python 3.15.3 (SSH :2223)
+docker compose -f docker-compose.python.yml up -d --build
 
 # Option C: Ultra-Minimal Static musl wOS Lite without Python (SSH :2224)
 docker compose -f docker-compose.lite.yml up -d --build
@@ -223,11 +223,11 @@ docker compose -f docker-compose.lite.yml up -d --build
 
 ### 2. Authorize SSH & Connect
 ```bash
-# Authorize your public key (example for wOS Desktop on :2222; use -f docker-compose.server.yml / .nano.yml for Server/Lite)
+# Authorize your public key (example for wOS Desktop on :2222; use -f docker-compose.python.yml / .nano.yml for Server/Lite)
 docker compose exec -T wos sh -c "mkdir -p /root/.ssh && cat > /root/.ssh/authorized_keys && chmod 600 /root/.ssh/authorized_keys" < ~/.ssh/id_rsa.pub
 
 ssh -p 2222 root@localhost   # wOS Desktop
-ssh -p 2223 root@localhost   # wOS Server Pro
+ssh -p 2223 root@localhost   # wOS Python 3.15
 ssh -p 2224 root@localhost   # wOS Lite
 ```
 
@@ -266,11 +266,11 @@ cd baremetal
   # wOS Desktop (15 passed)
   docker compose exec -T wos /opt/wos/scripts/verify_wos.sh
 
-  # wOS Server Pro (13 passed, 2 desktop-specific skipped)
-  docker compose -f docker-compose.server.yml exec -T wos-server /opt/wos/scripts/verify_wos.sh
+  # wOS Python 3.15 (13 passed, 2 desktop-specific skipped)
+  docker compose -f docker-compose.python.yml exec -T wos-python /opt/wos/scripts/verify_wos.sh
 
-  # Compressed rootfs size measurement (example: wOS Server Pro ~90.56 MB rootfs.cpio.gz / ~107.56 MB ISO)
-  CID=$(docker create wisrovi/wos:v0.1.0-server-python3.15)
+  # Compressed rootfs size measurement (example: wOS Python 3.15 ~90.56 MB rootfs.cpio.gz / ~107.56 MB ISO)
+  CID=$(docker create wisrovi/wos:v0.1.0-python3.15)
   docker export "$CID" | gzip -9 | wc -c
   docker rm "$CID" >/dev/null
   ```
@@ -280,7 +280,7 @@ cd baremetal
 ## Agentic Skills & `AGENTS.md`
 
 - [`AGENTS.md`](AGENTS.md): Canonical architecture, edition parity rules, crate boundaries, and non-negotiable engineering constraints.
-- [`.agents/skills/`](.agents/skills): **20 specialized operational skills** covering `wos-architecture`, `wos-init-pid1`, `wos-hw-telemetry`, `wos-cli-fetch`, `wos-tui-ratatui`, `wos-pkg-manager`, `wos-desktop-server`, `wos-browser-engine`, `wos-editions-lite-server`, `wos-shell-wagents`, `wos-rea-dolphin-files`, `wos-rea-terminator`, `wos-rea-brave-browser`, `wos-rea-productivity-apps`, `wos-rea-system-ux`, `wos-wprotect-integration`, `wos-baremetal-iso`, `wos-profiles-ecosystem`, `wos-qa-verification`, and `wos-git-marketing-sync`.
+- [`.agents/skills/`](.agents/skills): **20 specialized operational skills** covering `wos-architecture`, `wos-init-pid1`, `wos-hw-telemetry`, `wos-cli-fetch`, `wos-tui-ratatui`, `wos-pkg-manager`, `wos-desktop-server`, `wos-browser-engine`, `wos-editions-lite-python`, `wos-shell-wagents`, `wos-rea-dolphin-files`, `wos-rea-terminator`, `wos-rea-brave-browser`, `wos-rea-productivity-apps`, `wos-rea-system-ux`, `wos-wprotect-integration`, `wos-baremetal-iso`, `wos-profiles-ecosystem`, `wos-qa-verification`, and `wos-git-marketing-sync`.
 
 ---
 
@@ -289,7 +289,7 @@ cd baremetal
 | Path | Description |
 | :--- | :--- |
 | [`crates/`](crates/README.md) | 8 Rust crates (`wos-hw`, `wos-sys`, `wos-init`, `wos-cli`, `wos-tui`, `wos-desktop`, `wos-browser`, `wos-pkg`) |
-| [`docker/`](docker/README.md) | Three `FROM scratch` Dockerfiles (`Dockerfile`, `Dockerfile.server`, `Dockerfile.lite`) |
+| [`docker/`](docker/README.md) | Three `FROM scratch` Dockerfiles (`Dockerfile`, `Dockerfile.python`, `Dockerfile.lite`) |
 | [`python/`](python/README.md) | Python 3.15.3 `wos_runtime`, `wos-mcp` server, and embedded desktop assets in `static/` |
 | [`profiles/`](profiles/README.md) | Declarative TOML workload profiles (`suite-wisrovi`, `neuralforge-mlops`, `process-audio`, `esp32-aura-iot`, `data-fabric`) |
 | [`baremetal/`](baremetal/README.md) | Bootable UEFI/BIOS ISO builder (`Linux + GRUB + initramfs + QEMU`) |

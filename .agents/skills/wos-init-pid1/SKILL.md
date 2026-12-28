@@ -5,7 +5,7 @@ description: Estándar de wos-init (PID 1 en Rust), montaje de filesystems virtu
 
 # Skill: wOS Init (PID 1 en Rust)
 
-`crates/wos-init` actúa como proceso `PID 1` dentro de las imágenes `FROM scratch` de wOS (`wos-lite`, `wos-server`, `wos`).
+`crates/wos-init` actúa como proceso `PID 1` dentro de las imágenes `FROM scratch` de wOS (`wos-lite`, `wos-python`, `wos`).
 
 ## 1. Responsabilidades de Arranque
 1. Montar `/proc`, `/sys`, `/dev`, `/dev/pts`, `/run` y `/tmp` cuando corresponda en entorno baremetal/contenedor.

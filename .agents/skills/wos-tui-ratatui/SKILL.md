@@ -5,7 +5,7 @@ description: Estándar de la TUI nativa de wOS en crates/wos-tui (ratatui 0.26.3
 
 # Skill: wOS TUI (`crates/wos-tui`)
 
-Interfaz de terminal interactiva multiplataforma para `wos-lite`, `wos-server` y `wos` Desktop.
+Interfaz de terminal interactiva multiplataforma para `wos-lite`, `wos-python` y `wos` Desktop.
 
 ## 1. Restricción Crítica de Versiones
 - En `crates/wos-tui/Cargo.toml`, mantener fijadas:

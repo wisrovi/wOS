@@ -1,5 +1,5 @@
 # =============================================================================
-# wOS Server Edition — 100% Built-From-Scratch Headless OS (FROM scratch)
+# wOS Python Edition — 100% Built-From-Scratch Headless OS (FROM scratch)
 # Zero Ubuntu, Zero Debian, Zero Alpine, Zero GUI, Zero Web Desktop.
 # Compiled from upstream sources: Linux BusyBox + Zsh (jonathan) + Python 3.15.3 + Rust
 # Author: William Steve Rodriguez Villamizar (Wisrovi)
@@ -174,15 +174,15 @@ RUN git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git /rootfs/root/.oh-
     && find /rootfs/root/.oh-my-zsh/plugins -mindepth 1 -maxdepth 1 ! -name 'git' -exec rm -rf {} + \
     && printf '\nexport PATH="/usr/local/bin:/usr/bin:/bin:/sbin:/usr/sbin"\nexport LD_LIBRARY_PATH="/usr/local/lib:/lib:/lib/x86_64-linux-gnu:/usr/lib:/usr/lib/x86_64-linux-gnu"\nalias ls="eza --icons=auto --group-directories-first"\nalias ll="eza -lah --icons=auto --group-directories-first --git"\nalias la="eza -a --icons=auto --group-directories-first"\nalias tree="eza --tree --icons=auto"\nalias cat="bat --paging=never"\nalias top="btm"\nalias htop="btm"\nalias df="duf"\nalias du="dust"\nalias grep="rg"\nalias jq="jaq"\nalias ping="gping"\nalias nano="edit"\nalias files="broot"\nalias panel="wos-tui"\nalias split="zellij"\nalias help="wos help"\nalias cheat="wos help"\neval "$(fzf --zsh)" 2>/dev/null || true\neval "$(zoxide init zsh)"\n[ -t 1 ] && sh /opt/wos/scripts/wos-welcome.sh\n' >> /rootfs/root/.zshrc
 
-# 7. Populate minimal /etc identity (wOS Server) & CA certs
-RUN printf 'NAME="wOS Server"\nVERSION="0.1.0"\nID=wos-server\nVERSION_ID="0.1.0"\nPRETTY_NAME="wOS Server 0.1.0 (Headless From Scratch)"\nHOME_URL="https://wisrovi.dev"\n' > /rootfs/etc/os-release \
+# 7. Populate minimal /etc identity (wOS Python) & CA certs
+RUN printf 'NAME="wOS Python"\nVERSION="0.1.0"\nID=wos-python\nVERSION_ID="0.1.0"\nPRETTY_NAME="wOS Python 0.1.0 (Headless From Scratch)"\nHOME_URL="https://wisrovi.dev"\n' > /rootfs/etc/os-release \
     && printf 'root:x:0:0:Wisrovi Root:/root:/usr/bin/zsh\n' > /rootfs/etc/passwd \
     && printf 'root:*:19000:0:99999:7:::\n' > /rootfs/etc/shadow \
     && chmod 600 /rootfs/etc/shadow \
     && printf 'root:x:0:\n' > /rootfs/etc/group \
     && printf '/usr/bin/zsh\n/bin/sh\n/bin/ash\n' > /rootfs/etc/shells \
     && printf 'hosts: files dns\n' > /rootfs/etc/nsswitch.conf \
-    && printf '127.0.0.1 localhost wos-server\n' > /rootfs/etc/hosts \
+    && printf '127.0.0.1 localhost wos-python\n' > /rootfs/etc/hosts \
     && printf 'export PATH="/usr/local/bin:/usr/bin:/bin:/sbin:/usr/sbin"\nexport LD_LIBRARY_PATH="/usr/local/lib:/lib:/lib/x86_64-linux-gnu:/usr/lib:/usr/lib/x86_64-linux-gnu"\nexport WOS_PROFILES_DIR="/opt/wos/profiles"\nexport WOS_STATE_DIR="/run/wos"\nexport WOS_VERSION="0.1.0"\nexport WOS_HEADLESS="1"\n' > /rootfs/etc/zshenv \
     && cp /rootfs/etc/zshenv /rootfs/etc/profile \
     && mkdir -p /rootfs/etc/ssl/certs /rootfs/etc/dropbear /rootfs/root/.ssh /rootfs/lib/terminfo /rootfs/usr/share/terminfo \
@@ -247,11 +247,11 @@ RUN set -e; \
     find /rootfs/usr/local/lib /rootfs/usr/lib /rootfs/lib -name "*.so*" -type f -exec strip --strip-unneeded {} + 2>/dev/null || true
 
 # -----------------------------------------------------------------------------
-# Stage 2: Pure FROM scratch wOS Server Image (Headless)
+# Stage 2: Pure FROM scratch wOS Python Image (Headless)
 # -----------------------------------------------------------------------------
-FROM scratch AS wos-server-runtime
+FROM scratch AS wos-python-runtime
 
-LABEL org.opencontainers.image.title="wOS Server" \
+LABEL org.opencontainers.image.title="wOS Python" \
       org.opencontainers.image.description="100% Built-From-Scratch Headless Server OS (Rust PID 1 + Python 3.15.3 + Zsh jonathan + Dropbear SSH)" \
       org.opencontainers.image.authors="William Steve Rodriguez Villamizar <wisrovi.rodriguez@gmail.com>" \
       org.opencontainers.image.version="0.1.0"

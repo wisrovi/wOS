@@ -15,5 +15,5 @@ Provee detección de hardware real sin datos simulados para CLI, TUI, Desktop y 
 - **Audio & IoT:** tarjetas ALSA (`/proc/asound`) y dispositivos USB/ESP32 en `/dev/ttyUSB*` / `/dev/ttyACM*`.
 
 ## 2. Bindings Python (`crates/wos-sys`)
-- Compilado con `maturin build --release -m crates/wos-sys/Cargo.toml` en `wos-server` y `wos` Desktop.
+- Compilado con `maturin build --release -m crates/wos-sys/Cargo.toml` en `wos-python` y `wos` Desktop.
 - Prohibido compilar `wos-sys` en `wos-lite` (sin Python).

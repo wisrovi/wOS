@@ -197,7 +197,7 @@ pub fn install_package(name: &str) -> Result<String, String> {
     if spec.source_type == "git" {
         if !Path::new("/usr/bin/git").exists() {
             let _ = fs::remove_dir_all(&app_dir);
-            return Err("git is not installed in this edition (e.g. wOS Lite). Use wOS Server or Desktop to install git packages.".to_string());
+            return Err("git is not installed in this edition (e.g. wOS Lite). Use wOS Python or Desktop to install git packages.".to_string());
         }
         let out = Command::new("/usr/bin/git")
             .env("GIT_TERMINAL_PROMPT", "0")
@@ -232,7 +232,7 @@ pub fn install_package(name: &str) -> Result<String, String> {
     } else if spec.source_type == "pip" {
         if !Path::new("/usr/local/bin/pip3").exists() && !Path::new("/usr/bin/pip3").exists() {
             let _ = fs::remove_dir_all(&app_dir);
-            return Err("pip3 is not installed in this edition (e.g. wOS Lite). Use wOS Server or Desktop to install Python packages.".to_string());
+            return Err("pip3 is not installed in this edition (e.g. wOS Lite). Use wOS Python or Desktop to install Python packages.".to_string());
         }
         let pkgs: Vec<&str> = spec.source.split_whitespace().collect();
         let mut args = vec!["install", "--no-cache-dir"];

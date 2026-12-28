@@ -6,14 +6,14 @@
     <title>wOS v0.1.0 | Binary Universe Operating System (FROM scratch)</title>
 
     <!-- SEO & Meta Tags -->
-    <meta name="description" content="wOS v0.1.0: A 100% FROM scratch Linux Operating System engineered in Rust & Python 3.15.3 across three editions (Desktop, Server Pro, and Static musl Lite) for Real Hardware Discovery, MLOps, Embedded IoT, and Autonomous AI Agents.">
+    <meta name="description" content="wOS v0.1.0: A 100% FROM scratch Linux Operating System engineered in Rust & Python 3.15.3 across three editions (Desktop, Python 3.15, and Static musl Lite) for Real Hardware Discovery, MLOps, Embedded IoT, and Autonomous AI Agents.">
     <meta name="keywords" content="wOS, Rust OS, FROM scratch, Linux, Python 3.15.3, PyO3, musl, Docker, Bare-Metal ISO, FastMCP, wisrovi">
     <meta name="author" content="William Steve Rodriguez Villamizar (Wisrovi)">
     <meta name="robots" content="index, follow">
 
     <!-- Open Graph -->
     <meta property="og:title" content="wOS v0.1.0 — Binary Universe Operating System">
-    <meta property="og:description" content="100% FROM scratch Linux OS in Rust & Python 3.15.3. Three editions: Lite (~92.40 MB ISO), Server Pro (~123.05 MB ISO), Desktop (~415.66 MB ISO).">
+    <meta property="og:description" content="100% FROM scratch Linux OS in Rust & Python 3.15.3. Three editions: Lite (~92.40 MB ISO), Python 3.15 (~123.05 MB ISO), Desktop (~415.66 MB ISO).">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://wisrovi.github.io/wOS/">
     <meta property="og:image" content="assets/01_desktop_annotated.png">
@@ -1024,14 +1024,14 @@
                     </ul>
                 </div>
 
-                <!-- Server Pro -->
+                <!-- Python 3.15 -->
                 <div class="edition-card featured">
                     <div class="edition-top">
                         <div class="card-icon"><i class="fas fa-server"></i></div>
                         <span class="edition-badge" data-i18n="ed_server_badge">AI & MLOps Ready</span>
                     </div>
-                    <h3>wOS Server Pro</h3>
-                    <div class="edition-image-tag">wisrovi/wos:v0.1.0-server-python3.15 · SSH :2223</div>
+                    <h3>wOS Python 3.15</h3>
+                    <div class="edition-image-tag">wisrovi/wos:v0.1.0-python3.15 · SSH :2223</div>
                     <div class="edition-metrics">
                         <div class="metric-box"><strong>386 MB</strong><span data-i18n="metric_docker">Docker</span></div>
                         <div class="metric-box"><strong>106.05 MB</strong><span>rootfs.cpio.gz</span></div>
@@ -1059,7 +1059,7 @@
                         <div class="metric-box"><strong>~415.66 MB</strong><span data-i18n="metric_iso">Est. ISO</span></div>
                     </div>
                     <ul class="edition-list">
-                        <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_dsk_1">Server Pro + full Rust Web Desktop (:8899)</span></li>
+                        <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_dsk_1">Python 3.15 + full Rust Web Desktop (:8899)</span></li>
                         <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_dsk_2">10 REA-engineered apps (Dolphin, Terminator, Brave...)</span></li>
                         <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_dsk_3">Per-boot X-WOS-Token CSRF & path confinement</span></li>
                         <li><i class="fas fa-check-circle"></i> <span data-i18n="ed_dsk_4">Visual wOS Store (wos-pkg) & live HW telemetry</span></li>
@@ -1103,8 +1103,8 @@ git clone https://github.com/wisrovi/wOS.git && cd wOS
 <span class="code-comment"># Option A: Full wOS Desktop (SSH :2222 + Web Desktop :8899)</span>
 <span class="code-cmd">docker compose up -d</span>
 
-<span class="code-comment"># Option B: Headless wOS Server Pro with Python 3.15.3 (SSH :2223)</span>
-<span class="code-cmd">docker compose -f docker-compose.server.yml up -d</span>
+<span class="code-comment"># Option B: Headless wOS Python 3.15 with Python 3.15.3 (SSH :2223)</span>
+<span class="code-cmd">docker compose -f docker-compose.python.yml up -d</span>
 
 <span class="code-comment"># Option C: Ultra-Minimal Static musl wOS Lite (SSH :2224)</span>
 <span class="code-cmd">docker compose -f docker-compose.lite.yml up -d</span></div>
@@ -1119,12 +1119,12 @@ git clone https://github.com/wisrovi/wOS.git && cd wOS
                         </div>
                         <div class="code-body" id="code-pull"><span class="code-comment"># Pull official v0.1.0 images from Docker Hub</span>
 <span class="code-cmd">docker pull wisrovi/wos:v0.1.0-lite</span>
-<span class="code-cmd">docker pull wisrovi/wos:v0.1.0-server-python3.15</span>
+<span class="code-cmd">docker pull wisrovi/wos:v0.1.0-python3.15</span>
 <span class="code-cmd">docker pull wisrovi/wos:v0.1.0-desktop</span>
 
 <span class="code-comment"># Connect via Dropbear SSH</span>
 ssh -p 2224 root@localhost   <span class="code-comment"># Lite (musl)</span>
-ssh -p 2223 root@localhost   <span class="code-comment"># Server Pro (Python 3.15.3)</span>
+ssh -p 2223 root@localhost   <span class="code-comment"># Python 3.15 (Python 3.15.3)</span>
 ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)</span></div>
                     </div>
                 </div>
@@ -1289,7 +1289,7 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
             <div class="section-header">
                 <span class="section-eyebrow gradient-text" data-i18n="term_eyebrow">Hybrid Zsh 5.9 Experience</span>
                 <h2><span data-i18n="term_title_1">Ubuntu → wOS</span> <span class="gradient-text" data-i18n="term_title_2">Transparent Terminal</span></h2>
-                <p data-i18n="term_subtitle">Type familiar Linux muscle-memory commands and automatically get modern Rust & Go tools across Desktop, Server Pro, and Lite.</p>
+                <p data-i18n="term_subtitle">Type familiar Linux muscle-memory commands and automatically get modern Rust & Go tools across Desktop, Python 3.15, and Lite.</p>
             </div>
 
             <div class="terminal-grid">
@@ -1365,7 +1365,7 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
             <div class="tabs-bar" style="justify-content: center; border-bottom: none;">
                 <button class="tab-btn active" onclick="filterVideos('all', this)" data-i18n="vf_all">All (15)</button>
                 <button class="tab-btn" onclick="filterVideos('lite', this)" data-i18n="vf_lite">wOS Lite (5)</button>
-                <button class="tab-btn" onclick="filterVideos('server', this)" data-i18n="vf_server">wOS Server (5)</button>
+                <button class="tab-btn" onclick="filterVideos('server', this)" data-i18n="vf_server">wOS Python (5)</button>
                 <button class="tab-btn" onclick="filterVideos('desktop', this)" data-i18n="vf_desktop">wOS Desktop (5)</button>
             </div>
 
@@ -1403,7 +1403,7 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
 
                 <div class="video-card" data-series="server">
                     <div class="video-meta"><span>SERVER · #06 · SOLO</span><span>5.63 m · 4.64 MB</span></div>
-                    <h3 data-i18n="v6_t">wOS Server Pro: Lite + Python 3.15.3</h3>
+                    <h3 data-i18n="v6_t">wOS Python 3.15: Lite + Python 3.15.3</h3>
                     <p data-i18n="v6_d">123.05 MB ISO combining identical Zsh terminal parity with compiled Python 3.15.3.</p>
                     <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/06_Server_Lite_Mas_Python315.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
                 </div>
@@ -1415,7 +1415,7 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 </div>
                 <div class="video-card" data-series="server">
                     <div class="video-meta"><span>SERVER · #08 · SOLO</span><span>5.41 m · 4.16 MB</span></div>
-                    <h3 data-i18n="v8_t">wprotect AI Hardening on wOS Server</h3>
+                    <h3 data-i18n="v8_t">wprotect AI Hardening on wOS Python</h3>
                     <p data-i18n="v8_d">Nuitka .so compilation, AES-256-GCM weights, memfd_create, and Ed25519 verification.</p>
                     <a class="video-link" target="_blank" href="https://github.com/wisrovi/wOS/blob/main/media/marketing/08_Server_wprotect_IA_Segura.mp4"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch on GitHub</span></a>
                 </div>
@@ -1500,7 +1500,7 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                     <h4 data-i18n="footer_ed">Editions</h4>
                     <ul>
                         <li><a href="#editions">wOS Lite (:2224)</a></li>
-                        <li><a href="#editions">wOS Server Pro (:2223)</a></li>
+                        <li><a href="#editions">wOS Python 3.15 (:2223)</a></li>
                         <li><a href="#editions">wOS Desktop (:2222 / :8899)</a></li>
                     </ul>
                 </div>
@@ -1576,7 +1576,7 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 ed_srv_2: "Native PyO3 wos_sys hardware bridge",
                 ed_srv_3: "wisrovi/wprotect-ready (AES-256-GCM + memfd)",
                 ed_srv_4: "FastMCP wos-mcp & Wisrovi Suite profiles",
-                ed_dsk_1: "Server Pro + full Rust Web Desktop (:8899)",
+                ed_dsk_1: "Python 3.15 + full Rust Web Desktop (:8899)",
                 ed_dsk_2: "10 REA-engineered apps (Dolphin, Terminator, Brave...)",
                 ed_dsk_3: "Per-boot X-WOS-Token CSRF & path confinement",
                 ed_dsk_4: "Visual wOS Store (wos-pkg) & live HW telemetry",
@@ -1617,7 +1617,7 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 term_eyebrow: "Hybrid Zsh 5.9 Experience",
                 term_title_1: "Ubuntu → wOS",
                 term_title_2: "Transparent Terminal",
-                term_subtitle: "Type familiar Linux muscle-memory commands and automatically get modern Rust & Go tools across Desktop, Server Pro, and Lite.",
+                term_subtitle: "Type familiar Linux muscle-memory commands and automatically get modern Rust & Go tools across Desktop, Python 3.15, and Lite.",
                 t_ls: "Icons, colors, Git status & tree view",
                 t_cat: "Syntax-highlighted pager & line numbers",
                 t_top: "Real-time CPU, RAM, disk & net monitor",
@@ -1647,10 +1647,10 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 vid_eyebrow: "Narrated Demos",
                 vid_title_1: "Marketing",
                 vid_title_2: "Video Showcase",
-                vid_subtitle: "15 live-recorded H.264/AAC demos (>5 min each) across wOS Lite, wOS Server Pro, and wOS Desktop — including 6 Male+Female dialogues.",
+                vid_subtitle: "15 live-recorded H.264/AAC demos (>5 min each) across wOS Lite, wOS Python 3.15, and wOS Desktop — including 6 Male+Female dialogues.",
                 vf_all: "All (15)",
                 vf_lite: "wOS Lite (5)",
-                vf_server: "wOS Server (5)",
+                vf_server: "wOS Python (5)",
                 vf_desktop: "wOS Desktop (5)",
                 watch_gh: "Watch on GitHub",
                 v1_t: "wOS Lite: Pure Static musl Architecture",
@@ -1663,11 +1663,11 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 v4_d: "Male & female engineers debating wOS Lite vs bloated distros with live wos-hw JSON.",
                 v5_t: "From Zero to Production Over SSH :2224",
                 v5_d: "Interactive dialogue running zoxide, fd + rg, duf + dust, and wos-browser.",
-                v6_t: "wOS Server Pro: Lite + Python 3.15.3",
+                v6_t: "wOS Python 3.15: Lite + Python 3.15.3",
                 v6_d: "123.05 MB ISO combining identical Zsh terminal parity with compiled Python 3.15.3.",
                 v7_t: "PyO3 Hardware Bridge & wos-mcp",
                 v7_d: "Exposing real GPU, ESP32, ALSA, and NIC telemetry via wos_sys and FastMCP.",
-                v8_t: "wprotect AI Hardening on wOS Server",
+                v8_t: "wprotect AI Hardening on wOS Python",
                 v8_d: "Nuitka .so compilation, AES-256-GCM weights, memfd_create, and Ed25519 verification.",
                 v9_t: "MLOps & Edge Clusters Dialogue",
                 v9_d: "Male MLOps engineer & female security lead running live wos_sys and GPU checks.",
@@ -1728,7 +1728,7 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 ed_srv_2: "Puente nativo PyO3 wos_sys de hardware",
                 ed_srv_3: "Listo para wisrovi/wprotect (AES-256-GCM + memfd)",
                 ed_srv_4: "FastMCP wos-mcp y perfiles de la Suite Wisrovi",
-                ed_dsk_1: "Server Pro + Escritorio Web en Rust (:8899)",
+                ed_dsk_1: "Python 3.15 + Escritorio Web en Rust (:8899)",
                 ed_dsk_2: "10 apps con ingeniería REA (Dolphin, Terminator, Brave...)",
                 ed_dsk_3: "Token CSRF X-WOS-Token por arranque y confinamiento de rutas",
                 ed_dsk_4: "wOS Store visual (wos-pkg) y telemetría HW en vivo",
@@ -1769,7 +1769,7 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 term_eyebrow: "Experiencia Híbrida Zsh 5.9",
                 term_title_1: "Ubuntu → wOS",
                 term_title_2: "Terminal Transparente",
-                term_subtitle: "Escribe tus comandos clásicos de Linux y obtén automáticamente herramientas modernas en Rust y Go en Desktop, Server Pro y Lite.",
+                term_subtitle: "Escribe tus comandos clásicos de Linux y obtén automáticamente herramientas modernas en Rust y Go en Desktop, Python 3.15 y Lite.",
                 t_ls: "Iconos, colores, estado Git y vista en árbol",
                 t_cat: "Paginador con resaltado de sintaxis y líneas",
                 t_top: "Monitor en tiempo real de CPU, RAM, disco y red",
@@ -1799,10 +1799,10 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 vid_eyebrow: "Demostraciones Narradas",
                 vid_title_1: "Galería de",
                 vid_title_2: "Vídeos Marketing",
-                vid_subtitle: "15 demos grabadas en vivo (>5 min c/u) en H.264/AAC entre wOS Lite, wOS Server Pro y wOS Desktop — incluyendo 6 diálogos Hombre+Mujer.",
+                vid_subtitle: "15 demos grabadas en vivo (>5 min c/u) en H.264/AAC entre wOS Lite, wOS Python 3.15 y wOS Desktop — incluyendo 6 diálogos Hombre+Mujer.",
                 vf_all: "Todos (15)",
                 vf_lite: "wOS Lite (5)",
-                vf_server: "wOS Server (5)",
+                vf_server: "wOS Python (5)",
                 vf_desktop: "wOS Desktop (5)",
                 watch_gh: "Ver en GitHub",
                 v1_t: "wOS Lite: Arquitectura musl Estática Pura",
@@ -1815,11 +1815,11 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 v4_d: "Debate entre ingenieros comparando wOS Lite frente a distros pesadas con wos-hw JSON.",
                 v5_t: "De Cero a Producción por SSH :2224",
                 v5_d: "Diálogo interactivo ejecutando zoxide, fd + rg, duf + dust y wos-browser.",
-                v6_t: "wOS Server Pro: Lite + Python 3.15.3",
+                v6_t: "wOS Python 3.15: Lite + Python 3.15.3",
                 v6_d: "ISO de 123.05 MB uniendo la misma terminal Zsh con Python 3.15.3 compilado desde fuente.",
                 v7_t: "Puente Hardware PyO3 y wos-mcp",
                 v7_d: "Exponiendo GPU, ESP32, ALSA y NICs reales vía wos_sys y FastMCP.",
-                v8_t: "Hardening IA con wprotect en wOS Server",
+                v8_t: "Hardening IA con wprotect en wOS Python",
                 v8_d: "Compilación Nuitka .so, pesos AES-256-GCM, memfd_create y firma Ed25519.",
                 v9_t: "Diálogo de MLOps y Clusters Edge",
                 v9_d: "Ingeniero MLOps y líder de seguridad ejecutando wos_sys y chequeos GPU en vivo.",

@@ -44,8 +44,19 @@ Orquestación profesional de campañas técnicas bilingües (**EN / ES**) para *
 
 ---
 
-## 3. Gobernanza Anti-Spam y Cooldowns Estrictos
-- **Cooldown obligatorio:** `600 segundos` (10 minutos) entre cada operación de publicación, programación o guardado de borrador en navegador/API, con jitter aleatorio de `±15s`.
+## 3. Gobernanza Anti-Spam, Tribunal de Críticos y Cooldowns Estrictos
+- **Validación Individual por Subagentes Críticos (OBLIGATORIO por cada pieza, texto o vídeo):**
+  - Antes de aprobar o publicar **cada** pieza individual, debe ser evaluada por los **6 subagentes críticos independientes**:
+    1. `Truthfulness` (veracidad y evidencias)
+    2. `Community Fit` (tono y reglas de plataforma)
+    3. `Virality` (hook y retención)
+    4. `Lead Capture` (CTA único y conversión)
+    5. `Innovation` (profundidad técnica y trade-offs)
+    6. `Personal Brand` (autoridad y coherencia)
+  - Criterio de aprobación: **todos los críticos `>= 8.0/10`** y cero errores críticos.
+- **Cooldown Obligatorio de 20 Minutos (`1200 segundos`) tras cada aprobación:**
+  - Tras la aprobación de una publicación (**sea texto o vídeo**), es obligatorio esperar **20 minutos (`1200 segundos`)** reales de enfriamiento antes de pasar a la siguiente publicación.
+  - Registrar `cooldown_started_at` y `cooldown_ends_at` en `campaign_state.json` y `marketing_master_tracking.csv`. Nunca declarar que se ha esperado sin haberlo ejecutado realmente.
 - **LinkedIn:** Cola rodante máxima de **25 publicaciones programadas** (ventana de las próximas 2 semanas). Al liberarse un slot, se agenda el siguiente `PENDING`.
 - **Reddit:** Estricto límite de **1 post principal cada 24 horas** (`u/wisrovirodriguez`). Nunca disparar ráfagas simultáneas.
 - **Dev.to:** Cargar futuros artículos en estado `Draft` (`published: false`) y activar únicamente en su fecha programada.

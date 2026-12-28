@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:10,352
+En la parte uno vimos la base de Panel Pro: Dolphin, Terminator y Brave bajo R. Hoy vamos directo a Inspección de Sistema con uname -a.
+
+2
+00:00:10,702 --> 00:00:22,486
+Tiramos uname -a para verificar el kernel dentro de esta ISO de 415.66 MB, parte de la escalera Lite 92.40 MB y Python 3.15 123.05 MB.
+
+3
+00:00:22,836 --> 00:00:30,204
+Abrimos wOS Browser apuntando a https://wisrovi.dev. ¿Cómo funciona su arquitectura?
+
+4
+00:00:30,344 --> 00:00:37,784
+Usa el backend puro en Rust wos-browser mediante POST /api/browse, siguiendo la línea REA de Brave.

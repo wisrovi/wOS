@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:19,496
+En la parte uno vimos la base de Arquitectura 3-Tier (92.40 / 123.05 / 415.66 . Hoy vamos directo a Portal https://wisrovi.dev y Suite wagents-toolkit.
+
+2
+00:00:19,846 --> 00:00:31,150
+Desde wOS Browser cargamos https://wisrovi.dev, donde se documenta la suite de 23 librerías PyPI y su integración con wOS.
+
+3
+00:00:31,500 --> 00:00:44,748
+Hablemos del salto fuera del contenedor: el directorio baremetal/ incluye baremetal/build_iso.sh para empaquetar las ediciones en imágenes ISO arrancables y baremetal/test_qemu.sh para validar el arranque en QEMU.
+
+4
+00:00:45,098 --> 00:00:58,226
+Probar la ISO en QEMU con test_qemu.sh antes de grabarla en hardware físico garantiza que el kernel, wos-desktop en :8899 y el servidor SSH :2222 levanten sin regresiones.

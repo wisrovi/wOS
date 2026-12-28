@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:14,744
+En la parte uno vimos la base de Mesa Redonda: wOS Python 3.15 (123.05 MB ISO . Hoy vamos directo a Por Qué wprotect Usa Nuitka .so en Lugar de --onefile.
+
+2
+00:00:15,094 --> 00:00:26,878
+Cuando desplegamos microservicios de IA propietarios, wisrovi/wprotect compila módulos con Nuitka --module a librerías .so que comparten el único Python 3.15.3 del sistema.
+
+3
+00:00:27,228 --> 00:00:42,036
+Además, wprotect cifra pesos neuronales con AES-256-GCM bajo cabecera WENC\x02 y los descifra únicamente en RAM usando os.memfd_create sobre /proc/self/fd.
+
+4
+00:00:42,386 --> 00:00:54,746
+Junto con RLIMIT_CORE=0, prctl(PR_SET_DUMPABLE, 0) y verificación Ed25519 del manifiesto, ningún secreto toca el disco.

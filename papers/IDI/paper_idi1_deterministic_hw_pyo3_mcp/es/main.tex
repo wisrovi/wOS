@@ -1,0 +1,237 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{listings}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!6}
+}
+
+\raggedbottom
+
+\begin{document}
+
+\title{Verdad de Hardware Determinista para Agentes de IA Autónomos: Descubrimiento Zero-Copy en Sysfs del Kernel mediante Rust, PyO3 y Model Context Protocol}
+
+\author{\IEEEauthorblockN{William Steve Rodriguez Villamizar (wisrovi rodriguez)}
+\IEEEauthorblockA{\textit{AI Leader \& Solutions Architect, wisrovi-suit} (\url{https://github.com/wisrovi/w-cli})\\
+Badajoz, Extremadura, España \\
+wisrovi.rodriguez@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+Los agentes LLM autónomos que operan en nodos Linux de borde y MLOps fallan habitualmente cuando dependen de scraping frágil de shell o de telemetría simulada en contenedores para inferir las capacidades del anfitrión. Presentamos la pila de descubrimiento determinista de hardware de \textbf{wOS}: un escáner en Rust seguro en memoria (\texttt{wos-hw}) que lee directamente \texttt{/sys} y \texttt{/proc} de Linux, expuesto en proceso a Python~3.15.3 mediante \texttt{PyO3} (\texttt{wos\_sys}) y servido a los agentes sobre JSON-RPC~2.0 (\texttt{wos-mcp}). A lo largo de $N=30$ ejecuciones reales en un anfitrión Intel~i7-9700F de 8 núcleos con una GPU NVIDIA, \texttt{wos\_sys.scan\_hardware()} alcanza una latencia mediana de $2,929$\,ms ($p_{95}=10,839$\,ms) y \texttt{wos-mcp} responde en $2,939$\,ms ($p_{95}=3,802$\,ms), reduciendo la latencia mediana de descubrimiento en un $88,5\%$ frente a la invocación de utilidades estándar del sistema operativo mediante \texttt{subprocess} de Python ($25,625$\,ms). Bajo 25 trabajadores concurrentes, \texttt{wos-cli} sostiene $221,9$\,req/s mientras rechaza limpiamente sondas de perfil con recorrido de rutas (\textit{path traversal}) mediante el error JSON-RPC \texttt{-32602}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Rust, PyO3, Linux sysfs, Model Context Protocol, Telemetría Determinista, Agentes de IA, wOS
+\end{IEEEkeywords}
+
+\section{Introducción}
+Los modelos de lenguaje aumentados con herramientas~\cite{yao2023react,schick2023toolformer} despachan cada vez más trabajos de entrenamiento en GPU, tuberías de DSP de audio y flasheos de firmware IoT en anfitriones Linux. En distribuciones mínimas o en contenedores, los agentes suelen sondear el hardware ejecutando \texttt{lspci}, \texttt{lsusb}, \texttt{lsblk} o \texttt{ip} en un subproceso y analizando texto no estructurado. Este patrón falla de dos maneras: (i) las imágenes mínimas \texttt{FROM scratch} omiten herramientas heredadas de espacio de usuario, y (ii) los analizadores de texto se rompen entre configuraciones regionales y versiones de controladores, provocando que los agentes alucinen disponibilidad de CUDA o puertos serie.
+
+Para eliminar esta brecha en \textbf{wOS}, reemplazamos el scraping ad-hoc de shell por una tubería tipada y sin simulaciones (\textit{zero-mock}) construida desde el kernel hacia arriba. Un único crate de Rust (\texttt{wos-hw}) inspecciona \texttt{/sys}~\cite{mochel2005sysfs} y \texttt{/proc}~\cite{love2010linux,bovet2005understanding} en ocho subsistemas, se compila en una extensión nativa \texttt{PyO3} (\texttt{wos\_sys}) para Python~3.15.3 y alimenta un servidor JSON-RPC~2.0 (\texttt{wos-mcp}) que exige contratos declarativos de hardware en TOML antes de ejecutar cargas de trabajo.
+
+\textbf{Justificación del Eje (I+D+i):} Este trabajo califica como Investigación, Desarrollo e Innovación (\textbf{I+D+i}) porque avanza más allá del desarrollo de sistemas estándar al introducir una \emph{capa formal de contrato de hardware previo al vuelo} directamente dentro de la frontera MCP de un sistema operativo nativo para IA. Como se muestra en la \Cref{tab:sota}, los marcos previos de uso de herramientas y entornos de contenedores tratan la telemetría del anfitrión como un efecto secundario externo y no estructurado, en lugar de una primitiva determinista y segura en memoria del kernel al agente.
+
+Evaluamos tres preguntas de investigación sobre hardware real del anfitrión:
+\begin{itemize}
+    \item \textbf{RQ1 (Latencia y Determinismo):} ¿Cuánta latencia y varianza ahorra el escaneo directo de \texttt{sysfs} en Rust mediante \texttt{PyO3}/\texttt{wos-mcp} frente a la orquestación estándar de utilidades con \texttt{subprocess} en Python?
+    \item \textbf{RQ2 (Escalabilidad Concurrente):} ¿Cómo escala \texttt{wos-hw} bajo $1$ a $25$ solicitudes concurrentes de descubrimiento?
+    \item \textbf{RQ3 (Seguridad de Contratos y Casos Límite):} ¿Cómo se comporta la pila cuando falta hardware (p.\,ej., sin UART serie) o cuando un agente envía nombres de perfil malformados?
+\end{itemize}
+
+\section{Trabajos Relacionados}
+Linux expone la topología de dispositivos y los controladores del kernel enlazados a través de \texttt{sysfs}~\cite{mochel2005sysfs} y \texttt{procfs}~\cite{love2010linux}. Motores de contenedores como Docker~\cite{merkel2014docker} montan estos sistemas de archivos virtuales en espacios de nombres aislados, pero las herramientas de espacio de usuario siguen dependiendo de utilidades en C (\texttt{pciutils}, \texttt{usbutils}) que carecen de esquemas tipados.
+
+En el ámbito de la IA, ReAct~\cite{yao2023react} y Toolformer~\cite{schick2023toolformer} establecieron la invocación estructurada de herramientas para LLMs, mientras que Rust~\cite{matsakis2014rust,klabnik2023rust} proporciona enlaces de sistemas seguros en memoria sin pausas de recolección de basura. La \Cref{tab:sota} contrasta nuestro enfoque frente a las líneas base existentes.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparación Frente a Líneas Base de Telemetría del Estado del Arte}
+\label{tab:sota}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Enfoque} & \textbf{Esquema Tipado} & \textbf{Cero Subproc} & \textbf{MCP Nativo} & \textbf{Compuerta Pre-Vuelo} \\
+\midrule
+Shell (\texttt{lspci}/\texttt{lsusb}) & No & No & No & No \\
+Python \texttt{psutil}/\texttt{os} & Parcial & Sí & No & No \\
+Wrappers MCP Genéricos & Sí & No & Sí & No \\
+\textbf{wOS (\texttt{wos-hw}+\texttt{mcp})} & \textbf{Sí} & \textbf{Sí} & \textbf{Sí} & \textbf{Sí (TOML)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Arquitectura Propuesta y Metodología}
+La \Cref{fig:arch} ilustra la tubería de cuatro capas implementada en \textbf{wOS}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{figures/fig1_architecture.pdf}
+\caption{Pila determinista de descubrimiento de hardware en cuatro capas desde \texttt{/sys} de Linux hasta \texttt{wos-mcp}.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Escáner Rust Directo al Kernel (\texttt{wos-hw})}
+\texttt{wos-hw} expone \texttt{scan\_sysfs(sys\_root: \&Path)} a través de ocho módulos: \texttt{pci}, \texttt{usb}, \texttt{serial}, \texttt{gpu}, \texttt{audio}, \texttt{net}, \texttt{block} y \texttt{sysfs}. Recopila los controladores del kernel enlazados únicos en un \texttt{BTreeSet} y calcula cuatro indicadores booleanos de disponibilidad:
+\begin{equation}
+\label{eq:readiness}
+R = \langle r_{\text{gpu}}, r_{\text{audio}}, r_{\text{iot}}, r_{\text{net}} \rangle
+\end{equation}
+donde $r_{\text{gpu}}$ se cumple si y solo si al menos una GPU reporta disponibilidad CUDA, $r_{\text{audio}}$ si existen tarjetas ALSA, $r_{\text{iot}}$ si existen nodos serie USB/UART y $r_{\text{net}}$ si una interfaz de red no \textit{loopback} tiene \texttt{operstate == "up"}.
+
+\subsection{Puente Python Zero-Copy (\texttt{wos\_sys}) y \texttt{wos-mcp}}
+\texttt{crates/wos-sys} compila \texttt{wos-hw} mediante \texttt{PyO3} y \texttt{maturin} en \texttt{wos\_sys}, exponiendo \texttt{scan\_hardware()} y los selectores de subsistemas directamente a Python~3.15.3. Encima, \texttt{wos\_runtime/mcp\_server.py} implementa JSON-RPC~2.0 sobre \texttt{stdio} (\texttt{protocolVersion: 2024-11-05}) con tres herramientas: \texttt{wos\_system\_status}, \texttt{wos\_scan\_hardware} y \texttt{wos\_check\_project}. Dado un perfil de carga de trabajo $P \in \mathcal{P}$ de \texttt{profiles/*.toml}, \texttt{wos\_check\_project} aplica el contrato previo al vuelo:
+\begin{equation}
+\label{eq:contract}
+\text{Allow}(P, M) \iff P \in \mathcal{P} \;\land\; \forall d \in \text{Req}(P), \; d \in M.\text{drivers}
+\end{equation}
+Si $P \notin \mathcal{P}$, el servidor aborta de inmediato con el código de error JSON-RPC \texttt{-32602} sin tocar el sistema de archivos.
+
+\begin{lstlisting}[language=Python,caption={Comprobación de contrato previo al vuelo en \texttt{wos\_runtime/mcp\_server.py}.}]
+if name == "wos_check_project":
+    profiles = load_profiles()
+    prof_name = args.get("profile", "")
+    if prof_name not in profiles:
+        return {"jsonrpc": "2.0", "id": req_id,
+                "error": {"code": -32602,
+                          "message": f"Unknown profile: {prof_name}"}}
+    payload = validate_profile_hardware(
+        profiles[prof_name], wos_sys.scan_hardware())
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Agregación determinista de controladores en \texttt{crates/wos-hw/src/lib.rs}.}]
+let mlops_gpu_ready = gpus.iter().any(|g| g.cuda_ready);
+let audio_dsp_ready = !audio_devices.is_empty();
+let iot_serial_ready = !serial_devices.is_empty();
+let network_ready = network_interfaces
+    .iter().any(|n| n.name != "lo" && n.operstate == "up");
+\end{lstlisting}
+
+\subsection{Perfiles de Carga de Trabajo Declarativos (\texttt{profiles/*.toml})}
+\textbf{wOS} incluye cinco perfiles TOML declarativos validados por \texttt{wos\_check\_project}: \texttt{suite-wisrovi.toml} (pila Python y FastMCP de 23 paquetes), \texttt{neuralforge-mlops.toml} (entrenamiento de Visión con GPU/CUDA), \texttt{esp32-aura-iot.toml} (telemetría serie UART \texttt{cdc\_acm}/\texttt{cp210x}), \texttt{data-fabric.toml} (mensajería distribuida y persistencia ACID) y \texttt{process-audio.toml} (verificación DSP ALSA). Vincular la admisión de cargas de trabajo a la \Cref{eq:contract} garantiza que un agente LLM no pueda programar un barrido CUDA ni un flasheo de firmware ESP32 en un nodo no equipado.
+
+\section{Configuración Experimental}
+Todas las mediciones se recopilaron en el entorno real del anfitrión registrado en \texttt{evidencias/environment.json}: kernel Linux \texttt{7.0.0-42-generic} (\texttt{x86\_64}), Intel Core i7-9700F (8 núcleos), \texttt{rustc 1.88.0} y \textbf{wOS} commit \texttt{075d7b3}. Para \textbf{RQ1}, ejecutamos $N=30$ corridas secuenciales de: (a) \texttt{wos\_sys.scan\_hardware()} dentro de \texttt{wisrovi/wos:v0.1.0-python3.15} (Python~3.15.3), (b) \texttt{wos-mcp} \texttt{wos\_scan\_hardware} y \texttt{wos\_check\_project} (\texttt{neuralforge-mlops}), (c) el binario Rust de lanzamiento \texttt{wos-cli hw scan --json} y (d) una línea base en Python \texttt{subprocess} invocando \texttt{lspci}, \texttt{lsusb}, \texttt{lsblk -J}, \texttt{ip -j addr} y \texttt{uname -r}. Para \textbf{RQ2}, despachamos $c \in \{1, 5, 10, 25\}$ hilos concurrentes contra \texttt{wos-cli}.
+
+\section{Resultados y Discusión}
+\subsection{RQ1: Latencia y Varianza}
+En el anfitrión de pruebas, \texttt{wos-hw} descubrió la topología completa de hardware resumida en la \Cref{tab:inventory}, incluyendo $18$ controladores activos del kernel (\texttt{ahci}, \texttt{btusb}, \texttt{nvidia}, \texttt{nvme}, \texttt{r8169}, \texttt{rtw88\_8822be}, \texttt{snd\_hda\_intel}, \texttt{xhci\_hcd}, entre otros).
+
+\begin{table}[htbp]
+\centering
+\caption{Topología Real de Hardware Descubierta por \texttt{wos-hw}}
+\label{tab:inventory}
+\setlength{\tabcolsep}{4pt}\footnotesize
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+\textbf{Subsistema} & \textbf{Cant.} & \textbf{Disponibilidad / Estado} & \textbf{Valor} \\
+\midrule
+Dispositivos PCI & 22 & \texttt{mlops\_gpu\_ready} & \texttt{true} \\
+Dispositivos USB & 6 & \texttt{audio\_dsp\_ready} & \texttt{true} \\
+UART Serie & 0 & \texttt{iot\_serial\_ready} & \texttt{false} \\
+Audio ALSA & 2 & \texttt{network\_ready} & \texttt{true} \\
+Interfaces Red & 30 & Controladores Activos & 18 \\
+Bloques / GPUs & 2 / 1 & Versión del Kernel & \texttt{7.0.0-42} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La \Cref{tab:latency} y la \Cref{fig:latency} resumen las distribuciones de latencia para $N=30$. Invocar \texttt{wos\_sys.scan\_hardware()} en proceso reduce la latencia mediana de $25,625$\,ms (línea base \texttt{subprocess}) a $2,929$\,ms (reducción del $88,5\%$), mientras que \texttt{wos-mcp} \texttt{wos\_scan\_hardware} logra $2,939$\,ms con una desviación estándar de apenas $0,322$\,ms.
+
+\begin{table}[htbp]
+\centering
+\caption{Latencia de Descubrimiento de Hardware ($N=30$ Ejecuciones Reales, ms)}
+\label{tab:latency}
+\setlength{\tabcolsep}{3.5pt}\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Método} & \textbf{Media} & \textbf{Desv.} & \textbf{$p_{50}$} & \textbf{$p_{95}$} & \textbf{$p_{99}$} \\
+\midrule
+PyO3 \texttt{wos\_sys} & 3,977 & 3,106 & 2,929 & 10,839 & 17,880 \\
+MCP \texttt{wos\_scan\_hardware} & 2,985 & 0,322 & 2,939 & 3,802 & 3,810 \\
+MCP \texttt{wos\_check\_project} & 3,867 & 1,602 & 3,517 & 4,942 & 12,178 \\
+Rust CLI \texttt{wos-cli} & 19,768 & 1,291 & 19,584 & 22,280 & 22,707 \\
+Base \texttt{subprocess} & 26,839 & 2,777 & 25,625 & 33,441 & 33,803 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{figures/fig2_latency_comparison.pdf}
+\caption{Latencia mediana ($p_{50}$) y de cola ($p_{95}$) en $N=30$ ejecuciones reales de descubrimiento.}
+\label{fig:latency}
+\end{figure}
+
+\subsection{RQ2: Escalabilidad Concurrente y Ablación}
+Comparar \texttt{wos-cli} ($19,584$\,ms $p_{50}$) frente a \texttt{wos\_sys} ($2,929$\,ms $p_{50}$) aísla una sobrecarga de creación de proceso y CLI JSON del $85,0\%$ ($16,655$\,ms), confirmando que el enlace en proceso con \texttt{PyO3} es la principal ganancia de latencia. Bajo concurrencia (\Cref{tab:conc} y \Cref{fig:conc}), \texttt{wos-cli} escala de $46,60$\,req/s con $c=1$ a $221,90$\,req/s con $c=25$.
+
+\begin{table}[htbp]
+\centering
+\caption{Escalabilidad Concurrente de \texttt{wos-cli hw scan --json} (ms, req/s)}
+\label{tab:conc}
+\setlength{\tabcolsep}{3.5pt}\footnotesize
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\textbf{Hilos} & \textbf{Muro (ms)} & \textbf{Rendimiento} & \textbf{$p_{50}$} & \textbf{$p_{95}$} & \textbf{$p_{99}$} \\
+\midrule
+1 & 21,458 & 46,60\,req/s & 20,556 & 20,556 & 20,556 \\
+5 & 26,239 & 190,56\,req/s & 22,093 & 24,984 & 24,984 \\
+10 & 45,978 & 217,50\,req/s & 38,311 & 42,311 & 42,311 \\
+25 & 112,662 & 221,90\,req/s & 79,519 & 99,754 & 103,050 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{figures/fig3_concurrency_scaling.pdf}
+\caption{Rendimiento y latencia de cola de \texttt{wos-cli} de $1$ a $25$ trabajadores concurrentes.}
+\label{fig:conc}
+\end{figure}
+
+\subsection{RQ3: Modos de Fallo y Casos Límite}
+Observamos dos casos límite reales durante la evaluación:
+\begin{enumerate}
+    \item \textbf{Hardware Ausente:} Dado que el anfitrión tenía $0$ dispositivos UART serie conectados, \texttt{wos-hw} reportó de forma determinista \texttt{serial\_devices: []} e \texttt{iot\_serial\_ready: false} sin lanzar excepciones, permitiendo que un agente aborte limpiamente el flasheo IoT.
+    \item \textbf{Sonda de Perfil con Recorrido de Rutas:} Pasar \texttt{"../../etc/passwd"} a \texttt{wos\_check\_project} activó un rechazo inmediato (\texttt{code: -32602}, \texttt{"Unknown profile: ../../etc/passwd"}).
+\end{enumerate}
+
+\subsection{Amenazas a la Validez}
+\textbf{Validez Interna:} La tibieza de la caché de páginas del anfitrión a lo largo de $N=30$ ejecuciones reduce la varianza para lecturas de \texttt{sysfs}; reportamos colas completas $p_{95}$/$p_{99}$ y desviaciones estándar para exponer valores atípicos (p.\,ej., calentamiento de primera llamada de $17,880$\,ms en \texttt{wos\_sys}). \textbf{Validez Externa:} Los benchmarks se registraron en Linux \texttt{x86\_64} con una GPU NVIDIA; las placas SBC ARM64 con buses eMMC/sysfs más lentos exhibirán latencias absolutas distintas. \textbf{Validez de Constructo:} La línea base \texttt{subprocess} invoca cinco utilidades estándar de Linux de forma secuencial, coincidiendo con el conjunto mínimo de comandos necesarios para cubrir PCI, USB, bloques, red y metadatos del kernel.
+
+\section{Disponibilidad de Datos y Código}
+Todos los crates de Rust, módulos Python, perfiles TOML y el arnés de reproducibilidad de 1 comando (\texttt{evidencias/run\_all.sh}, \texttt{bench\_paper\_idi1.json}, \texttt{environment.json}) son de código abierto bajo licencia MIT en \url{https://github.com/wisrovi/wOS}.
+
+\section{Impacto Social y Ética}
+La verdad de hardware determinista evita que los agentes autónomos despachen trabajos incompatibles de GPU o IoT, reduciendo el desperdicio energético en clústeres y los dispositivos embebidos inutilizados. Exponer únicamente metadatos de solo lectura de \texttt{/sys} y rechazar nombres de perfil no incluidos en la lista blanca minimiza las superficies de escalada de privilegios.
+
+\section{Conclusión y Trabajo Futuro}
+Demostramos que combinar un escáner \texttt{sysfs} en Rust (\texttt{wos-hw}), un puente zero-copy en \texttt{PyO3} (\texttt{wos\_sys}) y un servidor JSON-RPC que exige contratos (\texttt{wos-mcp}) reduce la latencia mediana de descubrimiento de hardware en un $88,5\%$, manteniendo un determinismo y una seguridad estrictos. El trabajo futuro extenderá \texttt{wos-hw} hacia telemetría DRM/KMS de Wayland en \textit{bare-metal} y descubrimiento de NPUs ARM64.
+
+\section*{Agradecimientos}
+Este trabajo forma parte de la iniciativa de investigación del sistema operativo \textbf{wOS} Binary Universe Operating System dentro del ecosistema \texttt{wisrovi-suit}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

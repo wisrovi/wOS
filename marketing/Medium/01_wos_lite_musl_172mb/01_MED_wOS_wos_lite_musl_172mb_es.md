@@ -8,7 +8,7 @@ Las bases Debian/Ubuntu introducen deriva de ABI en glibc y CVEs opacos, mientra
 
 ¿Por qué 172,32 MB frente a 7,43 MB de Alpine? Alpine es BusyBox ash desnudo; wOS Lite incluye 116 binarios/comandos en /bin y /usr/local/bin (Zsh 5.9 + 15 herramientas Rust/Go + wos-tui + Dropbear + PID 1 en Rust) pero iguala el arranque en frío de alpine:3.21 en un 1,6% (279,366 ms vs 275,139 ms mediana, N=30) gracias a 2 capas overlayfs y cero resolución dinámica ld.so.
 
-![Benchmark de Tamaño](https://raw.githubusercontent.com/wisrovi/wOS/main/marketing/assets/charts/01_lite_footprints.png)
+![Tamaños de Imagen OCI wOS (MB)](https://raw.githubusercontent.com/wisrovi/wOS/main/marketing/assets/charts/01_lite_footprints.png)
 
 ### 2. Implementación Interna y Verificación en Vivo
 La Etapa 1 (rust:1.85-bookworm) compila BusyBox 1.37.0, Dropbear 2024.86 (SSH solo con clave), Zsh 5.9, ncursesw 6.5 y Nano 8.3 con musl-gcc -Os -static, además de los crates Rust para x86_64-unknown-linux-musl (opt-level=z, lto=fat, panic=abort) y 15 herramientas estáticas Rust/Go. La Etapa 2 copia /rootfs sobre FROM scratch sin ninguna base Alpine ni Debian (2 capas OCI, 0 libc.so*, rootfs de 75,40 MB en gzip -9). Al arrancar, wos-init (binario musl estático de 546,0 KB, 544 KB VmRSS en ejecución) escanea /sys, /proc y /dev mediante wos_hw::scan_all() y escribe /run/wos/hardware.json (12,35 KB).
@@ -25,7 +25,7 @@ docker run --rm -it wisrovi/wos:v0.1.0-lite zsh -lc "wos fetch && wos hw scan"
 # Entradas en /bin + /usr/local/bin: 116 | VmRSS wos-init: 544 KB
 ```
 
-![Benchmark de Latencia](https://raw.githubusercontent.com/wisrovi/wOS/main/marketing/assets/charts/02_cold_boot_parity.png)
+![Latencia de Arranque en Frío p50 (ms, N=30)](https://raw.githubusercontent.com/wisrovi/wOS/main/marketing/assets/charts/02_cold_boot_parity.png)
 
 ### 3. Logros Clave de Ingeniería (Datos Reales N=30)
 1. **Imagen OCI FROM scratch de 2 capas: 172,32 MB (75,40 MB en gzip -9, 0 archivos libc.so*)**

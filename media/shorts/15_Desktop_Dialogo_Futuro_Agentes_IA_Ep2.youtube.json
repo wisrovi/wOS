@@ -1,0 +1,28 @@
+{
+  "title": "Arquitectura 3-Tier (92.40 / 123.05 / 415.66 MB), 20 Skills y Bare | Parte 2/2 #Shorts",
+  "series": "Arquitectura 3-Tier (92.40 / 123.0",
+  "episode": "Ep. 2/2",
+  "duration_s": 62.58,
+  "resolution": "1080x1920",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "Arquitectura 3-Tier (92.40 / 123.05 / 415.66 (Parte 2)"
+    },
+    {
+      "time": "00:31",
+      "title": "Compilación Baremetal: build_iso.sh y test_qemu.sh"
+    }
+  ],
+  "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+  "doi": "https://wos.wisrovi.dev",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop\n\nPaper IEEE & DOI Zenodo: https://wos.wisrovi.dev\nSiguiente episodio: Siguiente serie en wos.wisrovi.dev",
+  "tags": [
+    "wOS",
+    "desktop",
+    "Rust",
+    "Linux",
+    "Shorts"
+  ]
+}

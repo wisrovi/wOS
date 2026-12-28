@@ -2,10 +2,11 @@
 
 All research and engineering papers for **wOS** are governed by `.agents/skills/wos-paper-authoring/SKILL.md`.
 
-## Tracks
-- `D/` — **Desarrollo** (Systems Engineering, `FROM scratch` builds, Edition Parity, CLI/TUI, Bare-Metal ISO)
-- `ID/` — **I+D** (Applied R&D: Rust Web Desktop Security, Pure-Rust Browser & Brave Shields, REA Methodology, SHA-256 Package Profiles)
-- `IDI/` — **I+D+i** (Frontier / Doctoral Innovation: Deterministic Hardware + PyO3 + FastMCP, `memfd_create` AI Hardening, AI-Native OS Orchestration, Automated QA & Audiovisual Twin)
+## Tracks & Mandatory Track Justification
+Every paper MUST explicitly justify in **Introduction** and **Related Work** why it satisfies its assigned track:
+- `D/` — **Desarrollo**: Reproducible systems engineering, `FROM scratch` construction, edition parity, and measured footprint/performance.
+- `ID/` — **I+D**: Resolves technical/scientific uncertainty via explicit `RQ1–RQ3`, empirical ablation, and external baseline comparison.
+- `IDI/` — **I+D+i**: Satisfies `I+D` AND proves **state-of-the-art novelty** (explicit SOTA comparison table in *Related Work*) plus **transferable innovation** (new operational/security paradigm with measured impact).
 
 ## Non-Negotiable Constraints
 1. **Zero Synthetic Data:** Every number in prose, tables, and `figures/*.pdf` MUST come from reproducible scripts in `evidencias/` executed against real `wOS` binaries/containers (`evidencias/*.json`).

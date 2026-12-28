@@ -1,0 +1,340 @@
+{
+  "git_commit": "03489b3",
+  "pytest_full_n30": {
+    "summary": "13 passed, 2 skipped in 0.75s",
+    "latency_ms": {
+      "n": 30,
+      "min": 1733.269,
+      "mean": 1845.852,
+      "std": 80.063,
+      "p50": 1818.695,
+      "p95": 2004.761,
+      "p99": 2030.728,
+      "max": 2030.728
+    }
+  },
+  "pytest_by_file_n30": {
+    "test_wos_runtime.py": {
+      "summary": "5 passed in 0.03s",
+      "latency_ms": {
+        "n": 30,
+        "min": 1054.593,
+        "mean": 1144.36,
+        "std": 88.058,
+        "p50": 1130.65,
+        "p95": 1192.235,
+        "p99": 1572.865,
+        "max": 1572.865
+      }
+    },
+    "test_security_and_functional.py": {
+      "summary": "8 passed in 0.60s",
+      "latency_ms": {
+        "n": 30,
+        "min": 1615.649,
+        "mean": 1749.207,
+        "std": 95.554,
+        "p50": 1734.5,
+        "p95": 1956.557,
+        "p99": 2049.791,
+        "max": 2049.791
+      }
+    },
+    "test_desktop_gui.py": {
+      "summary": "2 skipped in 0.14s",
+      "latency_ms": {
+        "n": 30,
+        "min": 1154.267,
+        "mean": 1209.552,
+        "std": 38.975,
+        "p50": 1202.877,
+        "p95": 1274.712,
+        "p99": 1286.932,
+        "max": 1286.932
+      }
+    }
+  },
+  "cargo_test_workspace_n30": {
+    "n": 30,
+    "min": 199.998,
+    "mean": 219.687,
+    "std": 14.917,
+    "p50": 219.559,
+    "p95": 244.859,
+    "p99": 248.329,
+    "max": 248.329
+  },
+  "audiovisual_twin": {
+    "ffprobe_available": true,
+    "mp4_count": 26,
+    "total_size_mb": 87.11,
+    "total_duration_s": 5784.1,
+    "videos": [
+      {
+        "name": "01_Lite_Arquitectura_Musl_92MB.mp4",
+        "rel_path": "media/marketing/01_Lite_Arquitectura_Musl_92MB.mp4",
+        "size_bytes": 6517516,
+        "size_mb": 6.216,
+        "duration_s": 337.25,
+        "width": 1280,
+        "height": 720,
+        "codec": "h264"
+      },
+      {
+        "name": "01_wOS_Manifiesto_Desde_Cero.mp4",
+        "rel_path": "media/marketing/01_wOS_Manifiesto_Desde_Cero.mp4",
+        "size_bytes": 3172117,
+        "size_mb": 3.025,
+        "duration_s": 138.65,
+        "width": 1440,
+        "height": 900,
+        "codec": "h264"
+      },
+      {
+        "name": "02_Lite_Ubuntu_Con_Vitaminas.mp4",
+        "rel_path": "media/marketing/02_Lite_Ubuntu_Con_Vitaminas.mp4",
+        "size_bytes": 5372297,
+        "size_mb": 5.123,
+        "duration_s": 319.01,
+        "width": 1280,
+        "height": 720,
+        "codec": "h264"
+      },
+      {
+        "name": "02_wOS_Drivers_Hardware_Real.mp4",
+        "rel_path": "media/marketing/02_wOS_Drivers_Hardware_Real.mp4",
+        "size_bytes": 3046322,
+        "size_mb": 2.905,
+        "duration_s": 131.96,
+        "width": 1440,
+        "height": 900,
+        "codec": "h264"
+      },
+      {
+        "name": "03_Lite_wos_tui_y_Herramientas.mp4",
+        "rel_path": "media/marketing/03_Lite_wos_tui_y_Herramientas.mp4",
+        "size_bytes": 5673070,
+        "size_mb": 5.41,
+        "duration_s": 328.82,
+        "width": 1280,
+        "height": 720,
+        "codec": "h264"
+      },
+      {
+        "name": "03_wOS_Agentes_MCP_y_Suite_Wisrovi.mp4",
+        "rel_path": "media/marketing/03_wOS_Agentes_MCP_y_Suite_Wisrovi.mp4",
+        "size_bytes": 2924779,
+        "size_mb": 2.789,
+        "duration_s": 129.05,
+        "width": 1440,
+        "height": 900,
+        "codec": "h264"
+      },
+      {
+        "name": "04_Lite_Dialogo_Sysadmin_vs_Arquitecta.mp4",
+        "rel_path": "media/marketing/04_Lite_Dialogo_Sysadmin_vs_Arquitecta.mp4",
+        "size_bytes": 5783240,
+        "size_mb": 5.515,
+        "duration_s": 313.63,
+        "width": 1280,
+        "height": 720,
+        "codec": "h264"
+      },
+      {
+        "name": "04_wOS_Escritorio_Moderno_y_Zsh.mp4",
+        "rel_path": "media/marketing/04_wOS_Escritorio_Moderno_y_Zsh.mp4",
+        "size_bytes": 2737181,
+        "size_mb": 2.61,
+        "duration_s": 125.04,
+        "width": 1440,
+        "height": 900,
+        "codec": "h264"
+      },
+      {
+        "name": "05_Lite_Dialogo_De_Cero_a_Produccion.mp4",
+        "rel_path": "media/marketing/05_Lite_Dialogo_De_Cero_a_Produccion.mp4",
+        "size_bytes": 5852145,
+        "size_mb": 5.581,
+        "duration_s": 315.98,
+        "width": 1280,
+        "height": 720,
+        "codec": "h264"
+      },
+      {
+        "name": "05_wOS_Futuro_BareMetal_y_Vision.mp4",
+        "rel_path": "media/marketing/05_wOS_Futuro_BareMetal_y_Vision.mp4",
+        "size_bytes": 2756535,
+        "size_mb": 2.629,
+        "duration_s": 125.04,
+        "width": 1440,
+        "height": 900,
+        "codec": "h264"
+      },
+      {
+        "name": "06_App_wOS_Browser_wisrovi_dev.mp4",
+        "rel_path": "media/marketing/06_App_wOS_Browser_wisrovi_dev.mp4",
+        "size_bytes": 819159,
+        "size_mb": 0.781,
+        "duration_s": 35.84,
+        "width": 1440,
+        "height": 900,
+        "codec": "h264"
+      },
+      {
+        "name": "06_Server_Lite_Mas_Python315.mp4",
+        "rel_path": "media/marketing/06_Server_Lite_Mas_Python315.mp4",
+        "size_bytes": 4861941,
+        "size_mb": 4.637,
+        "duration_s": 337.58,
+        "width": 1280,
+        "height": 720,
+        "codec": "h264"
+      },
+      {
+        "name": "07_App_wOS_Pkg_wpokemon_kids.mp4",
+        "rel_path": "media/marketing/07_App_wOS_Pkg_wpokemon_kids.mp4",
+        "size_bytes": 661761,
+        "size_mb": 0.631,
+        "duration_s": 29.71,
+        "width": 1440,
+        "height": 900,
+        "codec": "h264"
+      },
+      {
+        "name": "07_Server_PyO3_Hardware_y_MCP.mp4",
+        "rel_path": "media/marketing/07_Server_PyO3_Hardware_y_MCP.mp4",
+        "size_bytes": 4542159,
+        "size_mb": 4.332,
+        "duration_s": 335.38,
+        "width": 1280,
+        "height": 720,
+        "codec": "h264"
+      },
+      {
+        "name": "08_App_wOS_Navigator.mp4",
+        "rel_path": "media/marketing/08_App_wOS_Navigator.mp4",
+        "size_bytes": 646156,
+        "size_mb": 0.616,
+        "duration_s": 30.29,
+        "width": 1440,
+        "height": 900,
+        "codec": "h264"
+      },
+      {
+        "name": "08_Server_wprotect_IA_Segura.mp4",
+        "rel_path": "media/marketing/08_Server_wprotect_IA_Segura.mp4",
+        "size_bytes": 4364151,
+        "size_mb": 4.162,
+        "duration_s": 324.74,
+        "width": 1280,
+        "height": 720,
+        "codec": "h264"
+      },
+      {
+        "name": "09_App_Terminal_Zsh_Jonatan.mp4",
+        "rel_path": "media/marketing/09_App_Terminal_Zsh_Jonatan.mp4",
+        "size_bytes": 694780,
+        "size_mb": 0.663,
+        "duration_s": 31.04,
+        "width": 1440,
+        "height": 900,
+        "codec": "h264"
+      },
+      {
+        "name": "09_Server_Dialogo_MLOps_y_Edge.mp4",
+        "rel_path": "media/marketing/09_Server_Dialogo_MLOps_y_Edge.mp4",
+        "size_bytes": 4551727,
+        "size_mb": 4.341,
+        "duration_s": 316.7,
+        "width": 1280,
+        "height": 720,
+        "codec": "h264"
+      },
+      {
+        "name": "10_App_Calculadora_y_Notas.mp4",
+        "rel_path": "media/marketing/10_App_Calculadora_y_Notas.mp4",
+        "size_bytes": 605905,
+        "size_mb": 0.578,
+        "duration_s": 28.04,
+        "width": 1440,
+        "height": 900,
+        "codec": "h264"
+      },
+      {
+        "name": "10_Server_Dialogo_QA_y_Productividad.mp4",
+        "rel_path": "media/marketing/10_Server_Dialogo_QA_y_Productividad.mp4",
+        "size_bytes": 4734409,
+        "size_mb": 4.515,
+        "duration_s": 312.91,
+        "width": 1280,
+        "height": 720,
+        "codec": "h264"
+      },
+      {
+        "name": "11_Desktop_Universo_Binario_y_Start.mp4",
+        "rel_path": "media/marketing/11_Desktop_Universo_Binario_y_Start.mp4",
+        "size_bytes": 3805821,
+        "size_mb": 3.63,
+        "duration_s": 335.5,
+        "width": 1280,
+        "height": 720,
+        "codec": "h264"
+      },
+      {
+        "name": "12_Desktop_Dolphin_y_Terminator.mp4",
+        "rel_path": "media/marketing/12_Desktop_Dolphin_y_Terminator.mp4",
+        "size_bytes": 3891801,
+        "size_mb": 3.712,
+        "duration_s": 331.63,
+        "width": 1280,
+        "height": 720,
+        "codec": "h264"
+      },
+      {
+        "name": "13_Desktop_Brave_Store_y_Productividad.mp4",
+        "rel_path": "media/marketing/13_Desktop_Brave_Store_y_Productividad.mp4",
+        "size_bytes": 3838852,
+        "size_mb": 3.661,
+        "duration_s": 335.74,
+        "width": 1280,
+        "height": 720,
+        "codec": "h264"
+      },
+      {
+        "name": "14_Desktop_Dialogo_Experiencia_Usuario.mp4",
+        "rel_path": "media/marketing/14_Desktop_Dialogo_Experiencia_Usuario.mp4",
+        "size_bytes": 3875997,
+        "size_mb": 3.696,
+        "duration_s": 334.27,
+        "width": 1280,
+        "height": 720,
+        "codec": "h264"
+      },
+      {
+        "name": "15_Desktop_Dialogo_Futuro_Agentes_IA.mp4",
+        "rel_path": "media/marketing/15_Desktop_Dialogo_Futuro_Agentes_IA.mp4",
+        "size_bytes": 4212688,
+        "size_mb": 4.018,
+        "duration_s": 349.1,
+        "width": 1280,
+        "height": 720,
+        "codec": "h264"
+      },
+      {
+        "name": "wOS_promo_narrado.mp4",
+        "rel_path": "media/wOS_promo_narrado.mp4",
+        "size_bytes": 1395606,
+        "size_mb": 1.331,
+        "duration_s": 51.2,
+        "width": 1440,
+        "height": 900,
+        "codec": "h264"
+      }
+    ]
+  },
+  "scripts": {
+    "verify_wos_sh_lines": 16,
+    "produce_15_videos_lines": 499,
+    "produce_15_videos_bytes": 18583
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "os": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+  "kernel": "7.0.0-42-generic",
+  "arch": "x86_64",
+  "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+  "git_commit": "03489b3",
+  "n_iterations": 30
+}

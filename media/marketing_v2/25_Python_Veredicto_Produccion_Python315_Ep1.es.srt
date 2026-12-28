@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:12,320
+Cerramos la serie evaluando si wisrovi/wos:v0.1.0-python3.15 cumple los requisitos reales de producción en MLOps, Edge IoT y DevSecOps.
+
+2
+00:00:12,670 --> 00:00:20,518
+Revisemos exclusivamente hechos medibles por SSH 2223, sin adjetivos vacíos ni promesas.
+
+3
+00:00:20,658 --> 00:00:34,482
+En almacenamiento y memoria cumple con margen técnico: 106.05 MB de rootfs.cpio.gz, 123.05 MB de ISO booteable y 386 MB en contenedor Docker listo para clústeres.
+
+4
+00:00:34,832 --> 00:00:48,080
+Mantiene paridad exacta con wOS Lite en PID 1 Rust, Zsh 5.9, wos-tui y herramientas Rust/Go como ripgrep, jaq, eza, duf, dust y wos-pkg.

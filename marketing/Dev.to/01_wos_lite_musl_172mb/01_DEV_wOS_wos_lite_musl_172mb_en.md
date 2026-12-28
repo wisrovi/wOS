@@ -10,14 +10,14 @@ Most containers ship 400-900 MB of glibc/Python bloat and shell PID 1 scripts. w
 
 *By William Steve Rodriguez Villamizar (Wisrovi) · https://orcid.org/0009-0005-0710-1861 · Wisrovi Suite*
 
-![Footprint Benchmark](https://raw.githubusercontent.com/wisrovi/wOS/main/marketing/assets/charts/01_lite_footprints.png)
+![wOS OCI Image Footprints (MB)](https://raw.githubusercontent.com/wisrovi/wOS/main/marketing/assets/charts/01_lite_footprints.png)
 
 ## Architecture & Trade-off
 Stage 1 (rust:1.85-bookworm) compiles BusyBox 1.37.0, Dropbear 2024.86 (key-only SSH), Zsh 5.9, ncursesw 6.5, and Nano 8.3 with musl-gcc -Os -static, plus Rust crates for x86_64-unknown-linux-musl (opt-level=z, lto=fat, panic=abort) and 15 static Rust/Go tools. Stage 2 copies /rootfs into FROM scratch without any Alpine or Debian base (2 OCI layers, 0 libc.so*, 75.40 MB gzip -9 rootfs). At boot, wos-init (546.0 KB stripped static musl binary, 544 KB runtime VmRSS) scans /sys, /proc, and /dev via wos_hw::scan_all() to write /run/wos/hardware.json (12.35 KB) before running workloads.
 
 Why 172.32 MB vs Alpine's 7.43 MB? Alpine is bare BusyBox ash; wOS Lite bundles 116 userland binaries/commands in /bin & /usr/local/bin (Zsh 5.9 + 15 Rust/Go CLI tools + wos-tui + Dropbear + Rust PID 1) yet matches alpine:3.21 cold boot within 1.6% (279.366 ms vs 275.139 ms median, N=30) thanks to 2 overlayfs layers and zero ld.so resolution.
 
-![Latency Parity Benchmark](https://raw.githubusercontent.com/wisrovi/wOS/main/marketing/assets/charts/02_cold_boot_parity.png)
+![Cold Container Boot Latency p50 (ms, N=30)](https://raw.githubusercontent.com/wisrovi/wOS/main/marketing/assets/charts/02_cold_boot_parity.png)
 
 ```bash
 # 1. Boot Rust PID 1 (wos-init), emit /run/wos/hardware.json, and verify 0 glibc

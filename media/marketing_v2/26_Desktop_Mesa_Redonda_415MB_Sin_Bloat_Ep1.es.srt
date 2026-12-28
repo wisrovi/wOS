@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:07,880
+¿Cómo metes un escritorio completo de diez apps REA en una ISO de 415.66 MB sin bloat?
+
+2
+00:00:08,020 --> 00:00:20,284
+Con docker pull wisrovi/wos:v0.1.0-desktop arrancas wos-desktop, servidor HTTP/1.1 multihilo en Rust escuchando en :8899.
+
+3
+00:00:20,634 --> 00:00:27,738
+Al servir un escritorio por HTTP/1.1 en :8899, ¿cómo proteges los endpoints de mutación?
+
+4
+00:00:27,878 --> 00:00:34,622
+En cada boot wos-desktop genera un X-WOS-Token criptográfico único exigido en todos los POST.

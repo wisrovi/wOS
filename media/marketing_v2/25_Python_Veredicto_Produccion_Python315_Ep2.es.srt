@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:15,800
+En la parte uno vimos la base de Veredicto Técnico Final: wisrovi/wos:v0.1.0-p. Hoy vamos directo a Cifrado AES-256-GCM en RAM y Endurecimiento Linux.
+
+2
+00:00:16,150 --> 00:00:30,622
+Los modelos viajan cifrados con AES-256-GCM bajo cabecera binaria WENC\x02 y se descifran únicamente en RAM volátil vía os.memfd_create sobre /proc/self/fd.
+
+3
+00:00:30,972 --> 00:00:44,148
+Para agentes LLM, wos-mcp provee JSON-RPC stdio tipado con wos_system_status, wos_scan_hardware y wos_check_project más bloqueo estricto de path traversal.
+
+4
+00:00:44,498 --> 00:00:48,986
+Cada consulta al nodo queda acotada a contratos formales sin exponer bash.

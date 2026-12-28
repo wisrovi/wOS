@@ -1,0 +1,44 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-12-28T09:19:22Z",
+    "hostname": "2025cima-0065d",
+    "kernel": "7.0.0-42-generic",
+    "arch": "x86_64",
+    "rustc_version": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "wos_git_sha": "1159b3f",
+    "binary_size_bytes": 724672,
+    "n_runs": 30
+  },
+  "hardware_json_bytes": 12350,
+  "wos_init_plus_true": {
+    "n": 30,
+    "min_ms": 19.451,
+    "max_ms": 252.44,
+    "mean_ms": 56.982,
+    "std_ms": 54.748,
+    "p50_ms": 35.532,
+    "p95_ms": 173.216,
+    "p99_ms": 252.44
+  },
+  "raw_bin_true_baseline": {
+    "n": 30,
+    "min_ms": 0.422,
+    "max_ms": 1.596,
+    "mean_ms": 0.659,
+    "std_ms": 0.256,
+    "p50_ms": 0.527,
+    "p95_ms": 1.035,
+    "p99_ms": 1.596
+  },
+  "container_ssh_boot_n10": {
+    "n": 10,
+    "min_ms": 194.706,
+    "max_ms": 4675.665,
+    "mean_ms": 690.516,
+    "std_ms": 1400.593,
+    "p50_ms": 263.126,
+    "p95_ms": 4675.665,
+    "p99_ms": 4675.665
+  },
+  "pid1_vmrss_kb": 544
+}

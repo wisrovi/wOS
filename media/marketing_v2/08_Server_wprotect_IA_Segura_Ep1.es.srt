@@ -1,0 +1,7 @@
+1
+00:00:02,000 --> 00:00:21,728
+Desplegar microservicios de inteligencia artificial en nodos edge o infraestructura de terceros expone dos activos críticos: la lógica de negocio escrita en Python y los pesos entrenados del modelo. Dejar scripts .py en texto plano o archivos de pesos sin cifrar en el sistema de archivos permite copiar meses de ingeniería con una simple lectura de disco o un volcado de almacenamiento.
+
+2
+00:00:22,078 --> 00:00:42,382
+Aquí es donde wisrovi/wprotect se integra de forma orgánica con wOS Python 3.15. Muchas soluciones empaquetan binarios --onefile que duplican todo el intérprete en cada servicio y se descomprimen en /tmp al arrancar. En contraste, wprotect compila con Nuitka --module generando librerías compartidas .so nativas libres de bytecode legible.

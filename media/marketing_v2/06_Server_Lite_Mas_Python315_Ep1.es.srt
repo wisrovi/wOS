@@ -1,0 +1,7 @@
+1
+00:00:02,000 --> 00:00:32,576
+Estamos conectados por SSH en el puerto 2223 a wisrovi/wos:v0.1.0-python3.15. Si analizamos el empaquetado binario, esta edición ocupa exactamente 106.05 MB en rootfs.cpio.gz, unos 123.05 MB en imagen ISO booteable y 386 MB en contenedor Docker. Frente a imágenes MLOps de cuatro u ocho gigabytes, aquí eliminamos por completo capas heredadas de Debian, Ubuntu, systemd o gestores gráficos innecesarios.
+
+2
+00:00:32,926 --> 00:00:54,982
+La regla de diseño en wOS Python 3.15 es mantener paridad total de terminal con wOS Lite. Comparten el mismo proceso init PID 1 escrito en Rust, Dropbear para SSH ligero, Zsh 5.9 compilado desde origen con tema Jonatan, wos-tui y toda la batería CLI en Rust y Go: ripgrep, jaq, eza, bat, fd, zoxide, dust, duf y wos-pkg.

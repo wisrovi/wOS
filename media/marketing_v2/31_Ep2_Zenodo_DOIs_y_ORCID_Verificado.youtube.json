@@ -1,0 +1,25 @@
+{
+  "title": "De GitHub a 53 DOIs oficiales en CERN Zenodo y ORCID | wOS Ep. 2/2 #Shorts",
+  "series": "Ciencia Reproducible wOS",
+  "episode": "Ep. 2/2",
+  "duration_s": 27.77,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "DOIs en Zenodo y 53 Trabajos en ORCID"
+    }
+  ],
+  "docker_run": "git clone https://github.com/wisrovi/wOS.git",
+  "doi": "https://orcid.org/0009-0005-0710-1861",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ngit clone https://github.com/wisrovi/wOS.git\n\nPaper IEEE & DOI Zenodo: https://orcid.org/0009-0005-0710-1861\nSiguiente episodio: 32: wos-mcp JSON-RPC 2.0 en vivo",
+  "tags": [
+    "Zenodo",
+    "ORCID",
+    "wOS",
+    "OpenScience",
+    "IEEE",
+    "Shorts"
+  ]
+}

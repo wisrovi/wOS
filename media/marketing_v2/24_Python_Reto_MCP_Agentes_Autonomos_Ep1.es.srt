@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:12,752
+El reto técnico de hoy por SSH 2223: permitir que un agente autónomo inspeccione hardware, runtime y perfiles en wOS Python 3.15 sin darle acceso libre a bash.
+
+2
+00:00:13,102 --> 00:00:20,686
+Darle shell arbitrario a un LLM en producción es abrir la puerta a alucinaciones destructivas o inyección de comandos.
+
+3
+00:00:21,036 --> 00:00:32,004
+Al enviar initialize por stdio a python3 -m wos_runtime.mcp_server, el servidor negocia la versión del protocolo y declara capacidades en milisegundos.
+
+4
+00:00:32,354 --> 00:00:39,770
+Y canalizamos la salida por jaq —compilado en Rust con paridad wOS Lite— para validar cada campo JSON al instante.

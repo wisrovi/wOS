@@ -1,0 +1,126 @@
+{
+  "git_commit": "03489b3",
+  "dockerfiles": {
+    "Dockerfile.lite": {
+      "total_lines": 215,
+      "from_stages": [
+        "FROM rust:1.85-bookworm AS wos-lite-builder",
+        "FROM scratch AS wos-lite-runtime"
+      ],
+      "run_instructions": 10,
+      "ends_with_scratch": true
+    },
+    "Dockerfile.python": {
+      "total_lines": 279,
+      "from_stages": [
+        "FROM rust:1.85-bookworm AS wos-builder",
+        "FROM scratch AS wos-python-runtime"
+      ],
+      "run_instructions": 15,
+      "ends_with_scratch": true
+    },
+    "Dockerfile": {
+      "total_lines": 255,
+      "from_stages": [
+        "FROM rust:1.85-bookworm AS wos-builder",
+        "FROM scratch AS wos-runtime"
+      ],
+      "run_instructions": 18,
+      "ends_with_scratch": true
+    }
+  },
+  "images": {
+    "wisrovi/wos:v0.1.0-lite": {
+      "size_bytes": 180695562,
+      "size_mb": 172.32,
+      "layers": 2,
+      "arch": "amd64"
+    },
+    "wisrovi/wos:v0.1.0-python3.15": {
+      "size_bytes": 260508222,
+      "size_mb": 248.44,
+      "layers": 2,
+      "arch": "amd64"
+    },
+    "wisrovi/wos:v0.1.0-desktop": {
+      "size_bytes": 893952095,
+      "size_mb": 852.54,
+      "layers": 2,
+      "arch": "amd64"
+    },
+    "alpine:3.21": {
+      "size_bytes": 7794615,
+      "size_mb": 7.43,
+      "layers": 1,
+      "arch": "amd64"
+    }
+  },
+  "release_binaries": {
+    "wos-init": {
+      "size_bytes": 724672,
+      "size_kb": 707.7,
+      "file_type": "ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=1ae2cb900cc30e30efabccf9f195ff9e735e48cc, for GNU/Linux 3.2.0, not stripped"
+    },
+    "wos-cli": {
+      "size_bytes": 841816,
+      "size_kb": 822.1,
+      "file_type": "ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=1288e9dab9e7c709e3d632ed7114779382e00da4, for GNU/Linux 3.2.0, not stripped"
+    },
+    "wos-pkg": {
+      "size_bytes": 727272,
+      "size_kb": 710.2,
+      "file_type": "ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=6773850bb2a7fa462a7ea022e6ac9cd86a30c28f, for GNU/Linux 3.2.0, not stripped"
+    },
+    "wos-browser": {
+      "size_bytes": 564784,
+      "size_kb": 551.5,
+      "file_type": "ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=4ab3f904117fbfc8af7e61cc401eb0ebe0b010af, for GNU/Linux 3.2.0, not stripped"
+    },
+    "wos-tui": {
+      "size_bytes": 1384336,
+      "size_kb": 1351.9,
+      "file_type": "ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=c6c5215a436c55e8843a7122d4b51bd3c2373566, for GNU/Linux 3.2.0, not stripped"
+    },
+    "wos-desktop": {
+      "size_bytes": 1933936,
+      "size_kb": 1888.6,
+      "file_type": "ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=20df8b75126ca01c7372ee53d32c0bef8667e93c, for GNU/Linux 3.2.0, not stripped"
+    }
+  },
+  "container_probes": {
+    "lite": "[wos-init] booting wOS v0.1.0 (PID=1, arch=x86_64)\n[wos-init] hardware snapshot written to /run/wos/hardware.json (18 active drivers, 1 GPUs, 0 serial, 2 audio)\n116\nsh: ldd: not found",
+    "python": "[wos-init] booting wOS v0.1.0 (PID=1, arch=x86_64)\n[wos-init] hardware snapshot written to /run/wos/hardware.json (18 active drivers, 1 GPUs, 0 serial, 2 audio)\nPython 3.15.3\nsh: ldd: not found"
+  },
+  "cold_boot_ms_n30": {
+    "wos_lite_sh": {
+      "n": 30,
+      "min": 248.786,
+      "mean": 285.827,
+      "std": 21.968,
+      "p50": 279.366,
+      "p95": 324.999,
+      "p99": 328.284,
+      "max": 328.284
+    },
+    "wos_python_sh": {
+      "n": 30,
+      "min": 252.584,
+      "mean": 286.009,
+      "std": 31.247,
+      "p50": 279.548,
+      "p95": 327.997,
+      "p99": 418.976,
+      "max": 418.976
+    },
+    "alpine_3_21_sh": {
+      "n": 30,
+      "min": 249.988,
+      "mean": 278.321,
+      "std": 18.803,
+      "p50": 275.139,
+      "p95": 305.735,
+      "p99": 330.545,
+      "max": 330.545
+    }
+  }
+}

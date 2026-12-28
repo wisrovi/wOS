@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:13,472
+En la parte uno vimos la base de El Reto wos-mcp: JSON-RPC Stdio, Perfiles TOM. Hoy vamos directo a Defensa Contra Path Traversal (Error -32602).
+
+2
+00:00:13,822 --> 00:00:21,070
+Probemos un intento de path traversal pasando ../../etc/passwd como nombre de perfil.
+
+3
+00:00:21,210 --> 00:00:31,602
+Esta misma arquitectura encaja con la constelación FastMCP de la Suite Wisrovi: wpipe, wkafka, wredis, wsqlite, wpostgresql, wyolo y ProcessAudio.
+
+4
+00:00:31,952 --> 00:00:45,104
+Y si el agente dispara microservicios blindados con wisrovi/wprotect, corren como módulos Nuitka --module .so compartiendo Python 3.15.3 con pesos AES-256-GCM en os.memfd_create.

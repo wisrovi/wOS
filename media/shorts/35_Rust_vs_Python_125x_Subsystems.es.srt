@@ -1,0 +1,11 @@
+1
+00:00:02,000 --> 00:00:11,264
+Delegar utilidades del escritorio a subprocesos Python destruye la latencia. En wos-desktop evaluamos expresiones en cero coma trescientos ochenta y un milisegundos.
+
+2
+00:00:11,614 --> 00:00:19,150
+Ciento veinticinco coma un veces más rápido que lanzar Python, y con aislamiento literal argv para bloquear inyecciones de shell.
+
+3
+00:00:19,500 --> 00:00:24,396
+No te pierdas el episodio final con lo que viene en wOS versión cero punto dos.

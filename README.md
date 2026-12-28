@@ -270,7 +270,7 @@ cd baremetal
   docker compose -f docker-compose.server.yml exec -T wos-server /opt/wos/scripts/verify_wos.sh
 
   # Compressed rootfs size measurement (example: wOS Server Pro ~90.56 MB rootfs.cpio.gz / ~107.56 MB ISO)
-  CID=$(docker create wisrovi/wos:v0.1.0-server)
+  CID=$(docker create wisrovi/wos:v0.1.0-server-python3.15)
   docker export "$CID" | gzip -9 | wc -c
   docker rm "$CID" >/dev/null
   ```

@@ -3,7 +3,7 @@
 Compila desde código fuente en **tres ediciones independientes** (`FROM scratch`):
 
 - **`Dockerfile`** (`docker-compose.yml` -> `wisrovi/wos:v0.1.0-desktop`, **1.09 GB**): Edición **Desktop** completa con `wos-desktop` (`:8899`), `wos-browser`, `wos-pkg`, Python 3.15.3, Zsh (`jonathan`), `git`, `curl`, `nano` y SSH (`:2222`).
-- **`Dockerfile.server`** (`docker-compose.server.yml` -> `wisrovi/wos:v0.1.0-server`, **138 MB / 35.30 MB gz**): Edición **Server Headless** (`WOS_HEADLESS=1`) con Python 3.15.3 (`python315.zip`), Zsh (`jonathan`), `git`, `curl`, `nano`, `wos-pkg` y SSH (`:2223`), sin `wos-desktop` ni `wos-browser`.
+- **`Dockerfile.server`** (`docker-compose.server.yml` -> `wisrovi/wos:v0.1.0-server-python3.15`, **386 MB / 106.05 MB gz**): Edición **Server Headless** (`WOS_HEADLESS=1`) con Python 3.15.3 (`python315.zip`), Zsh (`jonathan`), herramientas Rust/Go y SSH (`:2223`), sin `wos-desktop` ni `wos-browser`.
 - **`Dockerfile.lite`** (`docker-compose.lite.yml` -> `wisrovi/wos:v0.1.0-lite`, **5.15 MB / 1.64 MB gz**): Edición **Lite-Server** 100% estática con `musl` (sin `glibc`, sin `.so`, sin Python): Rust (`wos-init` PID 1, `wos`, `wos-pkg` con `opt-level=z` + `lto=fat`) + BusyBox 1.37.0 (`musl`) + `dropbearmulti` SSH (`:2224`, solo clave pública).
 
 ```mermaid

@@ -15,6 +15,15 @@ CHROME = "/usr/bin/google-chrome"
 AUTHOR_EN = "William Steve Rodriguez Villamizar (Wisrovi) · https://orcid.org/0009-0005-0710-1861"
 AUTHOR_ES = "William Steve Rodriguez Villamizar (Wisrovi) · https://orcid.org/0009-0005-0710-1861"
 
+CHART_LABELS = {
+    "01_lite_footprints.png": ("wOS OCI Image Footprints (MB)", "Tamaños de Imagen OCI wOS (MB)"),
+    "02_cold_boot_parity.png": ("Cold Container Boot Latency p50 (ms, N=30)", "Latencia de Arranque en Frío p50 (ms, N=30)"),
+    "03_mcp_stdio_latency.png": ("wos-mcp JSON-RPC 2.0 Stdio Latency (ms)", "Latencia Stdio MCP JSON-RPC 2.0 (ms)"),
+    "04_memfd_32mb_p99.png": ("Zero-Disk memfd_create 32 MB p99 Latency", "Latencia p99 Zero-Disk memfd_create 32 MB"),
+    "05_rust_125x_calc.png": ("Rust vs Python Subsystem Speedup (125.1x)", "Aceleración Rust vs Python (125,1x)"),
+    "06_14_papers_metrics.png": ("14 IEEE Papers & Empirical Benchmarks", "14 Papers IEEE y Benchmarks Empíricos"),
+}
+
 TOPICS = [
     {
         "nn": "01",
@@ -81,43 +90,60 @@ TOPICS = [
         "slug": "wos_init_pid1_rust",
         "title_en": "Memory-Safe PID 1 in Rust: 544 KB VmRSS & Deterministic Hardware Truth at Boot",
         "title_es": "PID 1 seguro en memoria con Rust: 544 KB VmRSS y telemetría hardware al arrancar",
-        "hook_en": "Shell-script container entrypoints leak zombie processes and know nothing about host GPUs or serial ports. wos-init is a 707.7 KB Rust PID 1 using 544 KB VmRSS that maps /sys before any service starts.",
-        "hook_es": "Los entrypoints en shell dejan procesos zombis y desconocen las GPUs o puertos serie del host. wos-init es un PID 1 en Rust de 707,7 KB (544 KB VmRSS) que mapea /sys antes de arrancar servicios.",
-        "dilemma_en": "Running tini or bash as PID 1 solves basic signal forwarding but leaves hardware discovery and SSH key enforcement to ad-hoc scripts that fail silently under minimal musl environments.",
-        "dilemma_es": "Usar tini o bash como PID 1 resuelve señales básicas, pero delega el inventario hardware y el control SSH a scripts frágiles en entornos musl mínimos.",
-        "arch_en": "wos-init executes Phase-1 discovery via wos_hw::scan_all() across Linux /sys, /proc, and /dev, persisting a 12.35 KB /run/wos/hardware.json snapshot. In serve mode, it enforces key-only Dropbear SSH (:2224, -s) via WOS_SSH_PUBKEY, supervises child daemons, reaps zombies, and refreshes hardware snapshots every 30s.",
-        "arch_es": "wos-init ejecuta descubrimiento Fase 1 con wos_hw::scan_all() sobre /sys, /proc y /dev, guardando /run/wos/hardware.json (12,35 KB). En modo serve impone Dropbear SSH solo con clave (:2224, -s) vía WOS_SSH_PUBKEY, supervisa daemons, cosecha zombis y refresca el snapshot cada 30 s.",
-        "tradeoff_en": "Replacing shell init with compiled Rust keeps resident memory at 544 KB VmRSS while bringing Dropbear SSH online in 263.126 ms median (194.706 ms min, N=30).",
-        "tradeoff_es": "Sustituir init en shell por Rust compilado mantiene la memoria residente en 544 KB VmRSS levantando Dropbear SSH en 263,126 ms de mediana (194,706 ms mín., N=30).",
+        "hook_en": "Shell-script container entrypoints (tini/bash) leak zombie processes and know nothing about host GPUs or serial ports. wos-init is a 546.0 KB stripped static musl Rust PID 1 (544 KB VmRSS) that maps /sys before any service starts.",
+        "hook_es": "Los entrypoints en shell (tini/bash) dejan procesos zombis y desconocen las GPUs o puertos serie del host. wos-init es un PID 1 en Rust musl estático de 546,0 KB (544 KB VmRSS) que mapea /sys antes de arrancar servicios.",
+        "dilemma_en": "Running tini or bash as PID 1 solves basic signal forwarding but leaves hardware discovery and SSH key enforcement to ad-hoc scripts that fail silently under minimal musl environments without an Alpine/Debian base.",
+        "dilemma_es": "Usar tini o bash como PID 1 resuelve señales básicas, pero delega el inventario hardware y el control SSH a scripts frágiles en entornos musl mínimos sin base Alpine ni Debian.",
+        "arch_en": "Replacing tini/bash directly FROM scratch without any Alpine or Debian base, wos-init (546.0 KB stripped static musl binary; 707.7 KB unstripped host release) executes Phase-1 discovery via wos_hw::scan_all() across Linux /sys, /proc, and /dev, persisting a 12,350 B /run/wos/hardware.json snapshot. In serve mode, it enforces key-only Dropbear SSH (:2224, -s) via WOS_SSH_PUBKEY, supervises child daemons, reaps zombies, and refreshes hardware snapshots every 30s to detect hotplugged USB/ESP32 devices.",
+        "arch_es": "Sustituyendo tini/bash directamente FROM scratch sin ninguna base Alpine ni Debian, wos-init (binario musl estático de 546,0 KB; 707,7 KB release sin strip) realiza descubrimiento Fase 1 con wos_hw::scan_all() sobre /sys, /proc y /dev, guardando /run/wos/hardware.json (12.350 B). En modo serve impone Dropbear SSH solo con clave (:2224, -s) vía WOS_SSH_PUBKEY, supervisa daemons, cosecha zombis y refresca el snapshot cada 30 s para detectar dispositivos USB/ESP32 hotplug.",
+        "tradeoff_en": "Replacing tini/bash shell init with compiled Rust keeps resident memory at 544 KB VmRSS, executes wos-init + true in 35.532 ms median (N=30), and brings Dropbear SSH online in 263.126 ms median (194.706 ms min, N=10).",
+        "tradeoff_es": "Sustituir tini/bash por Rust compilado mantiene la memoria residente en 544 KB VmRSS, ejecuta wos-init + true en 35,532 ms de mediana (N=30) y levanta Dropbear SSH en 263,126 ms de mediana (194,706 ms mín., N=10).",
         "bullets_en": [
-            "707.7 KB release binary consuming 544 KB VmRSS in wOS Lite",
-            "Writes 12.35 KB /run/wos/hardware.json snapshot before child execution",
-            "Reaps orphaned processes and enforces key-only Dropbear SSH (:2224)",
-            "SSH ready in 263.126 ms median (194.706 ms min, N=30)",
+            "546.0 KB stripped static musl binary consuming 544 KB VmRSS in wOS Lite",
+            "Phase-1 wos_hw::scan_all() writes 12,350 B /run/wos/hardware.json (30s hotplug refresh)",
+            "Reaps zombies & enforces key-only Dropbear SSH (:2224, -s via WOS_SSH_PUBKEY)",
+            "SSH ready in 263.126 ms median (194.706 ms min, N=10); init+true 35.532 ms (N=30)",
         ],
         "bullets_es": [
-            "Binario release de 707,7 KB con solo 544 KB VmRSS en wOS Lite",
-            "Escribe snapshot /run/wos/hardware.json (12,35 KB) antes de lanzar hijos",
-            "Cosecha procesos huérfanos e impone Dropbear SSH solo con clave (:2224)",
-            "SSH operativo en 263,126 ms de mediana (194,706 ms mín., N=30)",
+            "Binario musl estático de 546,0 KB con solo 544 KB VmRSS en wOS Lite",
+            "Phase-1 wos_hw::scan_all() escribe /run/wos/hardware.json (12.350 B, refresco hotplug 30 s)",
+            "Cosecha zombis e impone Dropbear SSH solo con clave (:2224, -s vía WOS_SSH_PUBKEY)",
+            "SSH operativo en 263,126 ms mediana (194,706 ms mín., N=10); init+true 35,532 ms (N=30)",
         ],
         "snippet_12": (
-            "# Boot wos-init with SSH public key enforcement and inspect hardware snapshot\n"
-            "docker run --rm -e WOS_SSH_PUBKEY=\"$(cat ~/.ssh/id_ed25519.pub)\" \\\n"
-            "  wisrovi/wos:v0.1.0-lite sh -c \\\n"
-            "  'cat /run/wos/hardware.json | head -n 15 && ps aux | head -n 5'\n"
+            "# 1. Boot Rust PID 1 (wos-init) and inspect deterministic /run/wos/hardware.json\n"
+            "docker run --rm wisrovi/wos:v0.1.0-lite sh -c \\\n"
+            "  'head -n 12 /run/wos/hardware.json && ps aux | head -n 5'\n"
             "# [wos-init] booting wOS v0.1.0 (PID=1, arch=x86_64)\n"
-            "# [wos-init] hardware snapshot written to /run/wos/hardware.json\n"
-            "# VmRSS: 544 KB | Dropbear SSH ready: 263.126 ms p50 (N=30)"
+            "# [wos-init] hardware snapshot written to /run/wos/hardware.json\n\n"
+            "# 2. Verify stripped static musl binary size & live hardware scan\n"
+            "docker run --rm wisrovi/wos:v0.1.0-lite sh -c \\\n"
+            "  'wc -c /usr/local/bin/wos-init && wos hw scan | head -n 6'\n"
+            "# 559096 /usr/local/bin/wos-init (546.0 KB) | VmRSS: 544 KB | SSH p50: 263.126 ms (N=10)"
         ),
+        "snippet_12_es": (
+            "# 1. Arranca PID 1 en Rust (wos-init) e inspecciona /run/wos/hardware.json\n"
+            "docker run --rm wisrovi/wos:v0.1.0-lite sh -c \\\n"
+            "  'head -n 12 /run/wos/hardware.json && ps aux | head -n 5'\n"
+            "# [wos-init] booting wOS v0.1.0 (PID=1, arch=x86_64)\n"
+            "# [wos-init] hardware snapshot written to /run/wos/hardware.json\n\n"
+            "# 2. Verifica el tamaño del binario musl estático y el escaneo hardware en vivo\n"
+            "docker run --rm wisrovi/wos:v0.1.0-lite sh -c \\\n"
+            "  'wc -c /usr/local/bin/wos-init && wos hw scan | head -n 6'\n"
+            "# 559096 /usr/local/bin/wos-init (546,0 KB) | VmRSS: 544 KB | SSH p50: 263,126 ms (N=10)"
+        ),
+        "x_t1_en": "🧵 1/3 Replacing tini/bash FROM scratch (no Alpine/Debian base), wos-init is a 546.0 KB musl Rust PID 1 (544 KB VmRSS). Phase-1 wos_hw::scan_all() maps /sys into /run/wos/hardware.json (12,350 B) with 30s hotplug refresh.",
+        "x_t1_es": "🧵 1/3 Sustituyendo tini/bash FROM scratch (sin base Alpine/Debian), wos-init es un PID 1 Rust musl de 546,0 KB (544 KB VmRSS). Phase-1 wos_hw::scan_all() mapea /sys en /run/wos/hardware.json (12.350 B) con refresco hotplug 30s.",
+        "x_t2_en": "2/3 Reaps zombies & starts key-only Dropbear SSH (:2224, -s via WOS_SSH_PUBKEY) in 263.126 ms p50 (N=10). How do you handle pre-flight hardware checks? Try: docker run --rm wisrovi/wos:v0.1.0-lite",
+        "x_t2_es": "2/3 Cosecha zombis y lanza Dropbear SSH solo con clave (:2224, -s vía WOS_SSH_PUBKEY) en 263,126 ms p50 (N=10). ¿Cómo validáis hardware al arrancar? Prueba: docker run --rm wisrovi/wos:v0.1.0-lite",
         "install_cmd": "docker run --rm wisrovi/wos:v0.1.0-lite sh -c 'cat /run/wos/hardware.json'",
         "chart": "02_cold_boot_parity.png",
         "chart2": "01_lite_footprints.png",
         "doi": "https://doi.org/10.5281/zenodo.25715119",
         "tags_en": "rust, linux, systems, opensource",
         "tags_es": "rust, linux, opensource, spanish",
-        "hashtags_en": "#Rust #Linux #PID1 #SystemsProgramming #Containers #OpenSource #WisroviSuite",
-        "hashtags_es": "#Rust #Linux #PID1 #Sistemas #Contenedores #OpenSource #WisroviSuite",
+        "hashtags_en": "#Rust #Linux #PID1 #Containers #WisroviSuite",
+        "hashtags_es": "#Rust #Linux #PID1 #Contenedores #SuiteWisrovi",
         "question_en": "How do your container entrypoints handle zombie reaping and pre-flight hardware checks before starting application workers?",
         "question_es": "¿Cómo gestionáis la cosecha de procesos zombis y la detección hardware previa en vuestros entrypoints de contenedores?",
     },
@@ -441,6 +467,8 @@ def main() -> None:
         d = start + timedelta(days=i)
         chart_url = f"https://raw.githubusercontent.com/wisrovi/wOS/main/marketing/assets/charts/{tp['chart']}"
         chart2_url = f"https://raw.githubusercontent.com/wisrovi/wOS/main/marketing/assets/charts/{tp['chart2']}"
+        c1_en, c1_es = CHART_LABELS[tp["chart"]]
+        c2_en, c2_es = CHART_LABELS[tp["chart2"]]
         snip_en = tp["snippet_12"]
         snip_es = tp.get("snippet_12_es", tp["snippet_12"])
 
@@ -487,10 +515,10 @@ def main() -> None:
             f"## Architectural Deep Dive: {tp['hook_en']}\n\n"
             f"*By {AUTHOR_EN} · Wisrovi Suite*\n\n"
             f"### 1. The Technical Dilemma\n{tp['dilemma_en']}\n\n{tp['tradeoff_en']}\n\n"
-            f"![Footprint Benchmark]({chart_url})\n\n"
+            f"![{c1_en}]({chart_url})\n\n"
             f"### 2. Internal Implementation & Live Verification\n{tp['arch_en']}\n\n"
             f"```bash\n{snip_en}\n```\n\n"
-            f"![Latency Parity Benchmark]({chart2_url})\n\n"
+            f"![{c2_en}]({chart2_url})\n\n"
             f"### 3. Key Engineering Achievements (N=30 Real Data)\n"
             + "\n".join(f"{k}. **{b}**" for k, b in enumerate(tp["bullets_en"][:3], 1))
             + f"\n\n> **Open Technical Question:** {tp['question_en']}\n\n"
@@ -501,10 +529,10 @@ def main() -> None:
             f"## Inmersión Arquitectónica: {tp['hook_es']}\n\n"
             f"*Por {AUTHOR_ES} · Suite Wisrovi*\n\n"
             f"### 1. El Dilema Técnico\n{tp['dilemma_es']}\n\n{tp['tradeoff_es']}\n\n"
-            f"![Benchmark de Tamaño]({chart_url})\n\n"
+            f"![{c1_es}]({chart_url})\n\n"
             f"### 2. Implementación Interna y Verificación en Vivo\n{tp['arch_es']}\n\n"
             f"```bash\n{snip_es}\n```\n\n"
-            f"![Benchmark de Latencia]({chart2_url})\n\n"
+            f"![{c2_es}]({chart2_url})\n\n"
             f"### 3. Logros Clave de Ingeniería (Datos Reales N=30)\n"
             + "\n".join(f"{k}. **{b}**" for k, b in enumerate(tp["bullets_es"][:3], 1))
             + f"\n\n> **Pregunta Técnica Abierta:** {tp['question_es']}\n\n"
@@ -520,9 +548,9 @@ def main() -> None:
             f"---\ntitle: \"{tp['title_en']}\"\npublished: false\ntags: {tp['tags_en']}\n---\n\n"
             f"# {tp['title_en']}\n\n"
             f"{tp['hook_en']}\n\n*By {AUTHOR_EN} · Wisrovi Suite*\n\n"
-            f"![Footprint Benchmark]({chart_url})\n\n"
+            f"![{c1_en}]({chart_url})\n\n"
             f"## Architecture & Trade-off\n{tp['arch_en']}\n\n{tp['tradeoff_en']}\n\n"
-            f"![Latency Parity Benchmark]({chart2_url})\n\n"
+            f"![{c2_en}]({chart2_url})\n\n"
             f"```bash\n{snip_en}\n```\n\n"
             f"## Why This Architecture Matters\n"
             + "\n".join(f"- **{b}**" for b in tp["bullets_en"])
@@ -533,9 +561,9 @@ def main() -> None:
             f"---\ntitle: \"{tp['title_es']}\"\npublished: false\ntags: {tp['tags_es']}\n---\n\n"
             f"# {tp['title_es']}\n\n"
             f"{tp['hook_es']}\n\n*Por {AUTHOR_ES} · Suite Wisrovi*\n\n"
-            f"![Benchmark de Tamaño]({chart_url})\n\n"
+            f"![{c1_es}]({chart_url})\n\n"
             f"## Arquitectura y Compromiso de Diseño\n{tp['arch_es']}\n\n{tp['tradeoff_es']}\n\n"
-            f"![Benchmark de Latencia]({chart2_url})\n\n"
+            f"![{c2_es}]({chart2_url})\n\n"
             f"```bash\n{snip_es}\n```\n\n"
             f"## Por qué esta arquitectura marca la diferencia\n"
             + "\n".join(f"- **{b}**" for b in tp["bullets_es"])
@@ -620,7 +648,7 @@ def main() -> None:
         ih_en = (
             f"Hey builders! 👋\n\n**{tp['title_en']}**\n\n"
             f"{tp['hook_en']}\n\n{tp['arch_en']}\n\n{tp['tradeoff_en']}\n\n"
-            f"![Footprint Benchmark]({chart_url})\n![Latency Parity Benchmark]({chart2_url})\n\n"
+            f"![{c1_en}]({chart_url})\n![{c2_en}]({chart2_url})\n\n"
             f"```bash\n{snip_en}\n```\n\n"
             + "\n".join(f"- {b}" for b in tp["bullets_en"])
             + f"\n\n{tp['question_en']}\n\n"
@@ -629,7 +657,7 @@ def main() -> None:
         ih_es = (
             f"¡Hola builders! 👋\n\n**{tp['title_es']}**\n\n"
             f"{tp['hook_es']}\n\n{tp['arch_es']}\n\n{tp['tradeoff_es']}\n\n"
-            f"![Benchmark de Tamaño]({chart_url})\n![Benchmark de Latencia]({chart2_url})\n\n"
+            f"![{c1_es}]({chart_url})\n![{c2_es}]({chart2_url})\n\n"
             f"```bash\n{snip_es}\n```\n\n"
             + "\n".join(f"- {b}" for b in tp["bullets_es"])
             + f"\n\n{tp['question_es']}\n\n"

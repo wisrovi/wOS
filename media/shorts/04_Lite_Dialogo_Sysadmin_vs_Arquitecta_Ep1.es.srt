@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:24,824
+William, revisé los artefactos de wisrovi/wos:v0.1.0-lite: 268 MB en Docker FROM scratch, 75.40 MB de rootfs.cpio.gz y ~92.40 MB en la ISO contando el kernel de ~17 MB. ¿Cómo mantienen capacidad de diagnóstico real frente a imágenes de dos gigabytes?
+
+2
+00:00:25,174 --> 00:00:44,014
+Eliminando capas heredadas. Compilamos todo en estático con musl-gcc y cero por ciento glibc, aplicando opt-level=z y lto=fat en Rust para empaquetar herramientas completas sin inflar el disco. Además la compilación estática garantiza que el mismo binario funcione idéntico en un contenedor Docker local o en una máquina virtual arrancada desde ISO.
+
+3
+00:00:44,364 --> 00:00:56,220
+Lo confirmé dentro del contenedor: cero archivos libc.so* y cero por ciento Python en el sistema base. Desde seguridad eso recorta de raíz el inventario de CVEs.
+
+4
+00:00:56,570 --> 00:01:05,066
+Exacto. Sin Python, sin pip y sin glibc no hay cargadores dinámicos que secuestrar ni árboles de librerías compartidas que parchear cada semana.

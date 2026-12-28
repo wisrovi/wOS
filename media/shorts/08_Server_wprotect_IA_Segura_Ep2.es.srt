@@ -1,0 +1,11 @@
+1
+00:00:02,000 --> 00:00:13,880
+En la parte uno vimos la base de Arquitectura wisrovi/wprotect: Nuitka .so, AE. Hoy vamos directo a Endurecimiento de Proceso: RLIMIT_CORE=0 y PR_SET_DUMPABLE.
+
+2
+00:00:14,230 --> 00:00:34,438
+Para cerrar vectores de extracción en memoria caliente, el runtime endurece el proceso Linux desde el arranque: fija RLIMIT_CORE en cero impidiendo volcados core tras una señal e invoca prctl(PR_SET_DUMPABLE, 0), bloqueando la conexión de depuradores ptrace y el acceso a /proc/<pid>/mem por procesos no privilegiados.
+
+3
+00:00:34,788 --> 00:00:52,332
+Antes de cargar un módulo .so o abrir cualquier descriptor memfd, wprotect valida la firma asimétrica Ed25519 del manifiesto de despliegue junto con los hashes SHA-256 de cada artefacto declarado. Si la firma criptográfica no corresponde a la clave pública autorizada, la ejecución se aborta antes de descifrar un solo byte.

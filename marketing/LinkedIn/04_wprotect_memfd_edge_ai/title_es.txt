@@ -1,0 +1,1 @@
+Edge AI sin disco: AES-256-GCM + memfd_create supera al disco /tmp en p99

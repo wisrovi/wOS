@@ -1,0 +1,239 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!5},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  xleftmargin=1.5em
+}
+
+\title{Reproducible Upstream Source Compilation for Minimalist Linux: Static musl vs. glibc Multi-Stage Pipelines in wOS}
+
+\author{
+  \IEEEauthorblockN{William Steve Rodriguez Villamizar}
+  \IEEEauthorblockA{
+    wisrovi-suit\\
+    Badajoz, Extremadura, Spain\\
+    \texttt{wisrovi.rodriguez@gmail.com}
+  }
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Standard containerised Linux distributions routinely inherit opaque upstream base layers (\texttt{ubuntu}, \texttt{debian}, or \texttt{alpine}), coupling runtime footprint and supply-chain surface to external distribution maintainers. This paper documents the multi-stage \texttt{FROM scratch} build architecture of \texttt{wOS} across its three canonical container pipelines: \texttt{Dockerfile.lite} (215 lines), \texttt{Dockerfile.python} (279 lines), and \texttt{Dockerfile} (255 lines). By compiling Rust system daemons and upstream userland utilities from source inside deterministic \texttt{rust:1.85-bookworm} builder stages and exporting only stripped artifacts into 2-layer \texttt{FROM scratch} runtime images, \texttt{wOS} achieves predictable image footprints of $172.32\,\text{MB}$ (\texttt{v0.1.0-lite}, 116 binaries), $248.44\,\text{MB}$ (\texttt{v0.1.0-python3.15}, Python 3.15.3), and $852.54\,\text{MB}$ (\texttt{v0.1.0-desktop}). Measured across $N=30$ cold container launches on Docker, \texttt{wos-lite} ($279.366\,\text{ms}$ median) and \texttt{wos-python3.15} ($279.548\,\text{ms}$ median) boot within $4.4\,\text{ms}$ of bare \texttt{alpine:3.21} ($275.139\,\text{ms}$ median) while executing native Rust PID~1 hardware initialization.
+\end{abstract}
+
+\begin{IEEEkeywords}
+FROM scratch, musl libc, glibc, Multi-Stage Docker, Cross-Compilation, Rust Systems, wOS.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Most containerised applications rely on pre-built distribution images whose package managers, shared libraries, and configuration files accumulate unused attack surface and non-deterministic drift~\cite{merkel2014docker}. Building an operating system from \texttt{FROM scratch}~\cite{oci_image_spec} eliminates inherited distribution layers, yet requires strict toolchain orchestration to reconcile static \texttt{musl}~\cite{musl_libc} userland utilities with dynamically linked \texttt{glibc} ecosystems (such as Python 3.15 extensions and desktop toolkits).
+
+In \texttt{wOS}~\cite{wos_repo_2026}, all three editions---Lite, Python, and Desktop---are produced from self-contained multi-stage Dockerfiles rooted at \texttt{rust:1.85-bookworm} builders and terminating in \texttt{FROM scratch} runtime stages. This paper details the engineering design, artifact sizing, and cold-boot behavior of these build pipelines.
+
+\subsection{Track Justification: Development (D)}
+This work belongs strictly to the \textbf{Development (D)} track because its primary contribution is a reproducible, production-grade systems engineering and build-pipeline implementation (\texttt{docker/Dockerfile.lite}, \texttt{Dockerfile.python}, and \texttt{Dockerfile}) rather than proposing new compiler theory or novel OS kernel abstractions. All reported measurements validate the concrete footprints, ELF linkage characteristics, and cold-start parity of the engineered \texttt{FROM scratch} artifacts.
+
+\section{Related Work}
+Merkel~\cite{merkel2014docker} introduced layered Linux containers as lightweight process isolation, while the OCI Image Specification~\cite{oci_image_spec} standardized rootfs tar layers without requiring a parent OS image. Unikernels~\cite{madhavapeddy2013unikernels} minimize image size by linking applications directly with kernel libraries, whereas \texttt{wOS} preserves standard Linux syscall compatibility across \texttt{musl}~\cite{musl_libc} and \texttt{glibc} binaries inside 2-layer \texttt{FROM scratch} containers. Matsakis and Klock~\cite{matsakis2014rust} established Rust as a memory-safe systems language well suited for static and low-overhead OS daemons.
+
+\section{Multi-Stage Pipeline Architecture}
+Each edition in \texttt{wOS/docker/} follows a strict two-stage pattern: a builder stage (\texttt{FROM rust:1.85-bookworm}) followed by an empty target rootfs (\texttt{FROM scratch}), verified in Table~\ref{tab:dockerfiles}.
+
+\begin{table}[t]
+\centering
+\caption{Multi-Stage \texttt{FROM scratch} Dockerfile Structure in \texttt{wOS}.}
+\label{tab:dockerfiles}
+{\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrll}
+\toprule
+\textbf{Dockerfile} & \textbf{Lines} & \textbf{RUNs} & \textbf{Target (\texttt{FROM scratch})} & \textbf{Port} \\
+\midrule
+\texttt{Dockerfile.lite} & 215 & 10 & \texttt{wos-lite-runtime} & 2224 \\
+\texttt{Dockerfile.python} & 279 & 15 & \texttt{wos-python-runtime} & 2223 \\
+\texttt{Dockerfile} & 255 & 18 & \texttt{wos-runtime} & 8080 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Listing~\ref{lst:stages} illustrates the builder-to-scratch boundary shared across all three Dockerfiles (\texttt{COPY --from=<builder> /rootfs /}), ensuring zero build-time compilers (\texttt{gcc}, \texttt{cargo}, headers) leak into the runtime image. In all three runtime stages, the working directory is fixed to \texttt{/opt/wos}, \texttt{WOS\_VERSION} is set to \texttt{"0.1.0"}, and container execution enters directly via \texttt{ENTRYPOINT ["/usr/local/bin/wos-init"]} with default argument \texttt{CMD ["serve"]}.
+
+\begin{lstlisting}[caption={Verified builder-to-scratch stage pattern in \texttt{wOS/docker/}.},label={lst:stages}]
+FROM rust:1.85-bookworm AS wos-lite-builder
+# ... compile workspace binaries & rootfs ...
+FROM scratch AS wos-lite-runtime
+COPY --from=wos-lite-builder /rootfs /
+WORKDIR /opt/wos
+ENTRYPOINT ["/usr/local/bin/wos-init"]
+CMD ["serve"]
+\end{lstlisting}
+
+\subsection{Builder-to-Runtime Artifact Segregation}
+In \texttt{Dockerfile.python} and \texttt{Dockerfile}, the \texttt{rust:1.85-bookworm} builder stage configures \texttt{LD\_LIBRARY\_PATH="/usr/local/lib"} and \texttt{PYO3\_USE\_ABI3\_FORWARD\_COMPATIBILITY=1} so that Rust crates compiled against \texttt{PyO3} resolve the bundled Python~3.15.3 shared runtime cleanly without relying on host distribution packages. By contrast, \texttt{Dockerfile.lite} omits the Python~3.15.3 and desktop layers, exporting a self-contained rootfs with 116 binaries while preserving identical \texttt{wos-init} PID~1 initialization semantics.
+
+\subsection{Static \texttt{musl} vs. Dynamic \texttt{glibc} Toolchain Orchestration}
+To eliminate dynamic shared-library dependencies in the Lite edition, \texttt{Dockerfile.lite} installs \texttt{musl-tools} and registers the \texttt{x86\_64-unknown-linux-musl} Rust target. Upstream C userland components are compiled from source using \texttt{CC=musl-gcc} with size optimization (\texttt{-Os}) and static linking (\texttt{LDFLAGS="-static"}): BusyBox~1.37.0, Dropbear~2024.86 (\texttt{dropbearmulti}), \texttt{ncursesw}~6.5, Zsh~5.9, and Nano~8.3 (Table~\ref{tab:musl_components}). The core Rust workspace crates (\texttt{wos-hw}, \texttt{wos-pkg}, \texttt{wos-cli}, \texttt{wos-init}, \texttt{wos-browser}, and \texttt{wos-tui}) are tested and built against \texttt{x86\_64-unknown-linux-musl}, alongside static \texttt{musl} CLI/TUI utilities (\texttt{zellij}~0.46.2, \texttt{bat}~0.27.0, \texttt{ripgrep}~14.1.1, \texttt{fd}~10.5.2, \texttt{zoxide}~0.11.0, \texttt{bottom}~0.16.1, \texttt{dust}~1.2.8, \texttt{xh}~0.26.3, \texttt{eza}~0.23.5, \texttt{broot}, \texttt{jaq}~3.2.0, and \texttt{gping}~1.21.0) before copying \texttt{/rootfs} into \texttt{FROM scratch}.
+
+\begin{table}[t]
+\centering
+\caption{Source-Compiled Static \texttt{musl} Components in \texttt{Dockerfile.lite}.}
+\label{tab:musl_components}
+{\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lll}
+\toprule
+\textbf{Component} & \textbf{Version} & \textbf{Toolchain / Flags} \\
+\midrule
+BusyBox & 1.37.0 & \texttt{CC=musl-gcc}, \texttt{EXTRA\_CFLAGS="-Os"} \\
+Dropbear & 2024.86 & \texttt{CC=musl-gcc}, \texttt{CFLAGS="-Os"}, \texttt{--disable-zlib} \\
+\texttt{ncursesw} & 6.5 & \texttt{CC=musl-gcc}, \texttt{CFLAGS="-Os"} \\
+Zsh & 5.9 & \texttt{CC=musl-gcc}, \texttt{LDFLAGS="-static"} \\
+Nano & 8.3 & \texttt{CC=musl-gcc}, \texttt{LDFLAGS="-static"} \\
+\texttt{wOS} Crates & 0.1.0 & \texttt{cargo build --release --target ...musl} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+In contrast, \texttt{Dockerfile.python} compiles Python~3.15.3 directly from official \texttt{python.org} source (\texttt{Python-3.15.3.tar.xz}) using \texttt{./configure --prefix=/usr/local --enable-shared --with-ensurepip=install} and \texttt{make -j"\$(nproc)"} alongside \texttt{glibc}-linked BusyBox, Zsh, and Dropbear (\texttt{dropbear}, \texttt{dbclient}, \texttt{dropbearkey}, \texttt{scp}). Enabling \texttt{--enable-shared} produces \texttt{libpython3.15.so} under \texttt{/usr/local/lib}, which explains both the $76.12\,\text{MB}$ footprint increase from \texttt{v0.1.0-lite} ($172.32\,\text{MB}$) to \texttt{v0.1.0-python3.15} ($248.44\,\text{MB}$) and the requirement for \texttt{LD\_LIBRARY\_PATH="/usr/local/lib"} in the builder stage.
+
+\section{Experimental Setup}
+All measurements were collected on an \texttt{x86\_64} host running Linux kernel \texttt{7.0.0-42-generic} (\texttt{glibc 2.39}), \texttt{rustc 1.88.0}, and \texttt{Docker 29.1.3} against locally built OCI images (\texttt{wisrovi/wos:v0.1.0-lite}, \texttt{v0.1.0-python3.15}, \texttt{v0.1.0-desktop}, and \texttt{alpine:3.21}) and release Cargo binaries at git commit \texttt{03489b3}. Image sizes and layer counts were queried via \texttt{docker image inspect}; ELF linkage was verified with \texttt{file -b}; and cold container launch latency was measured over $N=30$ sequential \texttt{docker run --rm} invocations using \texttt{time.perf\_counter()}. Raw outputs are archived in \texttt{evidencias/bench\_paper\_d5.json}.
+
+\section{Empirical Results}
+\subsection{Container Image Footprints and Layer Density}
+Table~\ref{tab:images} and Fig.~\ref{fig:footprints} summarize the exact byte sizes and layer counts of the three \texttt{wOS} editions compared to \texttt{alpine:3.21}. Every \texttt{wOS} image compiles down to exactly 2 OCI layers on \texttt{amd64}.
+
+\begin{table}[t]
+\centering
+\caption{OCI Image Footprints and Layer Counts (\texttt{amd64}).}
+\label{tab:images}
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Image Tag} & \textbf{Size (Bytes)} & \textbf{Size (MB)} & \textbf{Layers} \\
+\midrule
+\texttt{alpine:3.21} & 7,794,615 & 7.43 & 1 \\
+\texttt{wisrovi/wos:v0.1.0-lite} & 180,695,562 & 172.32 & 2 \\
+\texttt{wisrovi/wos:v0.1.0-python3.15} & 260,508,222 & 248.44 & 2 \\
+\texttt{wisrovi/wos:v0.1.0-desktop} & 893,952,095 & 852.54 & 2 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{figures/fig1_image_footprints.pdf}
+  \caption{OCI image footprint comparison across \texttt{alpine:3.21} and the three \texttt{FROM scratch} \texttt{wOS} editions.}
+  \label{fig:footprints}
+\end{figure}
+
+\subsection{Native Rust Release Binary Sizes}
+Table~\ref{tab:bins} and Fig.~\ref{fig:bins} report the exact host release ELF binary sizes across all six Rust executables in \texttt{wOS/target/release/}. All host release binaries compile as 64-bit LSB PIE ELF executables (\texttt{x86-64}, \texttt{SYSV}, dynamically linked via \texttt{/lib64/ld-linux-x86-64.so.2} for \texttt{GNU/Linux 3.2.0}, unstripped on the host), ranging from $551.5\,\text{KB}$ (\texttt{wos-browser}) to $1{,}888.6\,\text{KB}$ (\texttt{wos-desktop}). Inside the \texttt{lite} and \texttt{python} container probes, \texttt{sh: ldd: not found} confirms that no host dynamic-linker inspection utility is shipped in the runtime rootfs.
+
+\begin{table}[t]
+\centering
+\caption{Host Release ELF Binary Sizes (\texttt{wOS/target/release/}).}
+\label{tab:bins}
+{\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Binary} & \textbf{Size (Bytes)} & \textbf{Size (KB)} & \textbf{BuildID[sha1] (Prefix)} \\
+\midrule
+\texttt{wos-browser} & 564,784 & 551.5 & \texttt{4ab3f904117f} \\
+\texttt{wos-init} & 724,672 & 707.7 & \texttt{1ae2cb900cc3} \\
+\texttt{wos-pkg} & 727,272 & 710.2 & \texttt{6773850bb2a7} \\
+\texttt{wos-cli} & 841,816 & 822.1 & \texttt{1288e9dab9e7} \\
+\texttt{wos-tui} & 1,384,336 & 1,351.9 & \texttt{c6c5215a436c} \\
+\texttt{wos-desktop} & 1,933,936 & 1,888.6 & \texttt{20df8b75126c} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{figures/fig3_rust_binaries.pdf}
+  \caption{Compiled release binary footprints across the six core Rust userland crates in \texttt{wOS}.}
+  \label{fig:bins}
+\end{figure}
+
+\subsection{Cold Container Boot Parity (\texorpdfstring{$N=30$}{N=30})}
+Table~\ref{tab:cold_boot} and Fig.~\ref{fig:cold_boot} compare cold container launch latency across $N=30$ runs. Despite executing \texttt{wos-init} PID~1 hardware discovery (\texttt{18 active drivers, 1 GPUs, 0 serial, 2 audio}) on every boot, \texttt{v0.1.0-lite} ($279.366\,\text{ms}$ p50, $324.999\,\text{ms}$ p95) and \texttt{v0.1.0-python3.15} ($279.548\,\text{ms}$ p50, $327.997\,\text{ms}$ p95) match \texttt{alpine:3.21} ($275.139\,\text{ms}$ p50, $305.735\,\text{ms}$ p95) within $1.6\%$ at the median.
+
+\begin{table}[t]
+\centering
+\caption{Cold Container Boot Latency ($N=30$, ms).}
+\label{tab:cold_boot}
+{\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Container} & \textbf{Min} & \textbf{Mean} & \textbf{Std} & \textbf{p50} & \textbf{p99} \\
+\midrule
+\texttt{alpine:3.21} & 249.988 & 278.321 & 18.803 & 275.139 & 330.545 \\
+\texttt{wos-lite} & 248.786 & 285.827 & 21.968 & 279.366 & 328.284 \\
+\texttt{wos-python3.15} & 252.584 & 286.009 & 31.247 & 279.548 & 418.976 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{figures/fig2_cold_boot_tails.pdf}
+  \caption{Cold container launch tail latency (p50, p95, p99) across \texttt{alpine:3.21}, \texttt{wos-lite}, and \texttt{wos-python3.15} ($N=30$).}
+  \label{fig:cold_boot}
+\end{figure}
+
+\subsection{Runtime Rootfs and Probe Verification}
+Listing~\ref{lst:probes} reproduces the exact container runtime probes captured in \texttt{evidencias/bench\_paper\_d5.json}. On boot, \texttt{wos-init} executes as PID~1 on \texttt{x86\_64}, enumerates 18 active drivers (1 GPU, 0 serial, 2 audio), and writes \texttt{/run/wos/hardware.json}. In \texttt{v0.1.0-lite}, the rootfs ships 116 userland binaries, while \texttt{v0.1.0-python3.15} exposes \texttt{Python 3.15.3}; both return \texttt{sh: ldd: not found}, verifying that host toolchain utilities are excluded from the \texttt{FROM scratch} runtime layers.
+
+\begin{lstlisting}[caption={Captured container probe outputs for \texttt{lite} and \texttt{python} (\texttt{evidencias/bench\_paper\_d5.json}).},label={lst:probes}]
+# wisrovi/wos:v0.1.0-lite
+[wos-init] booting wOS v0.1.0 (PID=1, arch=x86_64)
+[wos-init] hardware snapshot written to /run/wos/hardware.json (18 active drivers, 1 GPUs, 0 serial, 2 audio)
+116
+sh: ldd: not found
+# wisrovi/wos:v0.1.0-python3.15
+[wos-init] booting wOS v0.1.0 (PID=1, arch=x86_64)
+[wos-init] hardware snapshot written to /run/wos/hardware.json (18 active drivers, 1 GPUs, 0 serial, 2 audio)
+Python 3.15.3
+sh: ldd: not found
+\end{lstlisting}
+
+\section{Discussion and Threats to Validity}
+The 2-layer \texttt{FROM scratch} strategy proves that shipping 116 binaries in \texttt{v0.1.0-lite} or a full Python 3.15.3 stack in \texttt{v0.1.0-python3.15} adds negligible container startup overhead ($\approx 4.2\,\text{ms}$ median) relative to a minimal $7.43\,\text{MB}$ Alpine rootfs. Across all $N=30$ cold launches, \texttt{wos-lite} even exhibits a slightly lower p99 ($328.284\,\text{ms}$) than \texttt{alpine:3.21} ($330.545\,\text{ms}$), whereas \texttt{wos-python3.15} shows a higher p99/max tail ($418.976\,\text{ms}$) consistent with its larger $248.44\,\text{MB}$ rootfs and Python shared-library footprint.
+
+\textbf{Internal Validity:} Sequential \texttt{docker run --rm} measurements include Docker daemon socket dispatch overhead equally across all images. \textbf{External Validity:} All tests ran on \texttt{amd64} Linux; \texttt{arm64} cross-compilation footprints may vary slightly. \textbf{Construct Validity:} Cold-boot probes executed \texttt{sh -c true} to isolate PID~1 init and rootfs mount overhead rather than full GUI startup.
+
+\section{Conclusion}
+This paper documented the reproducible multi-stage \texttt{FROM scratch} build pipelines of \texttt{wOS}. Empirical inspection confirms compact 2-layer OCI images ($172.32\,\text{MB}$ Lite, $248.44\,\text{MB}$ Python 3.15, $852.54\,\text{MB}$ Desktop), compact Rust binaries ($551.5\text{--}1{,}888.6\,\text{KB}$), and $279.366\,\text{ms}$ median cold boot parity with \texttt{alpine:3.21}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

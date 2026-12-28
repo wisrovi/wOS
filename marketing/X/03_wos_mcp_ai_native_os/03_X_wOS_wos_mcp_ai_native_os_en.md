@@ -9,7 +9,7 @@
 3/3 MIT · wOS · Suite Wisrovi (Wisrovi)
 📦 docker run --rm wisrovi/wos:v0.1.0-python3.15 wos projects
 ⭐ https://github.com/wisrovi/wOS
-🌐 https://wos.wisrovi.dev · https://wisrovi.dev
+🌐 https://wos.wisrovi.dev https://wisrovi.dev
 📄 https://doi.org/10.5281/zenodo.25716905
 🆔 https://orcid.org/0009-0005-0710-1861
 #MCP #AINativeOS #Rust #Python #WisroviSuite

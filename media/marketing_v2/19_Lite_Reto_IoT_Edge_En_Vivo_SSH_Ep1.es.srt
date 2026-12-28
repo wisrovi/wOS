@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:19,064
+Arrancamos el reto en vivo: ejecutamos docker pull wisrovi/wos:v0.1.0-lite, levantamos docker compose -f docker-compose.lite.yml up -d y entramos por ssh -p 2224 root@localhost.
+
+2
+00:00:19,414 --> 00:00:49,654
+Es una imagen FROM scratch de 268 MB en Docker, 75.40 MB de rootfs.cpio.gz y ~92.40 MB en ISO con el kernel de ~17 MB, perfecta para enlaces edge. En ubicaciones remotas con enlaces intermitentes, poder descargar 268 MB en Docker o ~92.40 MB en ISO marca la diferencia operativa. Al partir de FROM scratch, el contenedor arranca sin servicios superfluos y deja el puerto 2224 escuchando en cuanto termina el levantamiento.
+
+3
+00:00:50,004 --> 00:01:02,844
+Dropbear 2024.86 en el puerto 2224 valida nuestra llave pública porque DROPBEAR_SVR_PASSWORD_AUTH=0 deshabilita contraseñas.
+
+4
+00:01:03,194 --> 00:01:15,218
+Y al entrar, wos-cli ejecuta wos fetch mostrándonos estado de red y versión al instante. La respuesta inmediata de wos fetch tras el handshake SSH te da visibilidad completa del nodo antes de escribir el segundo comando.

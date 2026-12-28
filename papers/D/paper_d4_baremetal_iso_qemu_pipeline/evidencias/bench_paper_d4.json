@@ -1,0 +1,98 @@
+{
+  "git_commit": "03489b3",
+  "baremetal_files": {
+    "README.md": {
+      "bytes": 690,
+      "lines": 13
+    },
+    "build_iso.sh": {
+      "bytes": 1481,
+      "lines": 35
+    },
+    "grub.cfg": {
+      "bytes": 292,
+      "lines": 12
+    },
+    "initramfs_init.sh": {
+      "bytes": 644,
+      "lines": 18
+    },
+    "kernel.config": {
+      "bytes": 593,
+      "lines": 26
+    },
+    "test_qemu.sh": {
+      "bytes": 780,
+      "lines": 25
+    },
+    "wayland_session.sh": {
+      "bytes": 793,
+      "lines": 18
+    }
+  },
+  "host_tools": {
+    "grub-mkrescue": true,
+    "xorriso": false,
+    "qemu-system-x86_64": false,
+    "cpio": true,
+    "gzip": true
+  },
+  "docker_export": {
+    "image": "wisrovi/wos:v0.1.0-lite",
+    "tar_bytes": 182533120,
+    "tar_mb": 174.08,
+    "export_ms": 754.503
+  },
+  "initramfs_core_stage": {
+    "files_count": 22,
+    "raw_bytes": 168214324,
+    "raw_mb": 160.422
+  },
+  "cpio_gzip_n30": {
+    "gzip_1": {
+      "compressed_bytes": 80504040,
+      "compressed_mb": 76.775,
+      "ratio": 2.09,
+      "latency_ms": {
+        "n": 30,
+        "min": 2789.31,
+        "mean": 2841.383,
+        "std": 36.65,
+        "p50": 2837.634,
+        "p95": 2898.911,
+        "p99": 2966.556,
+        "max": 2966.556
+      }
+    },
+    "gzip_6": {
+      "compressed_bytes": 74439216,
+      "compressed_mb": 70.991,
+      "ratio": 2.26,
+      "latency_ms": {
+        "n": 30,
+        "min": 7093.809,
+        "mean": 7416.084,
+        "std": 170.88,
+        "p50": 7392.372,
+        "p95": 7732.364,
+        "p99": 7794.004,
+        "max": 7794.004
+      }
+    },
+    "gzip_9": {
+      "compressed_bytes": 74104858,
+      "compressed_mb": 70.672,
+      "ratio": 2.27,
+      "latency_ms": {
+        "n": 30,
+        "min": 17489.85,
+        "mean": 18188.24,
+        "std": 556.346,
+        "p50": 17996.474,
+        "p95": 19126.108,
+        "p99": 19272.583,
+        "max": 19272.583
+      }
+    }
+  }
+}

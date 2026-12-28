@@ -1,0 +1,28 @@
+{
+  "title": "De Cero a Producción en wOS Lite: Docker, SSH :2224 y Crates Rust | Parte 2/2 #Shorts",
+  "series": "De Cero a Producción en wOS Lite: ",
+  "episode": "Ep. 2/2",
+  "duration_s": 40.71,
+  "resolution": "1080x1920",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "De Cero a Producción en wOS Lite: Docker, SS (Parte 2)"
+    },
+    {
+      "time": "00:19",
+      "title": "Monitoreo con btm, gping y wos-tui"
+    }
+  ],
+  "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+  "doi": "https://wos.wisrovi.dev",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -it wisrovi/wos:v0.1.0-lite\n\nPaper IEEE & DOI Zenodo: https://wos.wisrovi.dev\nSiguiente episodio: Siguiente serie en wos.wisrovi.dev",
+  "tags": [
+    "wOS",
+    "lite",
+    "Rust",
+    "Linux",
+    "Shorts"
+  ]
+}

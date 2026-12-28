@@ -254,8 +254,8 @@ TOPICS = [
         "hook_es": "Descifrar pesos .onnx o .pt en /tmp deja los modelos expuestos en disco. Cargarlos con Ed25519 + AES-256-GCM + memfd_create deja 0 bytes en disco y bate al disco /tmp en la cola p99 a 32 MB.",
         "dilemma_en": "Edge AI deployments must protect proprietary model IP on untrusted hardware without triggering unpredictable page-cache flush jitter during cold inference startup.",
         "dilemma_es": "Los despliegues Edge AI deben proteger la propiedad intelectual del modelo en hardware no confiable sin sufrir picos de latencia por escritura en caché de disco.",
-        "arch_en": "wOS Python 3.15.3 includes native os.memfd_create(2) alongside kernel process hardening (RLIMIT_CORE=(0,0) and prctl(PR_SET_DUMPABLE, 0)). Encrypted payloads (WENC\\x02 AAD) are Ed25519-verified and AES-256-GCM decrypted directly into anonymous RAM file descriptors (/proc/self/fd/<fd>).",
-        "arch_es": "wOS Python 3.15.3 integra os.memfd_create(2) nativo junto con hardening de kernel (RLIMIT_CORE=(0,0) y prctl(PR_SET_DUMPABLE, 0)). Los artefactos cifrados (WENC\\x02 AAD) se verifican con Ed25519 y se descifran con AES-256-GCM directo en descriptores anónimos en RAM (/proc/self/fd/<fd>).",
+        "arch_en": "Built FROM scratch (no Ubuntu/Debian base), wOS Python 3.15.3 includes native os.memfd_create(2) alongside kernel process hardening (RLIMIT_CORE=(0,0) and prctl(PR_SET_DUMPABLE, 0)). Encrypted payloads (WENC\\x02 AAD) are Ed25519-verified and AES-256-GCM decrypted directly into anonymous RAM file descriptors (/proc/self/fd/<fd>).",
+        "arch_es": "Construido FROM scratch (sin base Ubuntu ni Debian), wOS Python 3.15.3 integra os.memfd_create(2) nativo junto con hardening de kernel (RLIMIT_CORE=(0,0) y prctl(PR_SET_DUMPABLE, 0)). Los artefactos cifrados (WENC\\x02 AAD) se verifican con Ed25519 y se descifran con AES-256-GCM directo en descriptores anónimos en RAM (/proc/self/fd/<fd>).",
         "tradeoff_en": "Across N=30 runs on 32 MB payloads, encrypted memfd_create completes in 91.847 ms (p95) and 94.638 ms (p99) with std=1.576 ms, outperforming plaintext /tmp disk I/O (103.452 ms p95, 124.509 ms p99, std=18.744 ms) with 11.9x lower jitter.",
         "tradeoff_es": "En N=30 ejecuciones con 32 MB, memfd_create cifrado tarda 91,847 ms (p95) y 94,638 ms (p99) con std=1,576 ms, superando al disco /tmp (103,452 ms p95, 124,509 ms p99, std=18,744 ms) con 11,9x menos jitter.",
         "bullets_en": [
@@ -271,24 +271,74 @@ TOPICS = [
             "32 MB p99: 94,638 ms (memfd) vs 124,509 ms (disco /tmp) con 11,9x menos varianza",
         ],
         "snippet_12": (
-            "# Verify native memfd_create + core-dump hardening inside wOS Python 3.15.3\n"
-            "docker run --rm --entrypoint python3 wisrovi/wos:v0.1.0-python3.15 -c '\n"
+            "# 1. Verify memfd_create + RLIMIT_CORE=(0,0) in wOS Python 3.15.3\n"
+            "docker run --rm --entrypoint python3 \\\n"
+            "  wisrovi/wos:v0.1.0-python3.15 -c '\n"
             "import os, resource\n"
             "resource.setrlimit(resource.RLIMIT_CORE, (0, 0))\n"
             "fd = os.memfd_create(\"wenc_model\")\n"
             "os.write(fd, b\"WENC\\x02_RAM_ONLY\")\n"
-            "print(\"RLIMIT_CORE:\", resource.getrlimit(resource.RLIMIT_CORE), \"fd:\", fd)\n"
-            "os.close(fd)'\n"
-            "# Output: RLIMIT_CORE: (0, 0) fd: 3 | 32 MB p99: 94.638 ms vs /tmp 124.509 ms"
+            "print(\"RLIMIT_CORE:\", resource.getrlimit(resource.RLIMIT_CORE))\n"
+            "print(\"fd:\", fd); os.close(fd)'\n"
+            "# Output: RLIMIT_CORE: (0, 0) | fd: 3\n"
+            "# 32 MB p99: 94.638 ms (memfd) vs 124.509 ms (/tmp)"
         ),
+        "snippet_12_es": (
+            "# 1. Verifica memfd_create + RLIMIT_CORE=(0,0) en wOS Python 3.15.3\n"
+            "docker run --rm --entrypoint python3 \\\n"
+            "  wisrovi/wos:v0.1.0-python3.15 -c '\n"
+            "import os, resource\n"
+            "resource.setrlimit(resource.RLIMIT_CORE, (0, 0))\n"
+            "fd = os.memfd_create(\"wenc_model\")\n"
+            "os.write(fd, b\"WENC\\x02_RAM_ONLY\")\n"
+            "print(\"RLIMIT_CORE:\", resource.getrlimit(resource.RLIMIT_CORE))\n"
+            "print(\"fd:\", fd); os.close(fd)'\n"
+            "# Salida: RLIMIT_CORE: (0, 0) | fd: 3\n"
+            "# 32 MB p99: 94,638 ms (memfd) vs 124,509 ms (/tmp)"
+        ),
+        "sub1_en": "Zero-Disk Edge AI · N=30 Real Benchmarks · Open Science",
+        "sub1_es": "Edge AI sin Disco · Benchmarks N=30 · Ciencia Abierta",
+        "svg_en": (
+            '<svg viewBox="0 0 280 120" width="100%" style="background:#020617;border-radius:8px;border:1px solid #334155;">'
+            '<rect x="10" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>'
+            '<text x="67" y="31" fill="#38bdf8" font-size="8" font-weight="bold" text-anchor="middle">Stage 1: WENC\\x02</text>'
+            '<text x="67" y="43" fill="#cbd5e1" font-size="6.8" text-anchor="middle">Ed25519 + AES-256-GCM</text>'
+            '<line x1="125" y1="33" x2="152" y2="33" stroke="#10b981" stroke-width="2"/>'
+            '<rect x="155" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>'
+            '<text x="212" y="31" fill="#10b981" font-size="8" font-weight="bold" text-anchor="middle">Stage 2: RAM FD</text>'
+            '<text x="212" y="43" fill="#cbd5e1" font-size="6.8" text-anchor="middle">os.memfd_create(2) 0B disk</text>'
+            '<rect x="20" y="68" width="240" height="38" rx="6" fill="#0f172a" stroke="#6366f1" stroke-width="1.5"/>'
+            '<text x="140" y="85" fill="#a5b4fc" font-size="7.5" font-weight="bold" text-anchor="middle">Kernel Hardening (wos:v0.1.0-python3.15, glibc)</text>'
+            '<text x="140" y="97" fill="#e2e8f0" font-size="6.5" text-anchor="middle">RLIMIT_CORE=(0,0) + PR_SET_DUMPABLE=0 · 11.9x less jitter</text>'
+            '</svg>'
+        ),
+        "svg_es": (
+            '<svg viewBox="0 0 280 120" width="100%" style="background:#020617;border-radius:8px;border:1px solid #334155;">'
+            '<rect x="10" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>'
+            '<text x="67" y="31" fill="#38bdf8" font-size="8" font-weight="bold" text-anchor="middle">Etapa 1: WENC\\x02</text>'
+            '<text x="67" y="43" fill="#cbd5e1" font-size="6.8" text-anchor="middle">Ed25519 + AES-256-GCM</text>'
+            '<line x1="125" y1="33" x2="152" y2="33" stroke="#10b981" stroke-width="2"/>'
+            '<rect x="155" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>'
+            '<text x="212" y="31" fill="#10b981" font-size="8" font-weight="bold" text-anchor="middle">Etapa 2: FD RAM</text>'
+            '<text x="212" y="43" fill="#cbd5e1" font-size="6.8" text-anchor="middle">os.memfd_create(2) 0B disco</text>'
+            '<rect x="20" y="68" width="240" height="38" rx="6" fill="#0f172a" stroke="#6366f1" stroke-width="1.5"/>'
+            '<text x="140" y="85" fill="#a5b4fc" font-size="7.3" font-weight="bold" text-anchor="middle">Hardening Kernel (wos:v0.1.0-python3.15, glibc)</text>'
+            '<text x="140" y="97" fill="#e2e8f0" font-size="6.4" text-anchor="middle">RLIMIT_CORE=(0,0) + PR_SET_DUMPABLE=0 · 11,9x menos jitter</text>'
+            '</svg>'
+        ),
+        "x_t1_en": "🧵 1/3 Decrypting .onnx/.pt into /tmp leaks IP on disk. Built FROM scratch (no Ubuntu/Debian base), wOS Python 3.15.3 verifies Ed25519 + AES-256-GCM (WENC\\x02) directly into os.memfd_create(2) RAM (/proc/self/fd): 0B on disk.",
+        "x_t1_es": "🧵 1/3 Descifrar .onnx/.pt en /tmp expone modelos en disco. FROM scratch (sin base Ubuntu/Debian), wOS Python 3.15.3 verifica Ed25519 + AES-256-GCM (WENC\\x02) en os.memfd_create(2) RAM (/proc/self/fd): 0B en disco.",
+        "x_t2_en": "2/3 With RLIMIT_CORE=(0,0) & PR_SET_DUMPABLE=0, 32 MB memfd finishes in 94.638 ms p99 vs 124.509 ms /tmp disk (11.9x less jitter, N=30). How do you block /tmp extraction? Try: docker run --rm wisrovi/wos:v0.1.0-python3.15 wos hw scan",
+        "x_t2_es": "2/3 Con RLIMIT_CORE=(0,0) y PR_SET_DUMPABLE=0, memfd 32 MB acaba en 94,638 ms p99 vs 124,509 ms en /tmp (11,9x menos jitter, N=30). ¿Cómo evitáis volcados /tmp? Prueba: docker run --rm wisrovi/wos:v0.1.0-python3.15 wos hw scan",
+        "short_cmd": "docker run --rm wisrovi/wos:v0.1.0-python3.15 wos -h",
         "install_cmd": "docker run --rm --entrypoint python3 wisrovi/wos:v0.1.0-python3.15 -c 'import os; print(hasattr(os, \"memfd_create\"))'",
         "chart": "04_memfd_32mb_p99.png",
         "chart2": "03_mcp_stdio_latency.png",
         "doi": "https://doi.org/10.5281/zenodo.25716646",
         "tags_en": "security, edgeai, linux, python",
         "tags_es": "security, edgeai, opensource, spanish",
-        "hashtags_en": "#EdgeAI #CyberSecurity #Linux #memfd #AES256 #OpenSource #WisroviSuite",
-        "hashtags_es": "#EdgeAI #Ciberseguridad #Linux #memfd #AES256 #OpenSource #WisroviSuite",
+        "hashtags_en": "#EdgeAI #CyberSecurity #Linux #memfd #WisroviSuite",
+        "hashtags_es": "#EdgeAI #Ciberseguridad #Linux #memfd #SuiteWisrovi",
         "question_en": "How are you preventing /tmp and core-dump weight extraction on edge AI devices today?",
         "question_es": "¿Cómo protegéis hoy los pesos de vuestros modelos Edge AI frente a volcados en /tmp o core dumps?",
     },
@@ -501,7 +551,7 @@ def render_a6_pdf(topic: dict, lang: str, out_pdf: Path) -> None:
     .tag {{ font-size: 8.5pt; font-weight: 700; color: #38bdf8; letter-spacing: 0.06em; text-transform: uppercase; }}
     .mid {{ font-size: 11pt; line-height: 1.35; color: #f8fafc; font-weight: 600; }}
     pre {{ font-family: monospace; font-size: 5.8pt; line-height: 1.32; background: #020617; border: 1px solid #334155; padding: 5px; border-radius: 6px; white-space: pre-wrap; word-break: break-word; color: #34d399; margin: 0; }}
-    code {{ font-family: monospace; font-size: 6.8pt; color: #34d399; background: #020617; padding: 2px 4px; border-radius: 4px; word-break: break-word; }}
+    code {{ font-family: monospace; font-size: 6pt; line-height: 1.35; color: #34d399; background: #020617; padding: 2px 4px; border-radius: 4px; white-space: pre-wrap; word-break: normal; overflow-wrap: normal; display: inline-block; max-width: 100%; }}
     .foot {{ font-size: 6.8pt; color: #94a3b8; border-top: 1px solid #1e293b; padding-top: 4px; margin: 0; line-height: 1.28; }}
     </style></head><body>{slide_html}</body></html>"""
 
@@ -663,12 +713,12 @@ def main() -> None:
         x_dir.mkdir(parents=True, exist_ok=True)
         t1_en = tp.get("x_t1_en") or tp["hook_en"][:275]
         t2_en = tp.get("x_t2_en") or f"2/3 {tp['bullets_en'][2]}\n{tp['bullets_en'][3]}"[:275]
-        short_pkg = tp["install_cmd"].split(" zsh ")[0].split(" sh ")[0]
+        short_pkg = tp.get("short_cmd") or tp["install_cmd"].split(" zsh ")[0].split(" sh ")[0]
         t3_en = (
             f"3/3 MIT · wOS · Suite Wisrovi (Wisrovi)\n"
             f"📦 {short_pkg}\n"
             f"⭐ https://github.com/wisrovi/wOS\n"
-            f"🌐 https://wos.wisrovi.dev · https://wisrovi.dev\n"
+            f"🌐 https://wos.wisrovi.dev https://wisrovi.dev\n"
             f"📄 {tp['doi']}\n"
             f"🆔 https://orcid.org/0009-0005-0710-1861\n"
             f"{tp['hashtags_en']}"
@@ -679,7 +729,7 @@ def main() -> None:
             f"3/3 MIT · wOS · Suite Wisrovi (Wisrovi)\n"
             f"📦 {short_pkg}\n"
             f"⭐ https://github.com/wisrovi/wOS\n"
-            f"🌐 https://wos.wisrovi.dev · https://wisrovi.dev\n"
+            f"🌐 https://wos.wisrovi.dev https://wisrovi.dev\n"
             f"📄 {tp['doi']}\n"
             f"🆔 https://orcid.org/0009-0005-0710-1861\n"
             f"{tp['hashtags_es']}"

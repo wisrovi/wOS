@@ -1,0 +1,7 @@
+1
+00:00:02,000 --> 00:00:29,432
+wOS Lite v0.1.0 parte de una directiva de compilación estricta: FROM scratch, sin heredar capas de Debian, Ubuntu ni Alpine. En pantalla ves la salida real de wos fetch y uname. La imagen Docker completa pesa 268 MB, el sistema de archivos raíz rootfs.cpio.gz ocupa 75.40 MB comprimidos y la ISO booteable suma aproximadamente 92.40 MB incluyendo los alrededor de 17 MB del kernel Linux.
+
+2
+00:00:29,782 --> 00:00:54,118
+La primera comprobación técnica es buscar bibliotecas dinámicas de GNU en todo el árbol. El conteo de libc.so* es exactamente cero: hay cero por ciento glibc en wOS Lite. Cada binario en C y Rust se enlaza de forma estática con musl-gcc, eliminando el cargador dinámico tradicional, evitando incompatibilidades de ABI entre compilaciones y reduciendo drásticamente la superficie de ataque por vulnerabilidades en bibliotecas compartidas.

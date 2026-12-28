@@ -1,0 +1,201 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+
+\renewcommand{\figurename}{Fig.}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\refname}{Referencias}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!5},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  xleftmargin=1.5em
+}
+
+\title{Arquitectura de Escritorio Web Sin Frameworks en wOS: Huella Estática y Análisis de Servicio HTTP de un Espacio de Trabajo Vanilla de 10 Aplicaciones}
+
+\author{
+  \IEEEauthorblockN{William Steve Rodriguez Villamizar}
+  \IEEEauthorblockA{
+    wisrovi-suit\\
+    Badajoz, Extremadura, España\\
+    \texttt{wisrovi.rodriguez@gmail.com}
+  }
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Los escritorios en contenedores accesibles desde el navegador suelen distribuir paquetes de frameworks JavaScript de varios megabytes (React, Vue, Angular o envoltorios Electron) junto con dependencias externas en CDN, lo que infla la carga inicial y rompe la reproducibilidad sin conexión. Este artículo evalúa la arquitectura de escritorio web sin frameworks de \texttt{wOS} (\texttt{wos-desktop}), que condensa diez aplicaciones interactivas de escritorio (\texttt{win-about}, \texttt{win-apps}, \texttt{win-browser}, \texttt{win-calc}, \texttt{win-files}, \texttt{win-hw}, \texttt{win-notes}, \texttt{win-office}, \texttt{win-pkg} y \texttt{win-term}) en un único documento HTML5/CSS/JS autocontenido ($141\,816\,\text{bytes}$, $2\,192$ líneas) incrustado dentro de un binario Rust de $1\,888{,}6\,\text{KB}$. La auditoría estática de dependencias confirma cero referencias a frameworks de interfaz externos o CDN públicas, apoyándose únicamente en recursos locales de \texttt{xterm.min.js} para el renderizado PTY. A través de $N=30$ peticiones HTTP en vivo por recurso frente a \texttt{wos-desktop}, \texttt{index.html} ($141\,831\,\text{bytes}$) se sirve en $0{,}724\,\text{ms}$ de mediana ($11{,}971\,\text{ms}$ p95), los iconos SVG se sirven en $0{,}383\,\text{ms}$ de mediana y \texttt{/api/notes} responde en $0{,}474\,\text{ms}$ de mediana.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Interfaz Web Sin Frameworks, Escritorio Incrustado, Servidor HTTP en Rust, Latencia de Cola, Auditoría de Recursos Estáticos, wOS.
+\end{IEEEkeywords}
+
+\section{Introducción}
+Las plataformas modernas de desarrollo entregan cada vez más espacios de trabajo gráficos sobre HTTP para que los usuarios puedan inspeccionar archivos, terminales y telemetría desde cualquier navegador~\cite{taivalsaari2017web}. Sin embargo, los escritorios web convencionales dependen de cadenas de herramientas de aplicaciones de página única (SPA), árboles de dependencias de varios megabytes y descargas en tiempo de ejecución desde CDN, lo que introduce fragilidad en la cadena de suministro y picos de latencia en entornos aislados o en contenedores~\cite{dean2013tail}.
+
+En \texttt{wOS}~\cite{wos_repo_2026}, el demonio en Rust \texttt{wos-desktop}~\cite{matsakis2014rust} incrusta todo el frontend del escritorio directamente en el binario mediante \texttt{include\_bytes!} y lo sirve sobre HTTP estándar~\cite{rfc9110_http} sin Node.js, npm ni CDN externas. Este diseño elimina la transpilación en tiempo de compilación, evita la desincronización de versiones entre backend y frontend y garantiza un arranque determinista sin conexión en despliegues sobre contenedores o metal desnudo.
+
+Este artículo audita la huella de recursos estáticos de este espacio de trabajo de 10 ventanas y evalúa su rendimiento de servicio HTTP en vivo frente a un binario compilado en modo release.
+
+\subsection{Justificación de la Modalidad: Investigación y Desarrollo (I+D)}
+Este estudio se clasifica como \textbf{Investigación y Desarrollo (I+D)} y no como puro Desarrollo (D) porque audita de forma sistemática los invariantes de ausencia de frameworks en todo el corpus frontend, cuantifica la descomposición del tamaño de carga entre HTML, SVG, gráficos raster y recursos locales de terminal, y evalúa empíricamente distribuciones de servicio HTTP con $N=30$ (mínimo, media, desviación estándar, p50, p95, p99 y máximo) frente a una instancia viva compilada de \texttt{wos-desktop}. No se reclama I+D+i porque la manipulación DOM vanilla y el servicio HTTP estático incrustado son técnicas consolidadas de sistemas web y no nuevos algoritmos de renderizado.
+
+\section{Trabajo Relacionado}
+Taivalsaari y Mikkonen~\cite{taivalsaari2017web} analizaron la tensión entre los entornos web programables y la sobrecarga de dependencias en entornos con recursos limitados, destacando cómo las pilas basadas en frameworks complican la mantenibilidad a largo plazo. Dean y Barroso~\cite{dean2013tail} demostraron que la latencia de cola en los percentiles 95 y 99 determina la capacidad de respuesta percibida en servicios interactivos, haciendo indispensable reportar la distribución completa incluso en servidores locales ligeros. Matsakis y Klock~\cite{matsakis2014rust} detallaron el modelo de propiedad de Rust y sus abstracciones de coste cero para servidores de sistemas de baja sobrecarga, mientras que la especificación RFC~9110~\cite{rfc9110_http} define la semántica HTTP sin estado aprovechada por \texttt{wos-desktop} para servir recursos estáticos y rutas API JSON.
+
+\section{Arquitectura del Espacio de Trabajo Sin Frameworks}
+La inspección estática de \path{wOS/python/wos_runtime/static/index.html} identifica exactamente diez contenedores de ventana distintos (\texttt{window\_count = 10}): \texttt{win-about}, \texttt{win-apps}, \texttt{win-browser}, \texttt{win-calc}, \texttt{win-files}, \texttt{win-hw}, \texttt{win-notes}, \texttt{win-office}, \texttt{win-pkg} y \texttt{win-term}. Cada ventana se declara como un elemento \texttt{<section class="win">} con geometría inicial y estado de visibilidad explícitos, orquestada mediante manejadores de eventos DOM vanilla sin diferenciación de DOM virtual ni almacenes de estado externos.
+
+\begin{table}[t]
+\centering
+\caption{Desglose Verificado de Recursos Estáticos en \texttt{wos-desktop}.}
+\label{tab:assets}
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Recurso / Categoría} & \textbf{Bytes} & \textbf{Notas} \\
+\midrule
+\texttt{index.html} & 141\,816 & 2\,192 líneas, 10 ventanas \\
+\texttt{wallpaper.png} & 126\,464 & Fondo de escritorio \\
+\texttt{splash.gif} & 47\,745 & Animación de arranque \\
+\texttt{icons/} (11 archivos) & 10\,759 & 10 iconos SVG + README \\
+\texttt{logo.svg} & 1\,070 & Marca vectorial \\
+\texttt{vendor/} (3 archivos) & --- & \texttt{xterm.min.js}, \texttt{css}, \texttt{addon-fit} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+La Tabla~\ref{tab:assets} resume el inventario de recursos estáticos. Excluyendo los recursos locales de terminal (\texttt{xterm.min.js}, \texttt{xterm.min.css} y \texttt{addon-fit.min.js}), la carga estática auditada suma $327\,854\,\text{bytes}$ ($320{,}2\,\text{KB}$), donde \texttt{index.html} representa el $43{,}3\%$ de esa huella y \texttt{wallpaper.png} el $38{,}6\%$. Los 11 archivos en \texttt{icons/} (\texttt{browser.svg}, \texttt{calc.svg}, \texttt{files.svg}, \texttt{hardware.svg}, \texttt{launcher.svg}, \texttt{notes.svg}, \texttt{office.svg}, \texttt{packages.svg}, \texttt{refresh.svg}, \texttt{terminal.svg} y \texttt{README.md}) ocupan en conjunto $10\,759\,\text{bytes}$.
+
+\begin{table*}[t]
+\centering
+\caption{Inventario DOM de 10 Ventanas y Mapeo de Capacidades en \texttt{index.html}.}
+\label{tab:windows}
+{\footnotesize
+\begin{tabular}{llll}
+\toprule
+\textbf{ID de Ventana} & \textbf{Estado Inicial} & \textbf{Geometría por Defecto (px)} & \textbf{Rol de la Aplicación de Escritorio} \\
+\midrule
+\texttt{win-hw} & Visible & $580 \times 390$ (top 16, left 230) & Hardware y Controladores del Kernel Linux (\texttt{wos-hw}) \\
+\texttt{win-apps} & Visible & $500 \times 390$ (top 16, left 820) & Lanzador del Ecosistema Wisrovi \\
+\texttt{win-term} & Visible & $690 \times 332$ (top 422, left 220) & wOS Terminator PTY Multipanel (\texttt{xterm.js}) \\
+\texttt{win-files} & Oculta & $1080 \times 590$ (top 40, left 110) & wOS Navigator Explorador de Archivos Split-View \\
+\texttt{win-calc} & Oculta & $420 \times 610$ (top 48, left 390) & wOS Calc Calculadora de Escritorio \\
+\texttt{win-notes} & Oculta & $700 \times 490$ (top 70, left 210) & wOS Notepad++ Editor Multipestaña \\
+\texttt{win-about} & Oculta & $600 \times 500$ (top 68, left 320) & Configuración del Sistema y Acerca de wOS \\
+\texttt{win-browser} & Oculta & $1020 \times 580$ (top 40, left 120) & wOS Brave Navegador Privado con Shields \\
+\texttt{win-pkg} & Oculta & $880 \times 540$ (top 52, left 190) & wOS App Center Gestor de Paquetes (\texttt{wos-pkg}) \\
+\texttt{win-office} & Oculta & $980 \times 560$ (top 44, left 140) & wOS Office Suite (Writer, Calc, Impress) \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+La Tabla~\ref{tab:windows} mapea los diez contenedores de ventana extraídos de \texttt{index.html}. Tres paneles principales del espacio de trabajo (\texttt{win-hw}, \texttt{win-apps} y \texttt{win-term}) se muestran visibles en la carga inicial, mientras que siete aplicaciones especializadas permanecen ocultas hasta ser invocadas desde el lanzador o la barra de tareas.
+
+\begin{table}[t]
+\centering
+\caption{Auditoría Automatizada de Frameworks y CDN sobre \texttt{index.html}.}
+\label{tab:audit}
+{\footnotesize
+\begin{tabular}{llr}
+\toprule
+\textbf{Patrón} & \textbf{Categoría} & \textbf{Coincidencias Regex} \\
+\midrule
+\texttt{react} & Framework SPA & 0 \\
+\texttt{vuejs} & Framework SPA & 0 \\
+\texttt{angular} & Framework SPA & 0 \\
+\texttt{svelte} & Framework SPA & 0 \\
+\texttt{webpack} & Empaquetador JS & 0 \\
+\texttt{cdn.jsdelivr} & CDN Pública & 0 \\
+\texttt{unpkg.com} & CDN Pública & 0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Como documenta la Tabla~\ref{tab:audit}, el escaneo automatizado mediante expresiones regulares insensibles a mayúsculas sobre las $2\,192$ líneas de \texttt{index.html} confirma \texttt{0} coincidencias para los principales frameworks SPA, empaquetadores y CDN públicas.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.31\textheight,keepaspectratio]{figures/fig1_static_payload.pdf}
+  \caption{Desglose del tamaño de carga estática (KB) para el escritorio web sin frameworks \texttt{wOS}.}
+  \label{fig:static_payload}
+\end{figure}
+
+\section{Configuración Experimental}
+Todas las mediciones se realizaron en el commit de git \texttt{03489b3} frente al binario release \path{wOS/target/release/wos-desktop} compilado con \texttt{rustc 1.88.0 (6b00bc388 2025-06-23)} en \path{Linux-7.0.0-42-generic-x86_64-with-glibc2.39} (kernel \texttt{7.0.0-42-generic}, \texttt{x86\_64}). El demonio se vinculó al puerto local \texttt{18993} con \texttt{WOS\_STATE\_DIR=/tmp/wos\_bench\_id3}.
+
+Un arnés de instrumentación en Python (\path{evidencias/bench_paper_id3.py}) emitió $N=30$ peticiones HTTP \texttt{GET} secuenciales a cinco endpoints representativos: \texttt{/}, \texttt{/static/wallpaper.png}, \texttt{/static/logo.svg}, \texttt{/api/notes} y \texttt{/static/icons/calc.svg}. Cada petición utilizó \texttt{urllib.request.urlopen} con un tiempo límite de $3{,}0\,\text{s}$, verificando códigos de estado HTTP \texttt{200}, conteos exactos de bytes de respuesta y latencias de reloj de pared mediante \texttt{time.perf\_counter()}. Las estadísticas resumen (\texttt{min}, \texttt{mean}, \texttt{std}, \texttt{p50}, \texttt{p95}, \texttt{p99} y \texttt{max}) y los metadatos del entorno se almacenan en \path{evidencias/bench_paper_id3.json} y \path{evidencias/environment.json}.
+
+\section{Resultados Empíricos}
+La Tabla~\ref{tab:http} resume las latencias de servicio HTTP medidas en los cinco endpoints ($N=30$ cada uno). Todas las peticiones devolvieron HTTP \texttt{200} con paridad exacta en longitud de bytes en todas las iteraciones.
+
+\begin{table*}[t]
+\centering
+\caption{Distribución de Latencia de Servicio HTTP en Vivo de \texttt{wos-desktop} ($N=30$, ms).}
+\label{tab:http}
+{\footnotesize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\textbf{Endpoint} & \textbf{Bytes} & \textbf{Mín} & \textbf{Media} & \textbf{Desv.} & \textbf{p50} & \textbf{p95} & \textbf{p99} & \textbf{Máx} \\
+\midrule
+\texttt{/static/icons/calc.svg} & 1\,021 & 0,305 & 0,498 & 0,462 & 0,383 & 0,979 & 2,853 & 2,853 \\
+\texttt{/api/notes} & 14 & 0,318 & 0,727 & 0,716 & 0,474 & 2,862 & 3,244 & 3,244 \\
+\texttt{/static/logo.svg} & 1\,070 & 0,405 & 0,939 & 1,043 & 0,558 & 4,078 & 4,992 & 4,992 \\
+\texttt{/} (\texttt{index.html}) & 141\,831 & 0,389 & 2,097 & 3,995 & 0,724 & 11,971 & 19,740 & 19,740 \\
+\texttt{/static/wallpaper.png} & 126\,464 & 0,420 & 2,752 & 2,506 & 2,116 & 9,745 & 10,331 & 10,331 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.31\textheight,keepaspectratio]{figures/fig2_http_latency.pdf}
+  \caption{Latencias HTTP de mediana (p50) y percentil 95 (p95) en cinco endpoints de \texttt{wos-desktop} ($N=30$).}
+  \label{fig:http_latency}
+\end{figure}
+
+Como muestran la Fig.~\ref{fig:http_latency} y la Fig.~\ref{fig:p99_tails}, los recursos vectoriales pequeños (\texttt{calc.svg} con $1\,021\,\text{bytes}$, \texttt{logo.svg} con $1\,070\,\text{bytes}$) y las respuestas JSON de API (\texttt{/api/notes} con $14\,\text{bytes}$) mantienen medianas submilisegundo ($0{,}383\text{--}0{,}558\,\text{ms}$) y desviaciones estándar bajas ($0{,}462\text{--}1{,}043\,\text{ms}$). El cascarón completo del espacio de trabajo de $141\,831\,\text{bytes}$ (\texttt{index.html}) se sirve en $0{,}724\,\text{ms}$ de mediana ($2{,}097\,\text{ms}$ de media, $11{,}971\,\text{ms}$ p95, $19{,}740\,\text{ms}$ p99), mientras que \texttt{wallpaper.png} de $126\,464\,\text{bytes}$ presenta una mediana de $2{,}116\,\text{ms}$ ($9{,}745\,\text{ms}$ p95, $10{,}331\,\text{ms}$ p99).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.31\textheight,keepaspectratio]{figures/fig3_p99_tails.pdf}
+  \caption{Latencia de cola HTTP en el percentil 99 (p99) entre recursos estáticos de escritorio y rutas API ($N=30$).}
+  \label{fig:p99_tails}
+\end{figure}
+
+\section{Discusión y Amenazas a la Validez}
+Entregar diez ventanas interactivas de escritorio en $141{,}8\,\text{KB}$ de HTML/CSS/JS vanilla evita la transpilación en tiempo de compilación y logra una entrega de servidor en mediana inferior al milisegundo en cuatro de las cinco rutas evaluadas. Incrustar los recursos directamente en el binario Rust intercambia la invalidación granular de caché HTTP por un despliegue atómico: actualizar cualquier ventana requiere recompilar \texttt{wos-desktop}, mientras que la consistencia en arranque en frío queda garantizada sin servidores de recursos externos.
+
+\textbf{Validez Interna:} Las peticiones HTTP secuenciales sobre localhost aíslan la serialización del servidor y la sobrecarga del socket de bucle invertido sin incluir el tiempo de diseño DOM del navegador ni el análisis de JavaScript. Con $N=30$ iteraciones, los valores empíricos p99 y máximo coinciden por construcción. \textbf{Validez Externa:} Los tiempos de ida y vuelta en enlaces WAN añadirán latencia de transporte proporcional al tamaño de carga ($141{,}8\,\text{KB}$ de HTML más $126{,}5\,\text{KB}$ de fondo de pantalla). \textbf{Validez de Constructo:} El escaneo de palabras clave verifica la ausencia de los principales frameworks SPA y CDN en \texttt{index.html}, mientras que \texttt{xterm.min.js}, \texttt{xterm.min.css} y \texttt{addon-fit.min.js} permanecen incluidos localmente de forma intencionada para la emulación de terminal ANSI/VT100.
+
+\section{Conclusión}
+Este artículo auditó y evaluó el escritorio web sin frameworks de \texttt{wOS}. El análisis estático confirma 10 ventanas de aplicaciones interactivas en $141\,816\,\text{bytes}$ ($2\,192$ líneas) con cero dependencias de frameworks externos o CDN, mientras que las pruebas en vivo con $N=30$ verifican una entrega HTML de $0{,}724\,\text{ms}$ de mediana y un servicio de recursos estáticos de $0{,}383\text{--}2{,}116\,\text{ms}$ de mediana en todas las rutas evaluadas.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

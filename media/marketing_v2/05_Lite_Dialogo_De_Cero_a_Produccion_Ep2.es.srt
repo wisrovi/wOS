@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:11,240
+En la parte uno vimos la base de De Cero a Producción en wOS Lite: Docker, SSH. Hoy vamos directo a Disco y Búsqueda con duf, dust y rg.
+
+2
+00:00:11,590 --> 00:00:18,694
+Auditamos almacenamiento con df mapeado a duf y du mapeado a dust, y buscamos claves de configuración con grep mapeado a ripgrep.
+
+3
+00:00:19,044 --> 00:00:25,092
+Para observabilidad continua tenemos top y htop apuntando a btm, ping apuntando a gping y split abriendo zellij.
+
+4
+00:00:25,442 --> 00:00:36,362
+Y con el alias panel abrimos wos-tui, desarrollado con ratatui 0.26.3 en cuatro pestañas para supervisar hardware, procesos, red y paquetes desde SSH.

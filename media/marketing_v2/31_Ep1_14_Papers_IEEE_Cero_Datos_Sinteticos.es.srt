@@ -1,0 +1,11 @@
+1
+00:00:02,000 --> 00:00:11,312
+Un sistema operativo sin mediciones reales es puro marketing. En wOS hemos publicado catorce papers IEEE bilingües con treinta iteraciones reales por prueba.
+
+2
+00:00:11,662 --> 00:00:18,286
+Separados estrictamente en Desarrollo, I más D e I más D más i, auditados con tres lentes independientes.
+
+3
+00:00:18,636 --> 00:00:23,268
+En la Parte dos vemos sus DOIs oficiales en Zenodo y cómo verificarlos en ORCID.

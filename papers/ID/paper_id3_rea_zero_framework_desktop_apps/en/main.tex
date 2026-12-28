@@ -1,0 +1,197 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!5},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  xleftmargin=1.5em
+}
+
+\title{Zero-Framework Web Desktop Architecture in wOS: Footprint and HTTP Serving Analysis of a 10-App Vanilla Workspace}
+
+\author{
+  \IEEEauthorblockN{William Steve Rodriguez Villamizar}
+  \IEEEauthorblockA{
+    wisrovi-suit\\
+    Badajoz, Extremadura, Spain\\
+    \texttt{wisrovi.rodriguez@gmail.com}
+  }
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Browser-accessible container desktops frequently ship multi-megabyte JavaScript framework bundles (React, Vue, Angular, or Electron wrappers) and external CDN dependencies, inflating cold-load payloads and breaking offline reproducibility. This paper evaluates the zero-framework web desktop architecture of \texttt{wOS} (\texttt{wos-desktop}), which distills ten interactive desktop applications (\texttt{win-about}, \texttt{win-apps}, \texttt{win-browser}, \texttt{win-calc}, \texttt{win-files}, \texttt{win-hw}, \texttt{win-notes}, \texttt{win-office}, \texttt{win-pkg}, and \texttt{win-term}) into a single self-contained HTML5/CSS/JS document ($141{,}816\,\text{bytes}$, $2{,}192$ lines) embedded inside a $1{,}888.6\,\text{KB}$ Rust binary. Static dependency auditing confirms zero references to external UI frameworks or public CDNs, relying solely on local \texttt{xterm.min.js} assets for PTY rendering. Across $N=30$ live HTTP requests per resource against \texttt{wos-desktop}, \texttt{index.html} ($141{,}831\,\text{bytes}$) serves in $0.724\,\text{ms}$ median ($11.971\,\text{ms}$ p95), SVG icons serve in $0.383\,\text{ms}$ median, and \texttt{/api/notes} responds in $0.474\,\text{ms}$ median.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Zero-Framework Web UI, Embedded Desktop, Rust HTTP Server, Tail Latency, Static Asset Audit, wOS.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Modern developer platforms increasingly deliver graphical workspaces over HTTP so users can inspect files, terminals, and telemetry from any browser~\cite{taivalsaari2017web}. However, conventional web desktops rely on heavy Single-Page Application (SPA) toolchains, megabyte-scale dependency trees, and runtime CDN fetches, which introduce supply-chain fragility and latency spikes in air-gapped or containerised environments~\cite{dean2013tail}.
+
+In \texttt{wOS}~\cite{wos_repo_2026}, the \texttt{wos-desktop} Rust daemon~\cite{matsakis2014rust} embeds the entire desktop frontend directly into the binary via \texttt{include\_bytes!} and serves it over standard HTTP~\cite{rfc9110_http} without Node.js, npm, or external CDNs. This design eliminates build-time transpilation, prevents version drift between backend and frontend artifacts, and guarantees deterministic offline startup inside containerised or bare-metal deployments.
+
+This paper audits the static asset footprint of this 10-window workspace and benchmarks its live HTTP serving performance against a compiled release binary.
+
+\subsection{Track Justification: Research and Development (I+D)}
+This study qualifies as \textbf{Research and Development (I+D)} rather than pure Development (D) because it systematically audits zero-framework dependency invariants across the full frontend corpus, quantifies payload decomposition across HTML, SVG, raster, and terminal-vendor layers, and empirically evaluates $N=30$ HTTP serving distributions (min, mean, standard deviation, p50, p95, p99, and max) against a live compiled \texttt{wos-desktop} instance. It does not claim I+D+i because vanilla DOM manipulation and embedded HTTP static serving are established web systems techniques rather than new rendering algorithms.
+
+\section{Related Work}
+Taivalsaari and Mikkonen~\cite{taivalsaari2017web} examined the tension between programmable web runtimes and dependency bloat in resource-constrained environments, highlighting how client-side framework stacks complicate long-term maintainability. Dean and Barroso~\cite{dean2013tail} demonstrated that tail latency at the 95th and 99th percentiles governs perceived responsiveness in interactive services, making full distribution reporting essential even for lightweight local servers. Matsakis and Klock~\cite{matsakis2014rust} detailed Rust's ownership model and zero-cost abstractions for low-overhead systems servers, while RFC~9110~\cite{rfc9110_http} defines the stateless HTTP semantics leveraged by \texttt{wos-desktop} to serve static assets and JSON API routes.
+
+\section{Zero-Framework Workspace Architecture}
+Static inspection of \path{wOS/python/wos_runtime/static/index.html} identifies exactly ten distinct window containers (\texttt{window\_count = 10}): \texttt{win-about}, \texttt{win-apps}, \texttt{win-browser}, \texttt{win-calc}, \texttt{win-files}, \texttt{win-hw}, \texttt{win-notes}, \texttt{win-office}, \texttt{win-pkg}, and \texttt{win-term}. Each window is declared as a \texttt{<section class="win">} element with explicit initial geometry and visibility state, orchestrated by vanilla DOM event handlers without virtual-DOM diffing or external state stores.
+
+\begin{table}[t]
+\centering
+\caption{Verified Static Asset Breakdown in \texttt{wos-desktop}.}
+\label{tab:assets}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Asset / Category} & \textbf{Size (Bytes)} & \textbf{Notes} \\
+\midrule
+\texttt{index.html} & 141,816 & 2,192 lines, 10 windows \\
+\texttt{wallpaper.png} & 126,464 & Desktop background \\
+\texttt{splash.gif} & 47,745 & Boot splash animation \\
+\texttt{icons/} (11 files) & 10,759 & 10 SVG icons + README \\
+\texttt{logo.svg} & 1,070 & Vector brand mark \\
+\texttt{vendor/} (3 files) & --- & \texttt{xterm.min.js}, \texttt{css}, \texttt{addon-fit} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:assets} summarizes the static asset inventory. Excluding the vendored terminal assets (\texttt{xterm.min.js}, \texttt{xterm.min.css}, and \texttt{addon-fit.min.js}), the audited static payload totals $327{,}854\,\text{bytes}$ ($320.2\,\text{KB}$), with \texttt{index.html} accounting for $43.3\%$ of that footprint and \texttt{wallpaper.png} accounting for $38.6\%$. All 11 files in \texttt{icons/} (\texttt{browser.svg}, \texttt{calc.svg}, \texttt{files.svg}, \texttt{hardware.svg}, \texttt{launcher.svg}, \texttt{notes.svg}, \texttt{office.svg}, \texttt{packages.svg}, \texttt{refresh.svg}, \texttt{terminal.svg}, and \texttt{README.md}) together occupy $10{,}759\,\text{bytes}$.
+
+\begin{table*}[t]
+\centering
+\caption{10-Window DOM Inventory and Capability Mapping in \texttt{index.html}.}
+\label{tab:windows}
+{\footnotesize
+\begin{tabular}{llll}
+\toprule
+\textbf{Window ID} & \textbf{Initial State} & \textbf{Default Geometry (px)} & \textbf{Desktop Application Role} \\
+\midrule
+\texttt{win-hw} & Visible & $580 \times 390$ (top 16, left 230) & Hardware \& Linux Kernel Drivers (\texttt{wos-hw}) \\
+\texttt{win-apps} & Visible & $500 \times 390$ (top 16, left 820) & Wisrovi Ecosystem Launcher \\
+\texttt{win-term} & Visible & $690 \times 332$ (top 422, left 220) & wOS Terminator Multi-Panel PTY (\texttt{xterm.js}) \\
+\texttt{win-files} & Hidden & $1080 \times 590$ (top 40, left 110) & wOS Navigator Split-View File Explorer \\
+\texttt{win-calc} & Hidden & $420 \times 610$ (top 48, left 390) & wOS Calc Desktop Calculator \\
+\texttt{win-notes} & Hidden & $700 \times 490$ (top 70, left 210) & wOS Notepad++ Multi-Tab Editor \\
+\texttt{win-about} & Hidden & $600 \times 500$ (top 68, left 320) & System Settings \& About wOS \\
+\texttt{win-browser} & Hidden & $1020 \times 580$ (top 40, left 120) & wOS Brave Private Browser with Shields \\
+\texttt{win-pkg} & Hidden & $880 \times 540$ (top 52, left 190) & wOS App Center Package Manager (\texttt{wos-pkg}) \\
+\texttt{win-office} & Hidden & $980 \times 560$ (top 44, left 140) & wOS Office Suite (Writer, Calc, Impress) \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Table~\ref{tab:windows} maps all ten window containers extracted from \texttt{index.html}. Three core workspace panels (\texttt{win-hw}, \texttt{win-apps}, and \texttt{win-term}) render visible on initial load, while seven specialized applications remain hidden until invoked from the launcher or taskbar.
+
+\begin{table}[t]
+\centering
+\caption{Automated Framework and CDN Keyword Audit on \texttt{index.html}.}
+\label{tab:audit}
+{\footnotesize
+\begin{tabular}{llr}
+\toprule
+\textbf{Pattern} & \textbf{Category} & \textbf{Regex Hits} \\
+\midrule
+\texttt{react} & SPA Framework & 0 \\
+\texttt{vuejs} & SPA Framework & 0 \\
+\texttt{angular} & SPA Framework & 0 \\
+\texttt{svelte} & SPA Framework & 0 \\
+\texttt{webpack} & JS Bundler & 0 \\
+\texttt{cdn.jsdelivr} & Public CDN & 0 \\
+\texttt{unpkg.com} & Public CDN & 0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+As documented in Table~\ref{tab:audit}, automated case-insensitive regular expression scanning across all $2{,}192$ lines of \texttt{index.html} confirms \texttt{0} hits for major SPA frameworks, bundlers, and public CDNs.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.31\textheight,keepaspectratio]{figures/fig1_static_payload.pdf}
+  \caption{Static payload size breakdown (KB) for the zero-framework \texttt{wOS} web desktop.}
+  \label{fig:static_payload}
+\end{figure}
+
+\section{Experimental Setup}
+All measurements were performed at git commit \texttt{03489b3} against the release binary \path{wOS/target/release/wos-desktop} compiled with \texttt{rustc 1.88.0 (6b00bc388 2025-06-23)} on \path{Linux-7.0.0-42-generic-x86_64-with-glibc2.39} (kernel \texttt{7.0.0-42-generic}, \texttt{x86\_64}). The daemon was bound to localhost port \texttt{18993} with \texttt{WOS\_STATE\_DIR=/tmp/wos\_bench\_id3}.
+
+A Python instrumentation harness (\path{evidencias/bench_paper_id3.py}) issued $N=30$ sequential HTTP \texttt{GET} requests to five representative endpoints: \texttt{/}, \texttt{/static/wallpaper.png}, \texttt{/static/logo.svg}, \texttt{/api/notes}, and \texttt{/static/icons/calc.svg}. Each request used \texttt{urllib.request.urlopen} with a $3.0\,\text{s}$ timeout, verifying HTTP \texttt{200} status codes, exact response byte counts, and wall-clock latencies via \texttt{time.perf\_counter()}. Summary statistics (\texttt{min}, \texttt{mean}, \texttt{std}, \texttt{p50}, \texttt{p95}, \texttt{p99}, and \texttt{max}) and environment metadata are persisted in \path{evidencias/bench_paper_id3.json} and \path{evidencias/environment.json}.
+
+\section{Empirical Results}
+Table~\ref{tab:http} summarizes the measured HTTP serving latencies across all five endpoints ($N=30$ each). Every request returned HTTP \texttt{200} with exact byte-length parity across all iterations.
+
+\begin{table*}[t]
+\centering
+\caption{Live \texttt{wos-desktop} HTTP Serving Latency Distribution ($N=30$, ms).}
+\label{tab:http}
+{\footnotesize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\textbf{Endpoint} & \textbf{Bytes} & \textbf{Min} & \textbf{Mean} & \textbf{Std} & \textbf{p50} & \textbf{p95} & \textbf{p99} & \textbf{Max} \\
+\midrule
+\texttt{/static/icons/calc.svg} & 1,021 & 0.305 & 0.498 & 0.462 & 0.383 & 0.979 & 2.853 & 2.853 \\
+\texttt{/api/notes} & 14 & 0.318 & 0.727 & 0.716 & 0.474 & 2.862 & 3.244 & 3.244 \\
+\texttt{/static/logo.svg} & 1,070 & 0.405 & 0.939 & 1.043 & 0.558 & 4.078 & 4.992 & 4.992 \\
+\texttt{/} (\texttt{index.html}) & 141,831 & 0.389 & 2.097 & 3.995 & 0.724 & 11.971 & 19.740 & 19.740 \\
+\texttt{/static/wallpaper.png} & 126,464 & 0.420 & 2.752 & 2.506 & 2.116 & 9.745 & 10.331 & 10.331 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.31\textheight,keepaspectratio]{figures/fig2_http_latency.pdf}
+  \caption{Median (p50) and 95th-percentile (p95) HTTP serving latencies across five \texttt{wos-desktop} endpoints ($N=30$).}
+  \label{fig:http_latency}
+\end{figure}
+
+As shown in Fig.~\ref{fig:http_latency} and Fig.~\ref{fig:p99_tails}, small vector assets (\texttt{calc.svg} at $1{,}021\,\text{bytes}$, \texttt{logo.svg} at $1{,}070\,\text{bytes}$) and JSON API responses (\texttt{/api/notes} at $14\,\text{bytes}$) maintain sub-millisecond medians ($0.383\text{--}0.558\,\text{ms}$) and low standard deviations ($0.462\text{--}1.043\,\text{ms}$). The complete $141{,}831\,\text{byte}$ workspace shell (\texttt{index.html}) serves in $0.724\,\text{ms}$ median ($2.097\,\text{ms}$ mean, $11.971\,\text{ms}$ p95, $19.740\,\text{ms}$ p99), while the $126{,}464\,\text{byte}$ \texttt{wallpaper.png} exhibits a $2.116\,\text{ms}$ median ($9.745\,\text{ms}$ p95, $10.331\,\text{ms}$ p99).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.31\textheight,keepaspectratio]{figures/fig3_p99_tails.pdf}
+  \caption{99th-percentile (p99) HTTP tail latency across desktop static assets and API routes ($N=30$).}
+  \label{fig:p99_tails}
+\end{figure}
+
+\section{Discussion and Threats to Validity}
+Delivering ten interactive desktop windows in $141.8\,\text{KB}$ of vanilla HTML/CSS/JS avoids build-time transpilation and achieves sub-millisecond median server delivery for four of the five benchmarked routes. Embedding assets directly inside the Rust binary trades granular HTTP cache invalidation for atomic deployment: updating any window requires rebuilding \texttt{wos-desktop}, whereas cold-start consistency is guaranteed without external asset servers.
+
+\textbf{Internal Validity:} Sequential localhost HTTP requests isolate server serialization and loopback socket overhead without browser DOM layout or JavaScript parse timing. With $N=30$ iterations, the empirical p99 and max values coincide by construction. \textbf{External Validity:} Network round-trip times over WAN links will add transport latency proportional to payload size ($141.8\,\text{KB}$ HTML plus $126.5\,\text{KB}$ wallpaper). \textbf{Construct Validity:} Keyword scanning verifies absence of major SPA frameworks and CDNs in \texttt{index.html}, while \texttt{xterm.min.js}, \texttt{xterm.min.css}, and \texttt{addon-fit.min.js} remain intentionally vendored locally for ANSI/VT100 terminal emulation.
+
+\section{Conclusion}
+This paper audited and benchmarked the zero-framework web desktop of \texttt{wOS}. Static analysis confirms 10 interactive application windows in $141{,}816\,\text{bytes}$ ($2{,}192$ lines) with zero external framework or CDN dependencies, while live $N=30$ benchmarks verify $0.724\,\text{ms}$ median HTML delivery and $0.383\text{--}2.116\,\text{ms}$ median asset serving across all tested routes.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,11 @@
+1
+00:00:02,000 --> 00:00:12,920
+En la parte uno vimos la base de Los 6 Crates Rust de wOS Lite: wos-init, wos-. Hoy vamos directo a wos-pkg: Verificación Criptográfica SHA-256.
+
+2
+00:00:13,270 --> 00:00:38,590
+El quinto crate es wos-pkg, el gestor de paquetes minimalista de wOS Lite. Cada paquete descargado se somete a verificación estricta de integridad mediante digest SHA-256 antes de descomprimir o escribir archivos en disco, evitando instalaciones corruptas o manipuladas en nodos remotos. Si el digest SHA-256 no coincide exactamente con el manifiesto esperado, wos-pkg aborta la operación antes de tocar el sistema de archivos raíz.
+
+3
+00:00:38,940 --> 00:00:56,532
+El sexto crate es wos-browser, un navegador ligero orientado a terminal. Permite consultar documentación técnica, paneles HTTP locales o respuestas de servicios internos directamente por SSH sin necesidad de instalar Chromium, Electron ni servidores X11 dentro del sistema de 75.40 MB.

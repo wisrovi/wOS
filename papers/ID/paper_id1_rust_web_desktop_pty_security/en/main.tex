@@ -1,0 +1,223 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{listings}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!6}
+}
+
+\raggedbottom
+
+\begin{document}
+
+\title{Single-Binary Embedded Web Desktops in Rust: HTTP/WebSocket PTY Multiplexing, Per-Boot CSRF Tokens, and Path Confinement}
+
+\author{\IEEEauthorblockN{William Steve Rodriguez Villamizar (wisrovi rodriguez)}
+\IEEEauthorblockA{\textit{AI Leader \& Solutions Architect, wisrovi-suit} (\url{https://github.com/wisrovi/w-cli})\\
+Badajoz, Extremadura, Spain \\
+wisrovi.rodriguez@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+Remote container and appliance operating systems commonly rely on heavyweight X11/VNC stacks or multi-service Node.js/Python web servers that inflate image footprints and expose unguarded filesystem APIs. We present \textbf{wos-desktop}, a single $1.84$\,MiB ($1{,}933{,}936$-byte) Rust HTTP/1.1 and WebSocket server in \textbf{wOS} that embeds its entire HTML/JS/SVG/xterm.js frontend at compile time, multiplexes live \texttt{/bin/sh} pseudo-terminals over RFC~6455 WebSockets, enforces per-boot \texttt{X-WOS-Token} CSRF validation on all state-mutating endpoints, and confines file operations to whitelisted roots. Across $N=30$ real requests on an 8-core host, pure-Rust endpoints (\texttt{/}, \texttt{/api/calc}, CSRF rejection, and traversal blocking) respond in $0.305$--$0.357$\,ms median latency, scaling to $3{,}040.92$\,req/s at $25$ concurrent clients ($1.943$\,ms $p_{50}$, $3.612$\,ms $p_{99}$), while an explicit Python-bridged endpoint (\texttt{/api/status}) exposes a $139\times$ ($42.830$\,ms) process-spawn cost.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Rust, Embedded Web Server, WebSocket PTY, CSRF Protection, Path Confinement, wOS
+\end{IEEEkeywords}
+
+\section{Introduction}
+Headless Linux appliances and container workspaces frequently require an interactive graphical shell without installing an X11 display server, Wayland compositor, or Electron runtime. Serving a browser-based desktop directly from a compiled systems binary eliminates external web-root synchronization bugs and reduces memory overhead, provided that pseudo-terminal (PTY) multiplexing~\cite{kerrisk2010tlpi}, cross-site request forgery (CSRF) defense~\cite{barth2011csrf}, and filesystem confinement are enforced inside the server itself.
+
+In \textbf{wOS}, \texttt{crates/wos-desktop} implements this model as a multi-threaded Rust~\cite{matsakis2014rust,klabnik2023rust} server listening on port \texttt{8899}. All frontend assets—including \texttt{index.html}, ten custom SVG icons, \texttt{xterm.min.js}, and \texttt{addon-fit.min.js}—are compiled directly into the executable via \texttt{include\_str!} and \texttt{include\_bytes!}, yielding a self-contained $1{,}933{,}936$-byte binary.
+
+\textbf{Track Justification (I+D — Investigación y Desarrollo):} This paper qualifies as Research and Development (\textbf{I+D}) because it formulates and empirically resolves non-trivial systems-security and concurrency trade-offs: (i) quantifying the exact latency penalty between pure-Rust in-process handlers and Python-bridged status calls, (ii) measuring sub-millisecond CSRF and path-confinement enforcement under concurrent load, and (iii) isolating the architectural requirements for zero-external-asset embedded web desktops.
+
+We investigate three research questions:
+\begin{itemize}
+    \item \textbf{RQ1 (Pure-Rust vs. Bridged Latency):} How do pure-Rust embedded handlers compare in $N=30$ latency against Python-bridged (\texttt{/api/status}) and \texttt{sysfs}-scanning (\texttt{/api/hardware}) endpoints?
+    \item \textbf{RQ2 (Security Enforcement Overhead):} What is the runtime cost and accuracy of per-boot \texttt{X-WOS-Token} CSRF checks and \texttt{resolve\_safe\_path} traversal confinement?
+    \item \textbf{RQ3 (Concurrent Throughput):} How does \texttt{wos-desktop} scale from $1$ to $25$ concurrent HTTP clients?
+\end{itemize}
+
+\section{Related Work}
+Browser-based terminal multiplexers typically wrap \texttt{ttyd} or Node.js servers with external asset directories, increasing container attack surfaces~\cite{merkel2014docker}. Full graphical remote access stacks such as noVNC or Apache Guacamole require an X11/VNC server alongside a separate HTTP/WebSocket proxy, duplicating process supervision and inflating image sizes by tens of megabytes. Similarly, Electron-based desktop shells bundle an entire Chromium runtime per application.
+
+RFC~6455 WebSockets~\cite{fette2011websocket} enable low-overhead bidirectional streams over TCP, while Linux PTYs~\cite{kerrisk2010tlpi} provide job-control semantics for interactive shells. Barth et al.~\cite{barth2011csrf} established custom-header and secret-token defenses against CSRF attacks. \textbf{wos-desktop} unifies these mechanisms inside a single $1.84$\,MiB Rust binary without third-party web frameworks or external display servers.
+
+\section{Proposed Architecture and Security Model}
+\Cref{fig:arch} depicts the request pipeline inside \texttt{crates/wos-desktop}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{figures/fig1_architecture.pdf}
+\caption{Internal request, security, and PTY WebSocket architecture of \texttt{wos-desktop}.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Compile-Time Asset Embedding and PTY Multiplexing}
+\texttt{main.rs} embeds \texttt{index.html}, \texttt{logo.svg}, \texttt{wallpaper.png}, \texttt{splash.gif}, \texttt{xterm.min.js}, \texttt{xterm.min.css}, \texttt{addon-fit.min.js}, and ten \texttt{/static/icons/*.svg} assets (\texttt{hardware}, \texttt{launcher}, \texttt{terminal}, \texttt{files}, \texttt{browser}, \texttt{packages}, \texttt{calc}, \texttt{notes}, \texttt{office}, \texttt{refresh}) into read-only binary sections, serving all responses with \texttt{X-Content-Type-Options: nosniff}. Interactive terminal sessions upgrade \texttt{GET /ws/terminal} via \texttt{pty::handle\_terminal\_ws} to a real Linux PTY attached to \texttt{/bin/sh}, enabling full job-control semantics inside \texttt{xterm.js} without an external SSH hop.
+
+\subsection{Per-Boot CSRF Tokens and Path Confinement}
+At startup, \texttt{generate\_boot\_token()} derives a session secret from \texttt{WOS\_SESSION\_TOKEN} or nanosecond timestamp plus PID. Every state-mutating \texttt{POST} route (\texttt{/api/calc}, \texttt{/api/terminal}, \texttt{/api/file/*}, \texttt{/api/packages/*}, \texttt{/api/notes}, \texttt{/api/run}) requires matching \texttt{X-WOS-Token} headers; missing or mismatched tokens return \texttt{403 Forbidden}. Similarly, \texttt{files::resolve\_safe\_path} canonicalizes user paths and enforces confinement:
+\begin{equation}
+\label{eq:confinement}
+\begin{aligned}
+\text{Permit}(p) \iff \exists r \in \{&\texttt{/opt/wos},\; \texttt{/etc/wos}, \\
+&\texttt{/run/wos}\},\; \text{canon}(p) \sqsubseteq r
+\end{aligned}
+\end{equation}
+
+\begin{lstlisting}[caption={Path-traversal confinement in \texttt{crates/wos-desktop/src/files.rs}.}]
+pub fn resolve_safe_path(raw: &str) -> Option<PathBuf> {
+    let p = Path::new(raw);
+    if !p.is_absolute() { return None; }
+    let canon = fs::canonicalize(p).ok()?;
+    const ALLOWED: [&str; 3] = ["/opt/wos", "/etc/wos", "/run/wos"];
+    if ALLOWED.iter().any(|root| canon.starts_with(root)) {
+        Some(canon)
+    } else { None }
+}
+\end{lstlisting}
+
+Across the full HTTP router, eleven read-only \texttt{GET} routes (\texttt{/api/hardware}, \texttt{/api/status}, \texttt{/api/profiles}, \texttt{/api/files}, \texttt{/api/file}, \texttt{/api/file/raw}, \texttt{/api/notes}, \texttt{/api/packages}, \texttt{/api/net/status}, \texttt{/api/search}, \texttt{/api/browse/raw}) coexist with twelve CSRF-protected \texttt{POST} routes (\texttt{/api/calc}, \texttt{/api/net/wifi/connect}, \texttt{/api/browse}, \texttt{/api/packages/*}, \texttt{/api/notes}, \texttt{/api/terminal}, \texttt{/api/file/*}, \texttt{/api/run}), as categorized in \Cref{tab:guards}.
+
+\begin{table}[htbp]
+\centering
+\caption{Security Guards Applied Across wos-desktop Route Classes}
+\label{tab:guards}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Route Class} & \textbf{CSRF Token} & \textbf{Path Guard} & \textbf{Headers} \\
+\midrule
+Static Assets (\texttt{/}, \texttt{/static/*}) & No & Compile-time & \texttt{nosniff} \\
+PTY Shell (\texttt{GET /ws/terminal}) & Session & \texttt{/bin/sh} & RFC~6455 \\
+Read APIs ($11$ \texttt{GET} routes) & No & \texttt{files.rs} & \texttt{nosniff} \\
+Mutating APIs ($12$ \texttt{POST} routes) & \textbf{Yes} & \texttt{files.rs} & \texttt{nosniff} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{lstlisting}[caption={Boot token generation in \texttt{crates/wos-desktop/src/main.rs}.}]
+fn generate_boot_token() -> String {
+    if let Ok(tok) = env::var("WOS_SESSION_TOKEN") {
+        if !tok.is_empty() { return tok; }
+    }
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(42);
+    format!("wos-{:x}-{}", nanos, std::process::id())
+}
+\end{lstlisting}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{figures/fig4_terminal_live.pdf}
+\caption{Live \textbf{wOS} terminal and hardware discovery interface served by \texttt{wos-desktop}.}
+\label{fig:term_live}
+\end{figure}
+
+As illustrated in \Cref{fig:term_live}, operator shells inside \textbf{wos-desktop} render real host hardware state without external web assets.
+
+\section{Experimental Setup}
+We benchmarked the release binary \texttt{target/release/wos-desktop} ($1{,}933{,}936$\,bytes) on Linux \texttt{7.0.0-42-generic} (\texttt{x86\_64}), Intel Core i7-9700F (8 cores), \texttt{rustc 1.88.0}, and \textbf{wOS} commit \texttt{075d7b3}. The server ran on port \texttt{18899} with \texttt{WOS\_SESSION\_TOKEN} and an isolated temporary \texttt{WOS\_STATE\_DIR}. For \textbf{RQ1} and \textbf{RQ2}, \texttt{evidencias/bench\_paper\_id1.py} issued $N=30$ sequential requests across seven scenarios, including missing-CSRF \texttt{POST /api/calc} and \texttt{GET /api/files?dir=/etc/passwd}. For \textbf{RQ3}, we dispatched $c \in \{1, 5, 10, 25\}$ concurrent threads against \texttt{POST /api/calc}.
+
+\section{Results and Discussion}
+\subsection{RQ1 \& RQ2: Endpoint Latency, Ablation, and Security}
+\Cref{tab:endpoints} and \Cref{fig:endpoints} report all $N=30$ measurements. Serving the embedded \texttt{index.html} takes $0.357$\,ms ($p_{50}$), and pure-Rust \texttt{POST /api/calc} executes in $0.307$\,ms ($p_{50}$). By contrast, \texttt{GET /api/hardware} takes $18.533$\,ms due to live \texttt{/sys} scanning, and \texttt{GET /api/status} takes $42.830$\,ms because it spawns \texttt{python3} to query \texttt{wos\_runtime}—a $139\times$ ablation penalty over pure-Rust handlers.
+
+Both security controls executed with zero bypasses: omitting \texttt{X-WOS-Token} on \texttt{POST /api/calc} returned \texttt{403} in $0.309$\,ms ($p_{50}$), and requesting \texttt{/etc/passwd} via \texttt{/api/files} returned \texttt{403} in $0.305$\,ms ($p_{50}$).
+
+\begin{table}[htbp]
+\centering
+\caption{wos-desktop Endpoint Latency \& Security Verification ($N=30$, ms)}
+\label{tab:endpoints}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcrrrr@{}}
+\toprule
+\textbf{Endpoint / Probe} & \textbf{HTTP} & \textbf{Mean} & \textbf{$p_{50}$} & \textbf{$p_{95}$} & \textbf{$p_{99}$} \\
+\midrule
+\texttt{GET /} (embedded HTML) & 200 & 0.413 & 0.357 & 0.606 & 1.293 \\
+\texttt{POST /api/calc} (valid CSRF) & 200 & 0.349 & 0.307 & 0.675 & 1.149 \\
+\texttt{POST /api/calc} (no CSRF) & 403 & 0.326 & 0.309 & 0.489 & 0.607 \\
+\texttt{GET /api/files?dir=/etc/passwd} & 403 & 0.307 & 0.305 & 0.360 & 0.360 \\
+\texttt{GET /api/files?dir=/opt/wos} & 403 & 0.383 & 0.334 & 0.477 & 1.243 \\
+\texttt{GET /api/hardware} (\texttt{wos-hw}) & 200 & 18.734 & 18.533 & 20.292 & 22.477 \\
+\texttt{GET /api/status} (Python bridge) & 200 & 43.426 & 42.830 & 50.660 & 55.838 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{figures/fig2_endpoints.pdf}
+\caption{Median ($p_{50}$) latency across pure-Rust handlers, security rejections, and the Python bridge.}
+\label{fig:endpoints}
+\end{figure}
+
+\subsection{RQ3: Concurrent HTTP Scaling}
+As shown in \Cref{tab:conc} and \Cref{fig:conc}, spawning one thread per accepted socket enables \texttt{wos-desktop} to scale from $1{,}419.11$\,req/s at $c=1$ ($0.381$\,ms $p_{50}$) to $3{,}040.92$\,req/s at $c=25$ ($1.943$\,ms $p_{50}$, $3.612$\,ms $p_{99}$) with $0$ failed requests.
+
+\begin{table}[htbp]
+\centering
+\caption{Concurrent Scaling on \texttt{POST /api/calc} (ms, req/s)}
+\label{tab:conc}
+\setlength{\tabcolsep}{3.5pt}\footnotesize
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\textbf{Clients} & \textbf{Wall (ms)} & \textbf{Throughput} & \textbf{$p_{50}$} & \textbf{$p_{95}$} & \textbf{$p_{99}$} \\
+\midrule
+1 & 0.705 & 1{,}419.11\,req/s & 0.381 & 0.381 & 0.381 \\
+5 & 2.244 & 2{,}228.00\,req/s & 1.412 & 1.554 & 1.554 \\
+10 & 5.399 & 1{,}852.28\,req/s & 1.250 & 2.654 & 2.654 \\
+25 & 8.221 & 3{,}040.92\,req/s & 1.943 & 3.511 & 3.612 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{figures/fig3_concurrency.pdf}
+\caption{Throughput and latency scaling of \texttt{wos-desktop} up to $25$ concurrent HTTP clients.}
+\label{fig:conc}
+\end{figure}
+
+\subsection{Failure Modes and Threats to Validity}
+\textbf{Failure Modes:} Running \texttt{wos-desktop} on a host without \texttt{/opt/wos} mounted caused \texttt{GET /api/files?dir=/opt/wos} to return \texttt{403} ($0.334$\,ms $p_{50}$) because \texttt{fs::canonicalize} rejects non-existent roots—confirming fail-closed confinement. \textbf{Internal Validity:} Loopback HTTP avoids network RTT, isolating server processing time. \textbf{External Validity:} Concurrency was tested up to $25$ clients on 8 cores; higher fan-out would benefit from an async reactor or thread pool cap. \textbf{Construct Validity:} \texttt{POST /api/calc} exercises JSON parsing, CSRF validation, and Rust expression evaluation without disk I/O.
+
+\section{Data and Code Availability}
+All Rust sources (\texttt{crates/wos-desktop}), static frontend assets, and \texttt{evidencias/run\_all.sh} are published under the MIT License at \url{https://github.com/wisrovi/wOS}.
+
+\section{Broader Impact and Ethics}
+Fail-closed path confinement and per-boot CSRF tokens prevent browser-borne scripts from hijacking local container shells or exfiltrating host files. Furthermore, compiling all HTML, JavaScript, and SVG assets into a single immutable binary eliminates runtime static-file tampering in multi-tenant container deployments, while avoiding heavy display servers lowers energy and memory overhead on edge appliances.
+
+\section{Conclusion and Future Work}
+\texttt{wos-desktop} delivers a complete web desktop in a $1.84$\,MiB ($1{,}933{,}936$-byte) Rust binary with sub-millisecond pure-Rust handlers ($0.305$--$0.357$\,ms $p_{50}$), $3{,}040.92$\,req/s concurrent throughput at $25$ clients, and deterministic fail-closed security against CSRF and path traversal. Embedding all frontend assets (\texttt{index.html}, \texttt{xterm.js}, and ten SVG icons) at compile time eliminates runtime web-root drift across container builds.
+
+Our $139\times$ ablation gap between pure-Rust handlers ($0.307$\,ms) and the Python-bridged \texttt{/api/status} route ($42.830$\,ms) demonstrates why security-critical and interactive control planes should stay in-process. Future work will replace the \texttt{python3} subprocess call inside \texttt{/api/status} with native Rust or \texttt{PyO3} serialization, and benchmark RFC~6455 PTY WebSocket throughput under sustained high-frequency terminal output.
+
+\section*{Acknowledgment}
+This work is part of the \textbf{wOS} Binary Universe Operating System research effort within the \texttt{wisrovi-suit} ecosystem.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

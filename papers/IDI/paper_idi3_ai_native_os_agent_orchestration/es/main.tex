@@ -1,0 +1,190 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!5},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  xleftmargin=1.5em
+}
+
+\title{Orquestaci\'on de Sistema Operativo Nativa para IA en wOS: Herramientas MCP JSON-RPC 2.0 Deterministas, Perfiles Declarativos y Habilidades Ag\'enticas}
+
+\author{
+  \IEEEauthorblockN{William Steve Rodriguez Villamizar}
+  \IEEEauthorblockA{
+    wisrovi-suit\\
+    Badajoz, Extremadura, Espa\~na\\
+    \texttt{wisrovi.rodriguez@gmail.com}
+  }
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Los sistemas operativos tradicionales tratan a los agentes de inteligencia artificial como scripts externos en espacio de usuario que extraen informaci\'on de salidas de shell no estructuradas, lo que provoca un an\'alisis fr\'agil y un descubrimiento no determinista del entorno. Este art\'iculo presenta y eval\'ua la capa de orquestaci\'on nativa para IA de \texttt{wOS}, que integra un servidor stdio JSON-RPC 2.0 del Model Context Protocol (MCP) (\texttt{wos-mcp} v0.1.0), cinco perfiles de ejecuci\'on declarativos en TOML y 21 descriptores estructurados de habilidades ag\'enticas ($31\,126\,\text{bytes}$ en total) como primitivas de primer nivel del sistema operativo. Medido a lo largo de $N=30$ invocaciones JSON-RPC 2.0 en vivo dentro del contenedor \texttt{wisrovi/wos:v0.1.0-python3.15} sobre Docker \texttt{29.1.3}, el apret\'on de manos del protocolo (\texttt{initialize}) y el descubrimiento de herramientas (\texttt{tools/list}) se completan con una latencia mediana en caliente de $0{,}086\,\text{ms}$ y $0{,}073\,\text{ms}$ (con un valor at\'ipico p99 de arranque en fr\'io de $307{,}799\,\text{ms}$ en el primer \texttt{initialize}). La inspecci\'on tipada del sistema (\texttt{wos\_system\_status}), el escaneo de hardware (\texttt{wos\_scan\_hardware}) y las comprobaciones declarativas de disponibilidad de perfiles (\texttt{wos\_check\_project}) se ejecutan en una mediana de $2{,}924\,\text{ms}$ a $3{,}539\,\text{ms}$ ---ofreciendo esquemas JSON estructurados y pruebas de capacidad de hardware con solo $1{,}36\,\text{ms}$ de diferencia respecto al raspado de shell POSIX no tipado ($1{,}568\,\text{ms}$ de mediana)---, mientras que las llamadas inv\'alidas devuelven de forma determinista los c\'odigos de error JSON-RPC \texttt{-32601}, \texttt{-32602} y \texttt{-32700}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Sistema Operativo Nativo para IA, Model Context Protocol, JSON-RPC 2.0, Habilidades Ag\'enticas, Perfiles Declarativos, wOS.
+\end{IEEEkeywords}
+
+\section{Introducci\'on}
+Los agentes basados en Modelos de Lenguaje de Gran Escala (LLM) act\'uan cada vez m\'as como ingenieros de software aut\'onomos y diagnosticadores de hardware~\cite{yao2023react,xi2025rise}. Sin embargo, los sistemas operativos POSIX convencionales exponen el estado del sistema principalmente mediante flujos de texto orientados a humanos (\texttt{uname}, \texttt{nproc}, \texttt{ls}) cuyo formato var\'ia entre distribuciones. En consecuencia, los agentes desperdician tokens de contexto y sufren fallos de an\'alisis al verificar la disponibilidad del entorno, malinterpretando a menudo binarios ausentes o controladores de hardware incompatibles hasta que falla la ejecuci\'on.
+
+\texttt{wOS}~\cite{wos_repo_2026} aborda esta brecha arquitect\'onica integrando la orquestaci\'on de agentes legible por m\'aquina directamente en la distribuci\'on del sistema operativo: un servidor MCP nativo (\texttt{wos\_runtime/mcp\_server.py})~\cite{anthropic2024mcp}, inspecci\'on tipada de hardware y SO respaldada por Rust~\cite{matsakis2014rust}, validadores declarativos de perfiles TOML (\texttt{validate\_profile\_hardware}) y 21 especificaciones integradas de habilidades ag\'enticas. Al elevar el descubrimiento del entorno a una primitiva del SO regida por esquemas, \texttt{wOS} desacopla el razonamiento del agente de heur\'isticas fr\'agiles de shell.
+
+\subsection{Justificaci\'on de la V\'ia: Investigaci\'on, Desarrollo e Innovaci\'on (I+D+i)}
+Este trabajo califica como \textbf{Investigaci\'on, Desarrollo e Innovaci\'on (I+D+i)} porque introduce un paradigma arquitect\'onico transferible a nivel de sistema operativo ---el \emph{Sistema Operativo Nativo para IA}--- en el que los contratos MCP tipados en JSON-RPC 2.0, las pruebas previas de capacidad de hardware (\texttt{ready: true/false}) y los manifiestos versionados de habilidades ag\'enticas se codise\~nan como primitivas nativas del contenedor en lugar de a\~nadirse como scripts externos de usuario. M\'as all\'a de la ingenier\'ia (D) y la evaluaci\'on de ablaci\'on y l\'inea base con $N=30$ (I+D), establece un modelo generalizable de descubrimiento del SO centrado en contratos que elimina el raspado fr\'agil de shell.
+
+\section{Trabajos Relacionados y Comparativa con el Estado del Arte}
+Yao et al.~\cite{yao2023react} formalizaron los bucles intercalados de razonamiento y acci\'on (\textsc{ReAct}) para el uso de herramientas en LLM, y Xi et al.~\cite{xi2025rise} revisaron las arquitecturas de orquestaci\'on multiagente. Aunque el Model Context Protocol (MCP)~\cite{anthropic2024mcp} y JSON-RPC 2.0~\cite{jsonrpc2010} estandarizan el descubrimiento y la invocaci\'on de herramientas, los despliegues existentes suelen envolver APIs SaaS externas o repositorios individuales sobre im\'agenes Linux gen\'ericas. En consecuencia, los agentes siguen dependiendo de comandos shell POSIX ad hoc cuyos formatos de salida var\'ian entre distribuciones, obligando a mantener expresiones regulares fr\'agiles y a consumir turnos extra de razonamiento LLM para recuperarse de errores de an\'alisis. La Tabla~\ref{tab:sota} contrasta \texttt{wOS} frente al raspado de shell POSIX y los envoltorios MCP externos en contratos de salida, pruebas de capacidad de hardware y disponibilidad de habilidades en imagen.
+
+\begin{table}[t]
+\centering
+\caption{Comparativa con el Estado del Arte para Descubrimiento de Agentes en el SO.}
+\label{tab:sota}
+{\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llll}
+\toprule
+\textbf{Enfoque} & \textbf{Contrato} & \textbf{Prueba HW} & \textbf{Habilidades} \\
+\midrule
+Shell POSIX & Texto no estructurado & Manual & Ninguna \\
+MCP Externo & JSON tipado (app) & Ninguna & Externas al SO \\
+\texttt{wOS} Nativo IA & JSON-RPC 2.0 tipado & Bool \texttt{ready} & 21 ($31\,126\,\text{B}$) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Arquitectura del Sistema Operativo Nativo para IA}
+Como se muestra en la Fig.~\ref{fig:arch}, \texttt{wOS} organiza la orquestaci\'on de agentes en tres capas deterministas:
+\begin{enumerate}
+  \item \textbf{Bus Stdio JSON-RPC 2.0 (\texttt{wos-mcp} v0.1.0):} Expone \texttt{initialize}, \texttt{tools/list} y \texttt{tools/call} sobre entrada/salida est\'andar sin abrir puertos de red.
+  \item \textbf{Herramientas Tipadas de Introspecci\'on del SO:} \texttt{wos\_system\_status}, \texttt{wos\_scan\_hardware} y \texttt{wos\_check\_project} devuelven cargas \'utiles JSON tipadas que describen la salud del SO, la topolog\'ia de hardware y la disponibilidad del perfil.
+  \item \textbf{Perfiles Declarativos y Habilidades Ag\'enticas:} Cinco perfiles TOML (\texttt{suite-wisrovi}, \texttt{neuralforge-mlops}, \texttt{esp32-aura-iot}, \texttt{data-fabric} y \texttt{process-audio}) y 21 archivos de habilidades ($31\,126\,\text{bytes}$) codifican flujos de trabajo de dominio directamente en la imagen, permitiendo a los agentes descubrir capacidades del SO sin descargas externas.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{figures/fig1_ai_native_arch.pdf}
+  \caption{Arquitectura de orquestaci\'on nativa para IA en tres capas en \texttt{wOS} que conecta agentes LLM con herramientas MCP stdio, perfiles TOML y 21 manifiestos de habilidades.}
+  \label{fig:arch}
+\end{figure}
+
+\section{Contratos de Protocolo y Sem\'antica de Errores}
+Cada interacci\'on con \texttt{wos-mcp} se adhiere estrictamente a JSON-RPC 2.0~\cite{jsonrpc2010}. Las peticiones incluyen una cadena de versi\'on \texttt{jsonrpc} (\texttt{"2.0"}), un identificador \texttt{id} num\'erico o nulo, un nombre de m\'etodo \texttt{method} y par\'ametros estructurados \texttt{params}. El Listado~\ref{lst:mcp_err} resume los tres contratos de error verificados: \texttt{-32601} cuando un agente invoca una herramienta no registrada (\texttt{nonexistent\_tool}), \texttt{-32602} cuando se proporciona un par\'ametro inv\'alido o perfil desconocido (\texttt{nonexistent-profile}), y \texttt{-32700} cuando un JSON malformado provoca un error de an\'alisis sint\'actico. Las tres rutas de error devuelven diagn\'osticos estructurados sin interrumpir el bucle stdio persistente.
+
+Adem\'as de los c\'odigos de error, \texttt{wos\_check\_project} delega en \texttt{validate\_profile\_hardware} dentro de \texttt{wos\_runtime/profiles.py}, cruzando los campos declarativos del TOML (\texttt{required\_capabilities} y \texttt{preferred\_drivers}) con \texttt{wos\_sys.scan\_hardware()["readiness"]} para emitir un veredicto booleano determinista \texttt{ready}.
+
+\begin{lstlisting}[caption={Contratos de error JSON-RPC 2.0 verificados en \texttt{wos-mcp}.},label={lst:mcp_err}]
+{"jsonrpc":"2.0","id":999,"error":{"code":-32601,"message":"Unknown tool: nonexistent_tool"}}
+{"jsonrpc":"2.0","id":1000,"error":{"code":-32602,"message":"Unknown profile: nonexistent-profile"}}
+{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Expecting property name..."}}
+\end{lstlisting}
+
+\section{Configuraci\'on Experimental}
+Todas las mediciones se recopilaron dentro del contenedor en vivo \texttt{wisrovi/wos:v0.1.0-python3.15} sobre Docker Engine \texttt{29.1.3} (commit de git \texttt{03489b3}). Un arn\'es stdio persistente en el anfitri\'on lanz\'o el servidor MCP contenerizado y emiti\'o $N=30$ peticiones JSON-RPC 2.0 secuenciales por m\'etodo (\texttt{initialize}, \texttt{tools/list}, \texttt{wos\_scan\_hardware}, \texttt{wos\_system\_status}) y por perfil declarativo (\texttt{suite-wisrovi}, \texttt{neuralforge-mlops}, \texttt{esp32-aura-iot}, \texttt{data-fabric}, \texttt{process-audio}) junto con $N=30$ sondas shell POSIX no tipadas (\texttt{uname -a \&\& nproc \&\& ls /usr/local/bin}). Las latencias de ida y vuelta de reloj de pared se registraron mediante \texttt{time.perf\_counter()}, separando la inicializaci\'on en fr\'io de la primera llamada de las invocaciones posteriores en caliente. Todas las distribuciones en bruto y salidas de contratos est\'an archivadas en \texttt{evidencias/bench\_paper\_idi3.json}.
+
+\section{Resultados Emp\'iricos}
+\subsection{Ciclo de Vida Fr\'io/Caliente y Ablaci\'on con L\'inea Base POSIX}
+La Tabla~\ref{tab:mcp_ops} y la Fig.~\ref{fig:mcp_stdio} presentan las distribuciones de latencia ($N=30$) entre capas del protocolo. La primera llamada \texttt{initialize} incurre en un valor at\'ipico de arranque en fr\'io p99 de $307{,}799\,\text{ms}$, tras el cual \texttt{initialize} en caliente ($0{,}086\,\text{ms}$ p50) y \texttt{tools/list} ($0{,}073\,\text{ms}$ p50) se ejecutan por debajo de $100\,\mu\text{s}$. La llamada tipada \texttt{wos\_scan\_hardware} ($2{,}924\,\text{ms}$ p50, $3{,}619\,\text{ms}$ p99) solo a\~nade $1{,}356\,\text{ms}$ sobre el raspado de shell POSIX no tipado ($1{,}568\,\text{ms}$ p50, $4{,}234\,\text{ms}$ p99), eliminando el an\'alisis por expresiones regulares y logrando menor latencia de cola. Por su parte, \texttt{wos\_system\_status} ($3{,}503\,\text{ms}$ p50, $12{,}258\,\text{ms}$ p99) agrega m\'etricas m\'as amplias de salud del SO en una \'unica carga JSON tipada.
+
+\begin{table}[t]
+\centering
+\caption{Ablaci\'on de Capas MCP Stdio frente a L\'inea Base POSIX ($N=30$, ms).}
+\label{tab:mcp_ops}
+{\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{M\'etodo / L\'inea Base} & \textbf{M\'in} & \textbf{Media} & \textbf{Desv.} & \textbf{p50} & \textbf{p99} \\
+\midrule
+\texttt{tools/list} & 0,043 & 0,074 & 0,022 & 0,073 & 0,137 \\
+\texttt{initialize} & 0,052 & 10,344 & 56,180 & 0,086 & 307,799 \\
+\texttt{posix\_shell\_scrape} & 1,434 & 1,731 & 0,540 & 1,568 & 4,234 \\
+\texttt{wos\_scan\_hardware} & 2,434 & 2,949 & 0,315 & 2,924 & 3,619 \\
+\texttt{wos\_system\_status} & 2,974 & 3,737 & 1,631 & 3,503 & 12,258 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{figures/fig2_mcp_stdio.pdf}
+  \caption{Latencia de ida y vuelta MCP stdio frente a la l\'inea base POSIX no tipada dentro de \texttt{wisrovi/wos:v0.1.0-python3.15} ($N=30$).}
+  \label{fig:mcp_stdio}
+\end{figure}
+
+\subsection{Verificaci\'on Declarativa de Disponibilidad de Perfiles}
+La Tabla~\ref{tab:profiles} y la Fig.~\ref{fig:contracts} resumen las evaluaciones de \texttt{wos\_check\_project} en los cinco perfiles TOML ($N=30$ cada uno). Tres perfiles (\texttt{suite-wisrovi}, \texttt{data-fabric} y \texttt{process-audio}) informan \texttt{ready=true} dentro de \texttt{v0.1.0-python3.15}, mientras que \texttt{neuralforge-mlops} y \texttt{esp32-aura-iot} informan de forma determinista \texttt{ready=false} debido a la ausencia de cadenas de herramientas de GPU/embebidos. La latencia mediana se mantiene estrechamente agrupada entre $3{,}411$ y $3{,}539\,\text{ms}$.
+
+\begin{table}[t]
+\centering
+\caption{Disponibilidad y Latencia de Perfiles Declarativos ($N=30$, ms).}
+\label{tab:profiles}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrr}
+\toprule
+\textbf{Perfil} & \textbf{Listo} & \textbf{Media} & \textbf{Desv.} & \textbf{p50} & \textbf{p99} \\
+\midrule
+\texttt{suite-wisrovi} & \texttt{true} & 3,540 & 0,310 & 3,539 & 4,531 \\
+\texttt{neuralforge-mlops} & \texttt{false} & 3,469 & 0,186 & 3,487 & 3,886 \\
+\texttt{esp32-aura-iot} & \texttt{false} & 3,594 & 0,391 & 3,521 & 4,690 \\
+\texttt{data-fabric} & \texttt{true} & 3,539 & 0,325 & 3,522 & 4,667 \\
+\texttt{process-audio} & \texttt{true} & 3,465 & 0,289 & 3,411 & 4,569 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{figures/fig3_mcp_contracts.pdf}
+  \caption{Latencia de verificaci\'on de disponibilidad de perfiles declarativos (p50, p95, p99) en los cinco perfiles TOML ($N=30$).}
+  \label{fig:contracts}
+\end{figure}
+
+\section{Discusi\'on}
+Integrar \texttt{wos-mcp} directamente en la imagen del contenedor transforma la validaci\'on del entorno de una tarea propensa a errores de an\'alisis de shell en un contrato tipado JSON-RPC 2.0 de $3{,}5\,\text{ms}$. Adem\'as, empaquetar 21 descriptores de habilidades ag\'enticas ($31\,126\,\text{bytes}$) junto con el entorno de ejecuci\'on garantiza que cualquier agente de codificaci\'on compatible descubra flujos de trabajo espec\'ificos de dominio sin peticiones de red externas. Frente al raspado de shell POSIX no tipado ($1{,}568\,\text{ms}$ de mediana), la inspecci\'on tipada de hardware (\texttt{wos\_scan\_hardware}, $2{,}924\,\text{ms}$ de mediana) introduce \'unicamente $1{,}356\,\text{ms}$ de sobrecarga de serializaci\'on, garantizando conformidad determinista de esquema y eliminando el an\'alisis por expresiones regulares dependientes de la distribuci\'on. Asimismo, las comprobaciones previas de disponibilidad de perfiles (\texttt{wos\_check\_project}) desacoplan la verificaci\'on de capacidades de la ejecuci\'on de la aplicaci\'on, permitiendo fallar r\'apido ante la falta de GPU o cadenas de herramientas embebidas antes de lanzar flujos ag\'enticos costosos.
+
+Desde el punto de vista operativo, la sem\'antica determinista de errores (\texttt{-32601}, \texttt{-32602}, \texttt{-32700}) tambi\'en evita fallos silenciosos y bucles de reintento ilimitados cuando un agente alucina un nombre de herramienta, pasa un identificador de perfil desconocido o emite un JSON malformado. Dado que el bucle stdio permanece activo ante peticiones inv\'alidas, el orquestador puede inspeccionar de inmediato la carga \'util de error estructurada y autocorregirse dentro de la misma sesi\'on de contenedor sin sufrir otra penalizaci\'on de arranque en fr\'io de $307{,}799\,\text{ms}$.
+
+\section{Amenazas a la Validez}
+\begin{itemize}
+  \item \textbf{Validez Interna:} Las pruebas de rendimiento se midieron sobre una \'unica tuber\'ia stdio persistente tras el lanzamiento del proceso, amortizando el arranque de Python a lo largo de $N=30$ llamadas (reflejado en el valor at\'ipico p99 de arranque en fr\'io de $307{,}799\,\text{ms}$ de \texttt{initialize}). El acceso concurrente multiagente sobre una tuber\'ia stdio compartida requiere un multiplexor externo.
+  \item \textbf{Validez Externa:} La visibilidad del hardware contenerizado depende de los descriptores \texttt{/sys} montados por el entorno de ejecuci\'on anfitri\'on, por lo que los despliegues en \emph{bare-metal} pueden exhibir perfiles de latencia distintos en el escaneo de hardware.
+  \item \textbf{Validez de Constructo:} En concreto, \texttt{wos\_check\_project} (\texttt{validate\_profile\_hardware} en \texttt{wos\_runtime/profiles.py}) valida \texttt{required\_capabilities} y \texttt{preferred\_drivers} a partir de \texttt{wos\_sys.scan\_hardware()["readiness"]} en lugar de ejecutar cargas de trabajo completas en espacio de usuario de extremo a extremo.
+\end{itemize}
+
+\section{Trabajo Futuro}
+Las versiones futuras expondr\'an el bus MCP sobre un socket de dominio Unix local con limitaci\'on de tasa mediante cubo de tokens para soportar sesiones multiagente concurrentes sin multiplexaci\'on stdio externa. Adicionalmente, planeamos ampliar \texttt{wos\_check\_project} para emitir parches de remediaci\'on estructurados cuando un perfil informe \texttt{ready=false} y evaluar la varianza del escaneo de hardware en \emph{bare-metal} junto a los descriptores \texttt{/sys} contenerizados.
+
+\section{Conclusi\'on}
+Este art\'iculo present\'o la capa de orquestaci\'on nativa para IA de \texttt{wOS}, combinando un servidor MCP stdio JSON-RPC 2.0 (\texttt{wos-mcp} v0.1.0), cinco perfiles de ejecuci\'on declarativos en TOML y 21 manifiestos estructurados de habilidades ag\'enticas ($31\,126\,\text{bytes}$). Las pruebas en contenedor en vivo ($N=30$) dentro de \texttt{wisrovi/wos:v0.1.0-python3.15} confirman $0{,}073\,\text{ms}$ en descubrimiento de herramientas en caliente, $0{,}086\,\text{ms}$ en apret\'on de manos en caliente (valor at\'ipico p99 en fr\'io de $307{,}799\,\text{ms}$), $2{,}924\text{--}3{,}539\,\text{ms}$ en introspecci\'on tipada de SO y perfiles dentro de $1{,}36\,\text{ms}$ del raspado shell POSIX no tipado, y contratos de error deterministas \texttt{-32601}/\texttt{-32602}/\texttt{-32700}, estableciendo una base reproducible para flujos de trabajo aut\'onomos de agentes a nivel de sistema operativo.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

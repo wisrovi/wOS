@@ -1,0 +1,11 @@
+1
+00:00:02,000 --> 00:00:12,032
+En la parte uno vimos la base de wOS Desktop v0.1.0: Arquitectura Rust wos-des. Hoy vamos directo a Telemetría en Tiempo Real con wos-hw.
+
+2
+00:00:12,382 --> 00:00:29,518
+Pasamos a wos-hw, integrado junto a About wOS para mostrar telemetría real de hardware sin cifras simuladas. Observa cómo se actualizan en vivo la carga de CPU, la memoria RAM asignada y disponible, el uso de almacenamiento y el estado de las interfaces leyendo directamente las métricas del kernel Linux.
+
+3
+00:00:29,868 --> 00:00:51,276
+Al mirar wos-hw entiendes la ventaja de embeber python/wos_runtime/static/index.html dentro del binario Rust. No hay navegador headless ni servidor Xorg devorando memoria base. La imagen completa ocupa 415.66 MB en disco y deja prácticamente toda la RAM libre para tus cargas Python, contenedores o agentes.

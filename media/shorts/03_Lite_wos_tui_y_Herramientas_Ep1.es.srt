@@ -1,0 +1,7 @@
+1
+00:00:02,000 --> 00:00:24,032
+wOS Lite v0.1.0 no es un simple contenedor con BusyBox 1.37.0. Su arquitectura propia está implementada en seis crates Rust compilados estáticamente contra musl-gcc usando opt-level=z y lto=fat, logrando cero libc.so*, cero por ciento glibc y cero por ciento Python en una imagen FROM scratch de 268 MB en Docker.
+
+2
+00:00:24,382 --> 00:00:55,222
+El primer crate es wos-init y ocupa el PID 1 del sistema. Reemplaza por completo a systemd encargándose de montar /proc, /sys y /dev, inicializar interfaces de red y supervisar Dropbear 2024.86 en el puerto 2224 con DROPBEAR_SVR_PASSWORD_AUTH=0 para exigir autenticación exclusiva por llave pública. Al eliminar systemd y sus cientos de unidades, el arranque completo desde el kernel hasta el prompt de Dropbear ocurre en una fracción de segundo con consumo mínimo de RAM.

@@ -1,0 +1,240 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!5},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  xleftmargin=1.5em
+}
+
+\title{Compilaci\'on Reproducible desde Fuentes Upstream para Linux Minimalista: Pipelines Multietapa Est\'aticos musl frente a glibc en wOS}
+
+\author{
+  \IEEEauthorblockN{William Steve Rodriguez Villamizar}
+  \IEEEauthorblockA{
+    wisrovi-suit\\
+    Badajoz, Extremadura, Espa\~na\\
+    \texttt{wisrovi.rodriguez@gmail.com}
+  }
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Las distribuciones Linux contenerizadas est\'andar heredan habitualmente capas base opacas (\texttt{ubuntu}, \texttt{debian} o \texttt{alpine}), acoplando la huella en ejecuci\'on y la superficie de la cadena de suministro a mantenedores externos. Este art\'iculo documenta la arquitectura de construcci\'on multietapa \texttt{FROM scratch} de \texttt{wOS} en sus tres pipelines can\'onicos de contenedor: \texttt{Dockerfile.lite} (215 l\'ineas), \texttt{Dockerfile.python} (279 l\'ineas) y \texttt{Dockerfile} (255 l\'ineas). Al compilar demonios de sistema en Rust y utilidades de espacio de usuario desde c\'odigo fuente dentro de etapas deterministas \texttt{rust:1.85-bookworm} y exportar \'unicamente artefactos depurados hacia im\'agenes de ejecuci\'on \texttt{FROM scratch} de 2 capas, \texttt{wOS} alcanza huellas predecibles de $172{,}32\,\text{MB}$ (\texttt{v0.1.0-lite}, 116 binarios), $248{,}44\,\text{MB}$ (\texttt{v0.1.0-python3.15}, Python 3.15.3) y $852{,}54\,\text{MB}$ (\texttt{v0.1.0-desktop}). Medido sobre $N=30$ arranques en fr\'io en Docker, \texttt{wos-lite} ($279{,}366\,\text{ms}$ de mediana) y \texttt{wos-python3.15} ($279{,}548\,\text{ms}$ de mediana) arrancan a menos de $4{,}4\,\text{ms}$ de \texttt{alpine:3.21} ($275{,}139\,\text{ms}$ de mediana) ejecutando inicializaci\'on de hardware nativa en Rust como PID~1.
+\end{abstract}
+
+\begin{IEEEkeywords}
+FROM scratch, musl libc, glibc, Docker multietapa, Compilaci\'on cruzada, Sistemas en Rust, wOS.
+\end{IEEEkeywords}
+
+\section{Introducci\'on}
+La mayor\'ia de las aplicaciones contenerizadas dependen de im\'agenes de distribuci\'on preconstruidas cuyos gestores de paquetes, bibliotecas compartidas y archivos de configuraci\'on acumulan superficie de ataque innecesaria y deriva no determinista~\cite{merkel2014docker}. Construir un sistema operativo desde \texttt{FROM scratch}~\cite{oci_image_spec} elimina las capas heredadas de distribuci\'on, pero exige una orquestaci\'on estricta de la cadena de herramientas para conciliar utilidades est\'aticas con \texttt{musl}~\cite{musl_libc} frente a ecosistemas enlazados din\'amicamente con \texttt{glibc} (como extensiones de Python 3.15 y entornos de escritorio).
+
+En \texttt{wOS}~\cite{wos_repo_2026}, las tres ediciones---Lite, Python y Desktop---se generan a partir de Dockerfiles multietapa aut\'onomos basados en constructores \texttt{rust:1.85-bookworm} que culminan en etapas de ejecuci\'on \texttt{FROM scratch}. Este art\'iculo detalla el dise\~no de ingenier\'ia, el tama\~no de los artefactos y el comportamiento en arranque en fr\'io de dichos pipelines.
+
+\subsection{Justificaci\'on de la V\'ia: Desarrollo (D)}
+Este trabajo pertenece estrictamente a la v\'ia de \textbf{Desarrollo (D)} porque su contribuci\'on principal es una implementaci\'on reproducible de ingenier\'ia de sistemas y pipelines de construcci\'on (\texttt{docker/Dockerfile.lite}, \texttt{Dockerfile.python} y \texttt{Dockerfile}), en lugar de proponer nueva teor\'ia de compiladores o abstracciones novedosas de n\'ucleo. Todas las mediciones reportadas validan las huellas concretas, las caracter\'isticas de enlazado ELF y la paridad de arranque en fr\'io de los artefactos \texttt{FROM scratch}.
+
+\section{Trabajos Relacionados}
+Merkel~\cite{merkel2014docker} introdujo los contenedores Linux por capas como mecanismo ligero de aislamiento de procesos, mientras que la especificaci\'on OCI~\cite{oci_image_spec} estandariz\'o las capas tar del sistema de archivos ra\'iz sin requerir una imagen base de sistema operativo. Los unikernels~\cite{madhavapeddy2013unikernels} minimizan el tama\~no enlazando las aplicaciones directamente con bibliotecas del n\'ucleo, mientras que \texttt{wOS} preserva la compatibilidad est\'andar de llamadas al sistema Linux entre binarios \texttt{musl}~\cite{musl_libc} y \texttt{glibc} dentro de contenedores \texttt{FROM scratch} de 2 capas. Matsakis y Klock~\cite{matsakis2014rust} consolidaron Rust como lenguaje de sistemas seguro en memoria id\'oneo para demonios de sistema operativo est\'aticos y de bajo consumo.
+
+\section{Arquitectura del Pipeline Multietapa}
+Cada edici\'on en \texttt{wOS/docker/} sigue un patr\'on estricto de dos etapas: una etapa constructora (\texttt{FROM rust:1.85-bookworm}) seguida de un sistema de archivos ra\'iz vac\'io (\texttt{FROM scratch}), verificado en la Tabla~\ref{tab:dockerfiles}.
+
+\begin{table}[t]
+\centering
+\caption{Estructura Multietapa \texttt{FROM scratch} de los Dockerfiles en \texttt{wOS}.}
+\label{tab:dockerfiles}
+{\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrll}
+\toprule
+\textbf{Dockerfile} & \textbf{L\'ineas} & \textbf{RUNs} & \textbf{Destino (\texttt{FROM scratch})} & \textbf{Puerto} \\
+\midrule
+\texttt{Dockerfile.lite} & 215 & 10 & \texttt{wos-lite-runtime} & 2224 \\
+\texttt{Dockerfile.python} & 279 & 15 & \texttt{wos-python-runtime} & 2223 \\
+\texttt{Dockerfile} & 255 & 18 & \texttt{wos-runtime} & 8080 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+El Listado~\ref{lst:stages} ilustra la frontera entre constructor y \texttt{scratch} compartida por los tres Dockerfiles (\texttt{COPY --from=<builder> /rootfs /}), garantizando que ning\'un compilador de construcci\'on (\texttt{gcc}, \texttt{cargo}, cabeceras) se filtre a la imagen de ejecuci\'on. En las tres etapas finales, el directorio de trabajo se fija en \texttt{/opt/wos}, \texttt{WOS\_VERSION} toma el valor \texttt{"0.1.0"} y la ejecuci\'on entra directamente por \texttt{ENTRYPOINT ["/usr/local/bin/wos-init"]} con argumento por defecto \texttt{CMD ["serve"]}.
+
+\begin{lstlisting}[caption={Patr\'on verificado de etapa constructor a \texttt{scratch} en \texttt{wOS/docker/}.},label={lst:stages}]
+FROM rust:1.85-bookworm AS wos-lite-builder
+# ... compile workspace binaries & rootfs ...
+FROM scratch AS wos-lite-runtime
+COPY --from=wos-lite-builder /rootfs /
+WORKDIR /opt/wos
+ENTRYPOINT ["/usr/local/bin/wos-init"]
+CMD ["serve"]
+\end{lstlisting}
+
+\subsection{Segregaci\'on de Artefactos Constructor-Ejecuci\'on}
+En \texttt{Dockerfile.python} y \texttt{Dockerfile}, la etapa constructora \texttt{rust:1.85-bookworm} configura \texttt{LD\_LIBRARY\_PATH="/usr/local/lib"} y \texttt{PYO3\_USE\_ABI3\_FORWARD\_COMPATIBILITY=1} para que los crates de Rust compilados con \texttt{PyO3} resuelvan limpiamente el entorno compartido Python~3.15.3 empaquetado sin depender de paquetes del anfitri\'on. Por el contrario, \texttt{Dockerfile.lite} omite las capas de Python~3.15.3 y escritorio, exportando un rootfs aut\'onomo con 116 binarios y preservando id\'entica sem\'antica de inicializaci\'on PID~1 en \texttt{wos-init}.
+
+\subsection{Orquestaci\'on Est\'atica \texttt{musl} frente a Din\'amica \texttt{glibc}}
+Para eliminar dependencias din\'amicas en la edici\'on Lite, \texttt{Dockerfile.lite} instala \texttt{musl-tools} y registra el objetivo Rust \texttt{x86\_64-unknown-linux-musl}. Los componentes C de espacio de usuario se compilan desde fuente con \texttt{CC=musl-gcc}, optimizaci\'on de tama\~no (\texttt{-Os}) y enlazado est\'atico (\texttt{LDFLAGS="-static"}): BusyBox~1.37.0, Dropbear~2024.86 (\texttt{dropbearmulti}), \texttt{ncursesw}~6.5, Zsh~5.9 y Nano~8.3 (Tabla~\ref{tab:musl_components}). Los crates centrales del espacio de trabajo Rust (\texttt{wos-hw}, \texttt{wos-pkg}, \texttt{wos-cli}, \texttt{wos-init}, \texttt{wos-browser} y \texttt{wos-tui}) se prueban y compilan para \texttt{x86\_64-unknown-linux-musl}, junto con utilidades CLI/TUI est\'aticas \texttt{musl} (\texttt{zellij}~0.46.2, \texttt{bat}~0.27.0, \texttt{ripgrep}~14.1.1, \texttt{fd}~10.5.2, \texttt{zoxide}~0.11.0, \texttt{bottom}~0.16.1, \texttt{dust}~1.2.8, \texttt{xh}~0.26.3, \texttt{eza}~0.23.5, \texttt{broot}, \texttt{jaq}~3.2.0 y \texttt{gping}~1.21.0) antes de copiar \texttt{/rootfs} a \texttt{FROM scratch}.
+
+\begin{table}[t]
+\centering
+\caption{Componentes Est\'aticos \texttt{musl} Compilados desde Fuente en \texttt{Dockerfile.lite}.}
+\label{tab:musl_components}
+{\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lll}
+\toprule
+\textbf{Componente} & \textbf{Versi\'on} & \textbf{Toolchain / Banderas} \\
+\midrule
+BusyBox & 1.37.0 & \texttt{CC=musl-gcc}, \texttt{EXTRA\_CFLAGS="-Os"} \\
+Dropbear & 2024.86 & \texttt{CC=musl-gcc}, \texttt{CFLAGS="-Os"}, \texttt{--disable-zlib} \\
+\texttt{ncursesw} & 6.5 & \texttt{CC=musl-gcc}, \texttt{CFLAGS="-Os"} \\
+Zsh & 5.9 & \texttt{CC=musl-gcc}, \texttt{LDFLAGS="-static"} \\
+Nano & 8.3 & \texttt{CC=musl-gcc}, \texttt{LDFLAGS="-static"} \\
+Crates \texttt{wOS} & 0.1.0 & \texttt{cargo build --release --target ...musl} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+En contraste, \texttt{Dockerfile.python} compila Python~3.15.3 directamente desde el c\'odigo oficial de \texttt{python.org} (\texttt{Python-3.15.3.tar.xz}) mediante \texttt{./configure --prefix=/usr/local --enable-shared --with-ensurepip=install} y \texttt{make -j"\$(nproc)"} junto a BusyBox, Zsh y Dropbear enlazados con \texttt{glibc} (\texttt{dropbear}, \texttt{dbclient}, \texttt{dropbearkey}, \texttt{scp}). Habilitar \texttt{--enable-shared} genera \texttt{libpython3.15.so} bajo \texttt{/usr/local/lib}, lo que explica tanto el incremento de $76{,}12\,\text{MB}$ desde \texttt{v0.1.0-lite} ($172{,}32\,\text{MB}$) hasta \texttt{v0.1.0-python3.15} ($248{,}44\,\text{MB}$) como la necesidad de \texttt{LD\_LIBRARY\_PATH="/usr/local/lib"} en la etapa constructora.
+
+\section{Configuraci\'on Experimental}
+Todas las mediciones se recolectaron en un anfitri\'on \texttt{x86\_64} con n\'ucleo Linux \texttt{7.0.0-42-generic} (\texttt{glibc 2.39}), \texttt{rustc 1.88.0} y \texttt{Docker 29.1.3} sobre las im\'agenes OCI construidas localmente (\texttt{wisrovi/wos:v0.1.0-lite}, \texttt{v0.1.0-python3.15}, \texttt{v0.1.0-desktop} y \texttt{alpine:3.21}) y binarios Cargo en modo release en el commit git \texttt{03489b3}. Los tama\~nos e \'indices de capas se consultaron con \texttt{docker image inspect}; el enlazado ELF se verific\'o con \texttt{file -b}; y la latencia de arranque en fr\'io se midi\'o en $N=30$ ejecuciones secuenciales de \texttt{docker run --rm} mediante \texttt{time.perf\_counter()}. Las salidas brutas se archivan en \texttt{evidencias/bench\_paper\_d5.json}.
+
+\section{Resultados Emp\'iricos}
+\subsection{Huellas de Imagen y Densidad de Capas}
+La Tabla~\ref{tab:images} y la Fig.~\ref{fig:footprints} resumen los tama\~nos exactos en bytes y el n\'umero de capas de las tres ediciones de \texttt{wOS} frente a \texttt{alpine:3.21}. Cada imagen \texttt{wOS} compila exactamente en 2 capas OCI sobre \texttt{amd64}.
+
+\begin{table}[t]
+\centering
+\caption{Huellas de Imagen OCI y N\'umero de Capas (\texttt{amd64}).}
+\label{tab:images}
+{\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Etiqueta de Imagen} & \textbf{Tama\~no (Bytes)} & \textbf{Tama\~no (MB)} & \textbf{Capas} \\
+\midrule
+\texttt{alpine:3.21} & 7.794.615 & 7,43 & 1 \\
+\texttt{wisrovi/wos:v0.1.0-lite} & 180.695.562 & 172,32 & 2 \\
+\texttt{wisrovi/wos:v0.1.0-python3.15} & 260.508.222 & 248,44 & 2 \\
+\texttt{wisrovi/wos:v0.1.0-desktop} & 893.952.095 & 852,54 & 2 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{figures/fig1_image_footprints.pdf}
+  \caption{Comparaci\'on de huella de imagen OCI entre \texttt{alpine:3.21} y las tres ediciones \texttt{FROM scratch} de \texttt{wOS}.}
+  \label{fig:footprints}
+\end{figure}
+
+\subsection{Tama\~no de Binarios Nativos Rust en Modo Release}
+La Tabla~\ref{tab:bins} y la Fig.~\ref{fig:bins} reportan los tama\~nos ELF exactos en modo release de los seis ejecutables Rust en \texttt{wOS/target/release/}. Todos los binarios release del anfitri\'on compilan como ejecutables ELF 64-bit LSB PIE (\texttt{x86-64}, \texttt{SYSV}, enlazados din\'amicamente mediante \texttt{/lib64/ld-linux-x86-64.so.2} para \texttt{GNU/Linux 3.2.0}, sin depurar en el anfitri\'on), abarcando desde $551{,}5\,\text{KB}$ (\texttt{wos-browser}) hasta $1.888{,}6\,\text{KB}$ (\texttt{wos-desktop}). Dentro de las sondas de contenedor \texttt{lite} y \texttt{python}, la salida \texttt{sh: ldd: not found} confirma que no se incluye ninguna herramienta de inspecci\'on de enlazador din\'amico en el rootfs de ejecuci\'on.
+
+\begin{table}[t]
+\centering
+\caption{Tama\~no de Binarios ELF Release en Anfitri\'on (\texttt{wOS/target/release/}).}
+\label{tab:bins}
+{\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Binario} & \textbf{Tama\~no (Bytes)} & \textbf{Tama\~no (KB)} & \textbf{BuildID[sha1] (Prefijo)} \\
+\midrule
+\texttt{wos-browser} & 564.784 & 551,5 & \texttt{4ab3f904117f} \\
+\texttt{wos-init} & 724.672 & 707,7 & \texttt{1ae2cb900cc3} \\
+\texttt{wos-pkg} & 727.272 & 710,2 & \texttt{6773850bb2a7} \\
+\texttt{wos-cli} & 841.816 & 822,1 & \texttt{1288e9dab9e7} \\
+\texttt{wos-tui} & 1.384.336 & 1.351,9 & \texttt{c6c5215a436c} \\
+\texttt{wos-desktop} & 1.933.936 & 1.888,6 & \texttt{20df8b75126c} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{figures/fig3_rust_binaries.pdf}
+  \caption{Huellas de binarios compilados en modo release para los seis crates principales de \texttt{wOS}.}
+  \label{fig:bins}
+\end{figure}
+
+\subsection{Paridad de Arranque en Fr\'io (\texorpdfstring{$N=30$}{N=30})}
+La Tabla~\ref{tab:cold_boot} y la Fig.~\ref{fig:cold_boot} comparan la latencia de arranque en fr\'io sobre $N=30$ ejecuciones. A pesar de ejecutar el descubrimiento de hardware de \texttt{wos-init} como PID~1 (\texttt{18 active drivers, 1 GPUs, 0 serial, 2 audio}) en cada arranque, \texttt{v0.1.0-lite} ($279{,}366\,\text{ms}$ p50, $324{,}999\,\text{ms}$ p95) y \texttt{v0.1.0-python3.15} ($279{,}548\,\text{ms}$ p50, $327{,}997\,\text{ms}$ p95) igualan a \texttt{alpine:3.21} ($275{,}139\,\text{ms}$ p50, $305{,}735\,\text{ms}$ p95) dentro de un margen del $1{,}6\%$ en la mediana.
+
+\begin{table}[t]
+\centering
+\caption{Latencia de Arranque en Fr\'io de Contenedores ($N=30$, ms).}
+\label{tab:cold_boot}
+{\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Contenedor} & \textbf{M\'in} & \textbf{Media} & \textbf{Desv.} & \textbf{p50} & \textbf{p99} \\
+\midrule
+\texttt{alpine:3.21} & 249,988 & 278,321 & 18,803 & 275,139 & 330,545 \\
+\texttt{wos-lite} & 248,786 & 285,827 & 21,968 & 279,366 & 328,284 \\
+\texttt{wos-python3.15} & 252,584 & 286,009 & 31,247 & 279,548 & 418,976 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{figures/fig2_cold_boot_tails.pdf}
+  \caption{Latencia de cola en arranque en fr\'io (p50, p95, p99) entre \texttt{alpine:3.21}, \texttt{wos-lite} y \texttt{wos-python3.15} ($N=30$).}
+  \label{fig:cold_boot}
+\end{figure}
+
+\subsection{Verificaci\'on del Rootfs en Ejecuci\'on y Sondas}
+El Listado~\ref{lst:probes} reproduce las salidas exactas de las sondas de contenedor capturadas en \texttt{evidencias/bench\_paper\_d5.json}. Al arrancar, \texttt{wos-init} se ejecuta como PID~1 en \texttt{x86\_64}, enumera 18 controladores activos (1 GPU, 0 serie, 2 audio) y escribe \texttt{/run/wos/hardware.json}. En \texttt{v0.1.0-lite}, el rootfs incluye 116 binarios de espacio de usuario, mientras que \texttt{v0.1.0-python3.15} expone \texttt{Python 3.15.3}; ambos devuelven \texttt{sh: ldd: not found}, verificando que las utilidades de compilaci\'on quedan excluidas de las capas finales \texttt{FROM scratch}.
+
+\begin{lstlisting}[caption={Salidas capturadas de sondas de contenedor para \texttt{lite} y \texttt{python} (\texttt{evidencias/bench\_paper\_d5.json}).},label={lst:probes}]
+# wisrovi/wos:v0.1.0-lite
+[wos-init] booting wOS v0.1.0 (PID=1, arch=x86_64)
+[wos-init] hardware snapshot written to /run/wos/hardware.json (18 active drivers, 1 GPUs, 0 serial, 2 audio)
+116
+sh: ldd: not found
+# wisrovi/wos:v0.1.0-python3.15
+[wos-init] booting wOS v0.1.0 (PID=1, arch=x86_64)
+[wos-init] hardware snapshot written to /run/wos/hardware.json (18 active drivers, 1 GPUs, 0 serial, 2 audio)
+Python 3.15.3
+sh: ldd: not found
+\end{lstlisting}
+
+\section{Discusi\'on y Amenazas a la Validez}
+La estrategia \texttt{FROM scratch} en 2 capas demuestra que distribuir 116 binarios en \texttt{v0.1.0-lite} o una pila completa de Python 3.15.3 en \texttt{v0.1.0-python3.15} a\~nade una sobrecarga de arranque despreciable ($\approx 4{,}2\,\text{ms}$ de mediana) frente a un rootfs m\'inimo de Alpine de $7{,}43\,\text{MB}$. En los $N=30$ arranques en fr\'io, \texttt{wos-lite} presenta incluso un p99 ligeramente menor ($328{,}284\,\text{ms}$) que \texttt{alpine:3.21} ($330{,}545\,\text{ms}$), mientras que \texttt{wos-python3.15} muestra una cola p99/m\'axima superior ($418{,}976\,\text{ms}$) coherente con su mayor rootfs de $248{,}44\,\text{MB}$ y sus bibliotecas compartidas de Python.
+
+\textbf{Validez Interna:} Las mediciones secuenciales con \texttt{docker run --rm} incluyen por igual la sobrecarga de despacho del socket del demonio Docker en todas las im\'agenes. \textbf{Validez Externa:} Todas las pruebas se ejecutaron sobre Linux \texttt{amd64}; las huellas en compilaci\'on cruzada \texttt{arm64} pueden variar ligeramente. \textbf{Validez de Constructo:} Las sondas de arranque en fr\'io ejecutaron \texttt{sh -c true} para aislar la inicializaci\'on PID~1 y el montaje del rootfs en lugar del arranque gr\'afico completo.
+
+\section{Conclusi\'on}
+Este art\'iculo ha documentado los pipelines reproducibles multietapa \texttt{FROM scratch} de \texttt{wOS}. La inspecci\'on emp\'irica confirma im\'agenes OCI compactas de 2 capas ($172{,}32\,\text{MB}$ Lite, $248{,}44\,\text{MB}$ Python 3.15, $852{,}54\,\text{MB}$ Desktop), binarios Rust reducidos ($551{,}5\text{--}1.888{,}6\,\text{KB}$) y paridad de arranque en fr\'io de $279{,}366\,\text{ms}$ de mediana frente a \texttt{alpine:3.21}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

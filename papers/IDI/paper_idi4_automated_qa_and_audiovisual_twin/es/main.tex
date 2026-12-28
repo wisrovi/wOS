@@ -1,0 +1,253 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!5},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  xleftmargin=1.5em
+}
+
+\renewcommand{\arraystretch}{1.25}
+
+\title{Verificación Continua Multiedición y Generación Reproducible de Gemelos Audiovisuales para Sistemas Operativos Desde Cero}
+
+\author{
+  \IEEEauthorblockN{William Steve Rodriguez Villamizar}
+  \IEEEauthorblockA{
+    wisrovi-suit\\
+    Badajoz, Extremadura, España\\
+    \texttt{wisrovi.rodriguez@gmail.com}
+  }
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Validar un sistema operativo multiedición construido \texttt{FROM scratch} exige comprobar tanto los invariantes de bajo nivel en Rust como los flujos de trabajo de terminal y escritorio orientados al usuario, generando al mismo tiempo evidencias de demostración reproducibles sin grabación manual de pantalla. Este artículo presenta y evalúa el flujo automatizado de aseguramiento de la calidad (QA) y gemelo audiovisual de \texttt{wOS}, combinando pruebas unitarias del espacio de trabajo en Rust (\texttt{cargo test}), verificación con \texttt{pytest} dentro de contenedores (\texttt{verify\_wos.sh}) y síntesis determinista de vídeo sin interfaz gráfica (\texttt{produce\_15\_videos.py}). A lo largo de $N=30$ iteraciones medidas en el commit \texttt{03489b3}, las pruebas del espacio de trabajo Rust completan su ejecución en $219{,}559\,\text{ms}$ de mediana ($244{,}859\,\text{ms}$ p95), y la suite \texttt{pytest} de 15 pruebas en contenedor (\texttt{13 passed, 2 skipped} en \texttt{v0.1.0-python3.15}) se ejecuta en $1\,818{,}695\,\text{ms}$ de mediana mediante \texttt{docker exec}. Simultáneamente, la auditoría con \texttt{ffprobe} del corpus generado en \texttt{wOS/media/} verifica 26 artefactos MP4 reales en \texttt{h264} que totalizan $87{,}11\,\text{MB}$ y $5\,784{,}1\,\text{s}$ ($96{,}4\,\text{min}$) en resoluciones \texttt{1280x720} y \texttt{1440x900}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Verificación Continua, Gemelo Audiovisual, Pytest, Cargo Test, QA sin Interfaz Gráfica, FFmpeg, wOS.
+\end{IEEEkeywords}
+
+\section{Introducción}
+Las distribuciones tradicionales de sistemas operativos separan las pruebas unitarias de las demostraciones de aceptación de usuario: la integración continua (CI) automatizada comprueba APIs sin interfaz gráfica, mientras que los vídeos de lanzamiento se graban manualmente en sesiones GUI que quedan obsoletas rápidamente~\cite{fowler2006continuous}. Para un sistema operativo \texttt{FROM scratch} en rápida evolución como \texttt{wOS}~\cite{wos_repo_2026}, la captura manual de demostraciones no es reproducible ni escala entre las ediciones Lite, Python 3.15 y Desktop.
+
+\texttt{wOS} unifica la verificación funcional y la síntesis de demostraciones en una única base de código: \texttt{cargo test --workspace} valida los crates de Rust~\cite{matsakis2014rust}, \texttt{scripts/verify\_wos.sh} (16 líneas) ejecuta \texttt{pytest} dentro de contenedores OCI activos~\cite{merkel2014docker}, y \texttt{scripts/produce\_15\_videos.py} (499 líneas, $18\,583\,\text{bytes}$) sintetiza gemelos audiovisuales deterministas de terminal (\texttt{pyte}) y escritorio-navegador codificados con \texttt{h264}~\cite{ffmpeg2024}.
+
+\subsection{Justificación de la Línea: Investigación, Desarrollo e Innovación (I+D+i)}
+Este trabajo se enmarca en \textbf{Investigación, Desarrollo e Innovación (I+D+i)} porque introduce una metodología transferible de \emph{Gemelo Audiovisual Reproducible} para sistemas operativos: acoplando la captura determinista de máquinas de estados de terminal y DOM (\texttt{pyte} + navegador sin cabecera + diálogo TTS) directamente a la verificación de QA en contenedores. Más allá de los scripts de ingeniería (D) y la caracterización de latencia del arnés de pruebas con $N=30$ (I+D), cierra la brecha entre las aserciones automatizadas de CI y los artefactos multimedia verificables de lanzamiento.
+
+\section{Trabajo Relacionado y Comparativa con el Estado del Arte}
+Fowler y Foemmel~\cite{fowler2006continuous} establecieron los flujos automatizados de compilación y prueba, y Merkel~\cite{merkel2014docker} habilitó entornos de prueba reproducibles basados en contenedores. Los sistemas de CI estándar solo emiten registros de texto; \texttt{wOS} extiende la CI hacia gemelos de vídeo sincronizados en \texttt{h264} (Tabla~\ref{tab:sota}).
+
+\begin{table}[htbp]
+\centering
+\caption{Comparativa de Flujos de Verificación y Evidencia de SO.}
+\label{tab:sota}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+\textbf{Flujo} & \textbf{Rust + Pytest} & \textbf{Consciente de Edición} & \textbf{Gemelo de Vídeo} \\
+\midrule
+Captura Manual & Externa & Manual & No reproducible \\
+Logs de CI Estándar & Solo texto & Imagen única & Ninguno \\
+\texttt{wOS} QA + Gemelo & Unificado ($N=30$) & \texttt{skip} / \texttt{pass} & 26 MP4 \texttt{h264} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Arquitectura de QA y Gemelo Audiovisual}
+La capa de verificación abarca dos niveles de prueba complementarios diseñados para aislar los invariantes de compilación en el anfitrión del comportamiento en tiempo de ejecución dentro del contenedor:
+\begin{enumerate}
+  \item \textbf{Espacio de Trabajo Rust en Anfitrión (\texttt{cargo test}):} Valida los crates principales de Rust en el anfitrión de compilación sin sobrecarga de despacho de contenedores.
+  \item \textbf{Suite Python/PyO3 en Contenedor (\texttt{verify\_wos.sh}):} Ejecuta 15 pruebas distribuidas en tres módulos: \texttt{test\_wos\_runtime.py} (5 pruebas de ejecución), \texttt{test\_security\_and\_functional.py} (8 pruebas funcionales y de seguridad) y \texttt{test\_desktop\_gui.py} (2 pruebas de interfaz gráfica, omitidas limpiamente en \texttt{python3.15} sin escritorio).
+\end{enumerate}
+
+Complementariamente, \texttt{produce\_15\_videos.py} renderiza escenas SSH/terminal mediante \texttt{pyte} y escenas de escritorio mediante automatización de navegador sin cabecera en gemelos MP4 \texttt{h264} archivados bajo \texttt{wOS/media/}. Para caracterizar tanto la capacidad de respuesta de la verificación como la eficiencia de almacenamiento, medimos la distribución de latencia de ejecución $\{L_1, \dots, L_N\}$ a lo largo de $N=30$ ejecuciones mediante la mediana ($p_{50}$), cola ($p_{95}, p_{99}$) y dispersión ($\sigma$), auditando cada artefacto sintetizado $i \in \{1, \dots, 26\}$ por su tamaño en contenedor $S_i$ (MB), duración $D_i$ (s) y resolución $(W_i, H_i)$:
+\begin{equation}
+S_{\text{total}} = \sum_{i=1}^{26} S_i, \qquad D_{\text{total}} = \sum_{i=1}^{26} D_i.
+\label{eq:corpus}
+\end{equation}
+
+\section{Configuración Experimental}
+Todas las pruebas comparativas de QA se ejecutaron en el commit git \texttt{03489b3} durante $N=30$ iteraciones por suite: \texttt{cargo test --workspace --quiet} en el anfitrión y \texttt{docker exec pytest -q} dentro de un contenedor activo \texttt{wisrovi/wos:v0.1.0-python3.15}. Los 26 artefactos MP4 de \texttt{wOS/media/} fueron auditados con \texttt{ffprobe}. La Tabla~\ref{tab:env} resume el entorno exacto registrado en \texttt{evidencias/environment.json} y \texttt{evidencias/bench\_paper\_idi4.json}.
+
+\begin{table}[htbp]
+\centering
+\caption{Entorno de Pruebas Medido e Inventario de Scripts.}
+\label{tab:env}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ll}
+\toprule
+\textbf{Parámetro} & \textbf{Valor Medido} \\
+\midrule
+SO Anfitrión / Kernel & Linux \texttt{7.0.0-42-generic} (\texttt{x86\_64}, \texttt{glibc 2.39}) \\
+Python / Docker & Python \texttt{3.13.5} / Docker \texttt{29.1.3} \\
+Imagen Objetivo / Commit & \texttt{wisrovi/wos:v0.1.0-python3.15} / \texttt{03489b3} \\
+Iteraciones / Ejecutor & $N=30$ por suite / \texttt{verify\_wos.sh} (16 líneas) \\
+Generador de Gemelos & \texttt{produce\_15\_videos.py} (499 líneas, $18\,583\,\text{B}$) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Resultados Empíricos}
+\subsection{Latencia de Ejecución de QA Automatizado (\texorpdfstring{$N=30$}{N=30})}
+La Tabla~\ref{tab:qa} y la Fig.~\ref{fig:qa} presentan las distribuciones de ejecución medidas ($N=30$) en los cinco objetivos evaluados. La ejecución de \texttt{cargo test} en el anfitrión finaliza en $219{,}559\,\text{ms}$ de mediana ($\sigma = 14{,}917\,\text{ms}$, $248{,}329\,\text{ms}$ p99), mientras que la suite completa \texttt{pytest} de 15 pruebas en contenedor (\texttt{13 passed, 2 skipped} en $0{,}75\,\text{s}$ de tiempo interno de prueba) finaliza en $1\,818{,}695\,\text{ms}$ de mediana ($\sigma = 80{,}063\,\text{ms}$, $2\,030{,}728\,\text{ms}$ p99) incluyendo el despacho de \texttt{docker exec}.
+
+\begin{table}[htbp]
+\centering
+\caption{Latencia Medida de las Suites de QA ($N=30$, ms).}
+\label{tab:qa}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{Suite} & \textbf{Resultado} & \textbf{Mín} & \textbf{Media} & \textbf{Desv.} & \textbf{p50} & \textbf{p95} & \textbf{p99} \\
+\midrule
+\texttt{cargo test} & Pass & 199{,}998 & 219{,}687 & 14{,}917 & 219{,}559 & 244{,}859 & 248{,}329 \\
+\texttt{test\_wos\_runtime} & 5 passed & 1\,054{,}593 & 1\,144{,}360 & 88{,}058 & 1\,130{,}650 & 1\,192{,}235 & 1\,572{,}865 \\
+\texttt{test\_desktop\_gui} & 2 skipped & 1\,154{,}267 & 1\,209{,}552 & 38{,}975 & 1\,202{,}877 & 1\,274{,}712 & 1\,286{,}932 \\
+\texttt{test\_security\_func} & 8 passed & 1\,615{,}649 & 1\,749{,}207 & 95{,}554 & 1\,734{,}500 & 1\,956{,}557 & 2\,049{,}791 \\
+\texttt{pytest} (full) & 13 pass, 2 skip & 1\,733{,}269 & 1\,845{,}852 & 80{,}063 & 1\,818{,}695 & 2\,004{,}761 & 2\,030{,}728 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{figures/fig1_qa_latency.pdf}
+  \caption{Latencia mediana (p50) y p95 en pruebas del espacio de trabajo Rust y suites \texttt{pytest} en contenedor ($N=30$).}
+  \label{fig:qa}
+\end{figure}
+
+La comparación entre la latencia de reloj de pared extremo a extremo de \texttt{docker exec} y el tiempo interno de ejecución de \texttt{pytest} reportado dentro del contenedor cuantifica la sobrecarga de despacho del contenedor. En concreto, \texttt{test\_wos\_runtime.py} registra $0{,}03\,\text{s}$ de ejecución interna frente a $1\,130{,}650\,\text{ms}$ de mediana de reloj de pared ($\approx 1\,100{,}65\,\text{ms}$ de sobrecarga); \texttt{test\_desktop\_gui.py} registra $0{,}14\,\text{s}$ de omisión interna frente a $1\,202{,}877\,\text{ms}$ de mediana ($\approx 1\,062{,}88\,\text{ms}$ de sobrecarga); \texttt{test\_security\_and\_functional.py} registra $0{,}60\,\text{s}$ de ejecución interna frente a $1\,734{,}500\,\text{ms}$ de mediana ($\approx 1\,134{,}50\,\text{ms}$ de sobrecarga); y la suite completa de 15 pruebas registra $0{,}75\,\text{s}$ internos frente a $1\,818{,}695\,\text{ms}$ de mediana ($\approx 1\,068{,}70\,\text{ms}$ de sobrecarga). Así, amortizar las 15 pruebas en una única invocación de \texttt{docker exec} ahorra $\approx 2{,}2\,\text{s}$ por ciclo de CI frente a invocar los tres módulos por separado. A lo largo de las $N=30$ ejecuciones, \texttt{cargo test} en el anfitrión muestra un rango estrecho mínimo--máximo de $199{,}998\,\text{ms}$ a $248{,}329\,\text{ms}$ (razón $1{,}24\times$), mientras que la suite \texttt{pytest} completa abarca de $1\,733{,}269\,\text{ms}$ a $2\,030{,}728\,\text{ms}$ ($1{,}17\times$), y \texttt{test\_wos\_runtime.py} abarca de $1\,054{,}593\,\text{ms}$ a $1\,572{,}865\,\text{ms}$ ($1{,}49\times$) debido a un único valor atípico en p99.
+
+\subsection{Auditoría del Corpus de Gemelos Audiovisuales (26 MP4 Reales)}
+La inspección con \texttt{ffprobe} confirma 26 archivos MP4 \texttt{h264} válidos en \texttt{wOS/media/} que totalizan $87{,}11\,\text{MB}$ y $5\,784{,}1\,\text{s}$ ($96{,}4\,\text{min}$), divididos entre explicaciones de Lite/Server/Desktop en \texttt{1280x720} y recorridos de Manifiesto, Demos de Aplicaciones y Promo Narrada en \texttt{1440x900} (Tabla~\ref{tab:mp4}, Fig.~\ref{fig:dur} y Fig.~\ref{fig:scatter}).
+
+\begin{table}[htbp]
+\centering
+\caption{Desglose por Serie del Corpus MP4 \texttt{h264} Auditado (26 Artefactos).}
+\label{tab:mp4}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrrrrr}
+\toprule
+\textbf{Serie} & \textbf{Resolución} & \textbf{Archivos} & \textbf{Total MB} & \textbf{Media MB} & \textbf{Total s} & \textbf{Media s} \\
+\midrule
+Serie Lite & \texttt{1280x720} & 5 & 27{,}845 & 5{,}569 & 1\,614{,}69 & 322{,}94 \\
+Serie Server & \texttt{1280x720} & 5 & 21{,}987 & 4{,}397 & 1\,627{,}31 & 325{,}46 \\
+Serie Desktop & \texttt{1280x720} & 5 & 18{,}717 & 3{,}743 & 1\,686{,}24 & 337{,}25 \\
+Serie Manifiesto & \texttt{1440x900} & 5 & 13{,}958 & 2{,}792 & 649{,}74 & 129{,}95 \\
+Demos de Apps & \texttt{1440x900} & 5 & 3{,}269 & 0{,}654 & 154{,}92 & 30{,}98 \\
+Promo Narrada & \texttt{1440x900} & 1 & 1{,}331 & 1{,}331 & 51{,}20 & 51{,}20 \\
+\midrule
+\textbf{Total} & \textbf{Todos (\texttt{h264})} & \textbf{26} & \textbf{87{,}107} & \textbf{3{,}350} & \textbf{5\,784{,}10} & \textbf{222{,}47} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Para ofrecer una trazabilidad completa del corpus multimedia sintetizado, la Tabla~\ref{tab:mp4_all} enumera cada artefacto MP4 \texttt{h264} verificado por \texttt{ffprobe} en \texttt{evidencias/bench\_paper\_idi4.json}, ordenado por nombre de archivo.
+
+\begin{table}[htbp]
+\centering
+\caption{Inventario Completo con \texttt{ffprobe} de los 26 Artefactos MP4 de \texttt{wOS}.}
+\label{tab:mp4_all}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrr}
+\toprule
+\textbf{Nombre del Artefacto} & \textbf{Res.} & \textbf{Tamaño (MB)} & \textbf{Dur. (s)} \\
+\midrule
+\texttt{01\_Lite\_Arquitectura\_Musl\_92MB.mp4} & \texttt{1280x720} & 6{,}216 & 337{,}25 \\
+\texttt{01\_wOS\_Manifiesto\_Desde\_Cero.mp4} & \texttt{1440x900} & 3{,}025 & 138{,}65 \\
+\texttt{02\_Lite\_Ubuntu\_Con\_Vitaminas.mp4} & \texttt{1280x720} & 5{,}123 & 319{,}01 \\
+\texttt{02\_wOS\_Drivers\_Hardware\_Real.mp4} & \texttt{1440x900} & 2{,}905 & 131{,}96 \\
+\texttt{03\_Lite\_wos\_tui\_y\_Herramientas.mp4} & \texttt{1280x720} & 5{,}410 & 328{,}82 \\
+\texttt{03\_wOS\_Agentes\_MCP\_y\_Suite\_Wisrovi.mp4} & \texttt{1440x900} & 2{,}789 & 129{,}05 \\
+\texttt{04\_Lite\_Dialogo\_Sysadmin\_vs\_Arquitecta.mp4} & \texttt{1280x720} & 5{,}515 & 313{,}63 \\
+\texttt{04\_wOS\_Escritorio\_Moderno\_y\_Zsh.mp4} & \texttt{1440x900} & 2{,}610 & 125{,}04 \\
+\texttt{05\_Lite\_Dialogo\_De\_Cero\_a\_Produccion.mp4} & \texttt{1280x720} & 5{,}581 & 315{,}98 \\
+\texttt{05\_wOS\_Futuro\_BareMetal\_y\_Vision.mp4} & \texttt{1440x900} & 2{,}629 & 125{,}04 \\
+\texttt{06\_App\_wOS\_Browser\_wisrovi\_dev.mp4} & \texttt{1440x900} & 0{,}781 & 35{,}84 \\
+\texttt{06\_Server\_Lite\_Mas\_Python315.mp4} & \texttt{1280x720} & 4{,}637 & 337{,}58 \\
+\texttt{07\_App\_wOS\_Pkg\_wpokemon\_kids.mp4} & \texttt{1440x900} & 0{,}631 & 29{,}71 \\
+\texttt{07\_Server\_PyO3\_Hardware\_y\_MCP.mp4} & \texttt{1280x720} & 4{,}332 & 335{,}38 \\
+\texttt{08\_App\_wOS\_Navigator.mp4} & \texttt{1440x900} & 0{,}616 & 30{,}29 \\
+\texttt{08\_Server\_wprotect\_IA\_Segura.mp4} & \texttt{1280x720} & 4{,}162 & 324{,}74 \\
+\texttt{09\_App\_Terminal\_Zsh\_Jonatan.mp4} & \texttt{1440x900} & 0{,}663 & 31{,}04 \\
+\texttt{09\_Server\_Dialogo\_MLOps\_y\_Edge.mp4} & \texttt{1280x720} & 4{,}341 & 316{,}70 \\
+\texttt{10\_App\_Calculadora\_y\_Notas.mp4} & \texttt{1440x900} & 0{,}578 & 28{,}04 \\
+\texttt{10\_Server\_Dialogo\_QA\_y\_Productividad.mp4} & \texttt{1280x720} & 4{,}515 & 312{,}91 \\
+\texttt{11\_Desktop\_Universo\_Binario\_y\_Start.mp4} & \texttt{1280x720} & 3{,}630 & 335{,}50 \\
+\texttt{12\_Desktop\_Dolphin\_y\_Terminator.mp4} & \texttt{1280x720} & 3{,}712 & 331{,}63 \\
+\texttt{13\_Desktop\_Brave\_Store\_y\_Productividad.mp4} & \texttt{1280x720} & 3{,}661 & 335{,}74 \\
+\texttt{14\_Desktop\_Dialogo\_Experiencia\_Usuario.mp4} & \texttt{1280x720} & 3{,}696 & 334{,}27 \\
+\texttt{15\_Desktop\_Dialogo\_Futuro\_Agentes\_IA.mp4} & \texttt{1280x720} & 4{,}018 & 349{,}10 \\
+\texttt{wOS\_promo\_narrado.mp4} & \texttt{1440x900} & 1{,}331 & 51{,}20 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Entre los 26 artefactos, los 15 vídeos de terminal y diálogo de escritorio en \texttt{1280x720} representan $68{,}549\,\text{MB}$ ($78{,}7$\% del almacenamiento del corpus) y $4\,928{,}24\,\text{s}$ ($85{,}2$\% del tiempo total de reproducción), con una media de $4{,}570\,\text{MB}$ y $328{,}55\,\text{s}$ por vídeo. En contraste, los 11 vídeos de manifiesto, demos de aplicaciones y promo en \texttt{1440x900} consumen $18{,}558\,\text{MB}$ en $855{,}86\,\text{s}$ ($1{,}687\,\text{MB}$ y $77{,}81\,\text{s}$ de media), requiriendo demos individuales como \texttt{10\_App\_Calculadora\_y\_Notas.mp4} únicamente $0{,}578\,\text{MB}$ para $28{,}04\,\text{s}$ de vídeo \texttt{h264}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{figures/fig2_video_durations.pdf}
+  \caption{Distribución de duraciones entre los vídeos gemelos audiovisuales \texttt{h264} en \texttt{1280x720} y \texttt{1440x900} (26 MP4).}
+  \label{fig:dur}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{figures/fig3_video_size_vs_dur.pdf}
+  \caption{Tamaño de archivo (MB) frente a duración (s) en los 26 artefactos MP4 generados de \texttt{wOS} ($87{,}11\,\text{MB}$ en total).}
+  \label{fig:scatter}
+\end{figure}
+
+\section{Discusión y Amenazas a la Validez}
+Ejecutar la suite completa de verificación Rust + Python/PyO3 en menos de $2{,}1\,\text{s}$ permite una retroalimentación ágil a nivel de commit, mientras que el gemelo audiovisual de 26 vídeos documenta cada edición del sistema operativo de forma determinista.
+\begin{itemize}
+  \item \textbf{Validez Interna:} Los tiempos de \texttt{docker exec} incluyen la sobrecarga de comunicación IPC cliente--demonio de Docker ($\approx 1{,}07\,\text{s}$ por invocación), como evidencia \texttt{test\_desktop\_gui.py} al tardar $1\,202{,}877\,\text{ms}$ de mediana de reloj de pared pese a omitir sus 2 pruebas en $0{,}14\,\text{s}$ dentro del contenedor.
+  \item \textbf{Validez Externa:} En \texttt{v0.1.0-python3.15}, las 2 pruebas de interfaz gráfica se omiten limpiamente porque \texttt{wos-desktop} se distribuye en \texttt{v0.1.0-desktop}; la ejecución contra la imagen Desktop ejercita dichas aserciones directamente.
+  \item \textbf{Validez de Constructo:} \texttt{ffprobe} verifica la codificación del contenedor (\texttt{h264}), la resolución (\texttt{1280x720} y \texttt{1440x900}), el tamaño en bytes y la duración de los 26 MP4, en lugar de una evaluación perceptual MOS audiovisual.
+\end{itemize}
+
+\subsection{Reproducibilidad y Procedencia de Artefactos}
+Todas las muestras brutas de latencia ($N=30$), los metadatos de \texttt{ffprobe} de los 26 archivos MP4 y los descriptores del entorno anfitrión se conservan en \texttt{evidencias/bench\_paper\_idi4.json} y \texttt{evidencias/environment.json} en el commit git \texttt{03489b3}. Las figuras de este manuscrito se generan directamente a partir de dichos registros JSON mediante \texttt{evidencias/generate\_figures\_idi4.py}, garantizando la trazabilidad numérica completa entre el estado del repositorio y cada estadística reportada.
+
+\subsection{Trabajo Futuro}
+Partiendo de la evaluación actual en \texttt{v0.1.0-python3.15}, se plantean tres extensiones concretas:
+\begin{enumerate}
+  \item \textbf{Cobertura GUI Multiedición:} Ejecutar el mismo arnés de $N=30$ iteraciones sobre \texttt{v0.1.0-desktop} para ejercitar directamente las dos aserciones de \texttt{test\_desktop\_gui.py} en lugar de omitirlas.
+  \item \textbf{Auditoría de Calidad Perceptual:} Complementar la verificación estructural con \texttt{ffprobe} mediante comprobaciones automatizadas de SSIM/VMAF por fotograma y sincronización de audio en los 26 gemelos MP4 \texttt{h264}.
+  \item \textbf{Sesiones Persistentes en Contenedor:} Sustituir las invocaciones individuales de \texttt{docker exec} por un socket persistente de ejecución de pruebas dentro del contenedor para eliminar la sobrecarga IPC cliente--demonio de $\approx 1{,}07\,\text{s}$.
+\end{enumerate}
+
+\section{Conclusión}
+Este artículo ha evaluado el flujo de verificación continua y gemelo audiovisual de \texttt{wOS}. Las pruebas comparativas reales con $N=30$ confirman una mediana de $219{,}559\,\text{ms}$ en las pruebas de Rust y de $1\,818{,}695\,\text{ms}$ en la ejecución de \texttt{pytest} en contenedor, junto con 26 gemelos MP4 \texttt{h264} verificados ($87{,}11\,\text{MB}$, $5\,784{,}1\,\text{s}$).
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

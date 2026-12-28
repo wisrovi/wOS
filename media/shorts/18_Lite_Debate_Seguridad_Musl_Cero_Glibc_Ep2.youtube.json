@@ -1,0 +1,28 @@
+{
+  "title": "Debate de Seguridad: 0 libc.so*, Dropbear Key-Only y SHA-256 en wO | Parte 2/2 #Shorts",
+  "series": "Debate de Seguridad: 0 libc.so*, D",
+  "episode": "Ep. 2/2",
+  "duration_s": 64.42,
+  "resolution": "1080x1920",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "Debate de Seguridad: 0 libc.so*, Dropbear Ke (Parte 2)"
+    },
+    {
+      "time": "00:22",
+      "title": "wos-hw Directo a /sys, /proc y /dev"
+    }
+  ],
+  "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+  "doi": "https://wos.wisrovi.dev",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -it wisrovi/wos:v0.1.0-lite\n\nPaper IEEE & DOI Zenodo: https://wos.wisrovi.dev\nSiguiente episodio: Siguiente serie en wos.wisrovi.dev",
+  "tags": [
+    "wOS",
+    "lite",
+    "Rust",
+    "Linux",
+    "Shorts"
+  ]
+}

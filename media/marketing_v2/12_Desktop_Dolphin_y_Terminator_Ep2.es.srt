@@ -1,0 +1,11 @@
+1
+00:00:02,000 --> 00:00:13,184
+En la parte uno vimos la base de Ingeniería de Archivos y Shell: wOS Navigator. Hoy vamos directo a Lectura de Configuración en /etc/wos con cat.
+
+2
+00:00:13,534 --> 00:00:33,070
+Ahora lanzamos cat /etc/os-release en el panel activo para confirmar la base del sistema y sus variables de entorno. Mientras tanto, en un panel dividido puedes vigilar /run/wos o editar parámetros en /etc/wos sin alternar ventanas.
+
+3
+00:00:33,420 --> 00:01:02,412
+Comprobamos los puntos de montaje con df -h. Al correr sobre una ISO de 415.66 MB, el sistema de archivos base mantiene una huella mínima y predecible frente a distribuciones pesadas, algo clave cuando despliegas contenedores con docker pull wisrovi/wos:v0.1.0-desktop o instancias baremetal generadas con baremetal/build_iso.sh y validadas con baremetal/test_qemu.sh.

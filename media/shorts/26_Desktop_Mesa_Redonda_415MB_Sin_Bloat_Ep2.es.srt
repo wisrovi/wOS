@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:10,712
+En la parte uno vimos la base de Mesa Redonda: Ingeniería de wos-desktop y 10 . Hoy vamos directo a Verificación CLI con wos fetch en Zsh.
+
+2
+00:00:11,062 --> 00:00:17,134
+Saltamos a wOS Terminal y lanzamos wos fetch. ¿Cómo procesa el shell las órdenes?
+
+3
+00:00:17,274 --> 00:00:24,210
+Abrimos wOS Navigator, modelada sobre KDE Dolphin. ¿Cómo evita accesos indebidos al filesystem?
+
+4
+00:00:24,560 --> 00:00:36,848
+El backend aplica canonicalización estricta de rutas confinando Navigator a /opt/wos, /etc/wos y /run/wos.

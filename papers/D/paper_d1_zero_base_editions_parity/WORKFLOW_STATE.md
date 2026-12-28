@@ -1,0 +1,5 @@
+PAPER_ID: paper_d1_zero_base_editions_parity
+TRACK: D
+STATUS: APPROVED
+ROUND: 1
+LAST_UPDATED: 2026-12-28

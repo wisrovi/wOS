@@ -1,0 +1,11 @@
+1
+00:00:02,000 --> 00:00:14,336
+En la parte uno vimos la base de wOS Lite v0.1.0: FROM scratch, musl-gcc y 92.. Hoy vamos directo a Dropbear 2024.86 Key-Only en :2224.
+
+2
+00:00:14,686 --> 00:00:39,598
+El acceso remoto por red lo atiende Dropbear 2024.86 escuchando en el puerto 2224. Fue compilado explícitamente con la macro DROPBEAR_SVR_PASSWORD_AUTH=0 en tiempo de construcción, lo que suprime del binario el código de autenticación por contraseña. El demonio únicamente acepta llaves públicas SSH autorizadas, bloqueando por diseño cualquier intento de acceso por fuerza bruta o diccionario.
+
+3
+00:00:39,948 --> 00:01:02,796
+Todo el plano de control propio está escrito en seis crates Rust compilados con opt-level=z y lto=fat para exprimir el tamaño del binario final: wos-init como PID 1, wos-hw para telemetría de kernel, wos-cli con los comandos wos fetch y wos help, wos-tui sobre ratatui 0.26.3 con cuatro pestañas, wos-pkg con verificación SHA-256 y wos-browser para consultas HTTP en consola.

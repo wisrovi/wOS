@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:19,952
+Vamos a llevar wOS Lite v0.1.0 de cero a producción paso a paso. Primero descargamos la imagen FROM scratch de 268 MB con docker pull wisrovi/wos:v0.1.0-lite y levantamos el entorno con docker compose -f docker-compose.lite.yml up -d.
+
+2
+00:00:20,302 --> 00:00:42,118
+Y si el despliegue va a hardware físico o máquina virtual, el mismo rootfs.cpio.gz de 75.40 MB más el kernel de ~17 MB conforma una ISO booteable de ~92.40 MB. Al arrancar desde cero sin capas previas, cada despliegue en laboratorio o nube parte exactamente del mismo estado verificado y reproducible.
+
+3
+00:00:42,468 --> 00:00:53,388
+Nos conectamos con ssh -p 2224 root@localhost. Dropbear 2024.86 responde al instante y wos-cli despliega el resumen inicial de wos fetch.
+
+4
+00:00:53,738 --> 00:01:17,834
+Verificamos que DROPBEAR_SVR_PASSWORD_AUTH=0 esté compilado en el demonio: cero contraseñas, acceso exclusivo por llave SSH y cero archivos libc.so* en todo el sistema. La ausencia de contraseñas desde compilación impide que un despliegue apresurado quede expuesto por credenciales débiles o configuraciones por defecto.

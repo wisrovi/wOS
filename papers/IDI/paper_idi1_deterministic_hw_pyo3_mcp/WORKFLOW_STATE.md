@@ -1,0 +1,5 @@
+PAPER_ID: paper_idi1_deterministic_hw_pyo3_mcp
+TRACK: IDI
+STATUS: APPROVED
+ROUND: 1
+LAST_UPDATED: 2026-12-28

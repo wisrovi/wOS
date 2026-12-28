@@ -1,0 +1,7 @@
+1
+00:00:02,000 --> 00:00:29,984
+En sistemas MLOps y plataformas IoT, depender de subprocesos como lspci, lsusb o ip addr y parsear su salida con expresiones regulares es lento y frágil ante cambios de formato. En wisrovi/wos:v0.1.0-python3.15 sobre SSH 2223 resolvemos esa brecha compilando crates/wos-sys con Rust, maturin y PyO3 directamente dentro de Python 3.15.3.
+
+2
+00:00:30,334 --> 00:01:09,814
+Al inspeccionar wos_sys observamos sus siete funciones nativas exportadas sin envoltorios intermedios: scan_hardware, get_gpus, get_active_drivers, get_readiness, get_audio_devices, get_serial_devices y get_network_interfaces. Todas leen estructuras reales de sysfs y procfs desde Rust en memoria compartida, con latencia de microsegundos y tipado seguro garantizado en compilación. Además, al correr sobre glibc con Python 3.15.3 y python315.zip, la importación inicial es instantánea.

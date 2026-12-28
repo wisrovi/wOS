@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:16,640
+Hoy debatimos por SSH 2223 cómo proteger código Python y pesos neuronales en producción usando wisrovi/wprotect sobre wisrovi/wos:v0.1.0-python3.15.
+
+2
+00:00:16,990 --> 00:00:25,270
+Subir archivos .py y pesos en claro a un servidor edge o nube compartida deja expuesta toda la propiedad intelectual al primer acceso de lectura.
+
+3
+00:00:25,620 --> 00:00:34,644
+Muchos equipos recurren a --onefile y terminan con binarios gigantes que duplican CPython en cada servicio y se descomprimen lento en /tmp.
+
+4
+00:00:34,994 --> 00:00:46,970
+wprotect compila con Nuitka --module generando extensiones nativas .so que comparten el único intérprete Python 3.15.3 compilado desde python.org y su python315.zip de 2.7 MB.

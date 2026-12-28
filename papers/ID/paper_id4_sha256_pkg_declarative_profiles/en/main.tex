@@ -1,0 +1,203 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{listings}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!6}
+}
+
+\raggedbottom
+
+\begin{document}
+
+\title{SHA-256 Verified Package Management and Declarative TOML Workload Profiles for Modular Linux Distributions}
+
+\author{\IEEEauthorblockN{William Steve Rodriguez Villamizar (wisrovi rodriguez)}
+\IEEEauthorblockA{\textit{AI Leader \& Solutions Architect, wisrovi-suit} (\url{https://github.com/wisrovi/w-cli})\\
+Badajoz, Extremadura, Spain \\
+wisrovi.rodriguez@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+Zero-base \texttt{FROM scratch} Linux distributions exclude \texttt{apt}, \texttt{dpkg}, and \texttt{apk} to minimize image size, leaving operators without on-demand software installation or workload-level hardware validation. We present the modular provisioning layer of \textbf{wOS}: a $710.2$\,KiB ($727{,}272$-byte) native Rust package manager (\texttt{wos-pkg}) that enforces FIPS~180-4 SHA-256 digest verification before committing binaries to \texttt{/opt/wos/apps} or \texttt{/usr/local/bin}, paired with declarative TOML workload profiles (\texttt{profiles/*.toml}) validated against live kernel telemetry. Across $N=30$ real measurements at commit \texttt{1159b3f}, \texttt{wos-pkg list} executes in $0.952$\,ms median latency, SHA-256 verification scales linearly from $1.579$\,ms (\texttt{wos-pkg}, $710.2$\,KiB) to $4.236$\,ms (\texttt{wos-desktop}, $1.84$\,MiB), and TOML hardware gates evaluate all five ecosystem profiles in $1$\,$\mu$s median latency inside \texttt{wOS Python~3.15}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Package Management, SHA-256, Rust, TOML Profiles, Hardware Gating, wOS
+\end{IEEEkeywords}
+
+\section{Introduction}
+Immutable \texttt{FROM scratch} containers~\cite{merkel2014docker} strip legacy package managers to eliminate distribution bloat and supply-chain drift. Yet developers and MLOps teams still require on-demand optional tools (such as \texttt{wpokemon-kids}, \texttt{wagents-toolkit}, \texttt{brave-full}, or \texttt{libreoffice-full}) and a reproducible mechanism to verify whether a host satisfies the GPU, audio, or IoT serial requirements of a workload before launching it.
+
+In \textbf{wOS}, \texttt{crates/wos-pkg} and \texttt{profiles/*.toml} bridge this gap without reintroducing \texttt{apt} or \texttt{dpkg}. Written in memory-safe Rust~\cite{matsakis2014rust,klabnik2023rust}, \texttt{wos-pkg} tracks installed state in \texttt{/var/lib/wos-pkg/installed.json} and requires cryptographic SHA-256~\cite{nist2015sha} verification on binary payloads~\cite{cappos2008pkg}, while \texttt{wos\_runtime/profiles.py} validates five TOML profiles against live \texttt{wos\_sys} telemetry.
+
+\textbf{Track Justification (I+D — Investigación y Desarrollo):} This paper qualifies as Research and Development (\textbf{I+D}) because it formulates and empirically evaluates a dual-layer integrity and capability-gating model for zero-base Linux distributions, quantifying linear SHA-256 verification scaling on real binaries and microsecond-level hardware contract gating inside isolated containers.
+
+We investigate three research questions:
+\begin{itemize}
+    \item \textbf{RQ1 (Catalog \& Digest Latency):} What is the $N=30$ latency of \texttt{wos-pkg list} and SHA-256 verification across real \textbf{wOS} release binaries ($710$\,KiB to $1.84$\,MiB)?
+    \item \textbf{RQ2 (Declarative Profile Gating):} How fast and accurately does \texttt{validate\_profile\_hardware} evaluate all five \texttt{profiles/*.toml} manifests inside a headless container without GPU/serial passthrough?
+    \item \textbf{RQ3 (Footprint \& Desktop Integration):} How does \texttt{wos-pkg} integrate with \textbf{wOS Store} (\texttt{:8899}) while maintaining a compact CLI binary?
+\end{itemize}
+
+\section{Related Work}
+Cappos et al.~\cite{cappos2008pkg} demonstrated that package managers lacking strict cryptographic verification expose hosts to replay and arbitrary-binary attacks. Traditional Linux managers (\texttt{apt}, \texttt{dnf}) embed large dependency resolvers and Python/C++ runtimes unsuitable for $75.40$\,MB static \texttt{musl} images. Moreover, SAT-based dependency resolution introduces non-deterministic state drift across edge nodes when upstream mirrors update mid-rollout. FIPS~180-4~\cite{nist2015sha} standardizes SHA-256 digests for integrity checks. \textbf{wos-pkg} pairs a minimal Rust binary with declarative TOML workload contracts rather than full SAT dependency graphs.
+
+\section{Proposed Architecture}
+\subsection{SHA-256 Package Lifecycle (\texttt{wos-pkg})}
+Each \texttt{PackageSpec} in \texttt{crates/wos-pkg} binds a package identifier to its expected SHA-256 digest. Before committing any downloaded artifact to \texttt{/opt/wos/apps} or \texttt{/usr/local/bin}, \texttt{wos-pkg} computes the digest and aborts on mismatch. State is persisted atomically in \texttt{/var/lib/wos-pkg/installed.json}, powering both the CLI and the visual \textbf{wOS Store} (\Cref{fig:store}). \Cref{tab:ondemand} summarizes the four built-in on-demand packages.
+
+\begin{table}[htbp]
+\centering
+\caption{On-Demand Packages Managed by \texttt{wos-pkg}}
+\label{tab:ondemand}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Package ID} & \textbf{Install Target} & \textbf{Verification / State} \\
+\midrule
+\texttt{wpokemon-kids} & \texttt{/opt/wos/apps} & SHA-256 + \texttt{installed.json} \\
+\texttt{wagents-toolkit} & \texttt{/usr/local/bin} & SHA-256 + \texttt{installed.json} \\
+\texttt{brave-full} & \texttt{/opt/wos/apps} & SHA-256 + \texttt{installed.json} \\
+\texttt{libreoffice-full} & \texttt{/opt/wos/apps} & SHA-256 + \texttt{installed.json} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{figures/fig3_pkg_store_live.pdf}
+\caption{Visual \textbf{wOS Store} (\texttt{wos-pkg}) frontend inside \textbf{wOS Desktop} (\texttt{:8899}).}
+\label{fig:store}
+\end{figure}
+
+\subsection{Declarative Workload Profiles (\texttt{profiles/*.toml})}
+\Cref{tab:profiles} lists the five official \textbf{wOS} TOML profiles evaluated by \texttt{wos\_runtime/profiles.py}:
+\begin{equation}
+\label{eq:gate}
+\small \text{Ready}(P, H) \iff \text{missing\_drivers}(P, H) = \emptyset \;\land\; \text{hw\_ok}(P, H)
+\end{equation}
+
+\begin{table}[htbp]
+\centering
+\caption{Official Declarative Workload Profiles in \texttt{profiles/*.toml}}
+\label{tab:profiles}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Profile} & \textbf{Domain} & \textbf{Hardware / Driver Gate} \\
+\midrule
+\texttt{suite-wisrovi} & 23 PyPI + FastMCP & Host network / Python 3.15 \\
+\texttt{neuralforge-mlops} & Vision / YOLO MLOps & NVIDIA GPU + CUDA driver \\
+\texttt{esp32-aura-iot} & ESP32-C6 / AURA IoT & USB UART (\texttt{cdc\_acm}/\texttt{cp210x}) \\
+\texttt{data-fabric} & Kafka/Redis/Postgres & Network interfaces up \\
+\texttt{process-audio} & Audio DSP / Mel & ALSA sound card driver \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{lstlisting}[caption={Real workload manifest \texttt{profiles/neuralforge-mlops.toml}.}]
+[project]
+name = "neuralforge-mlops"
+category = "mlops-gpu"
+[hardware]
+required_capabilities = ["mlops_gpu_ready"]
+preferred_drivers = ["nvidia", "nvidia-modeset"]
+[runtime]
+python_min = "3.15"
+packages = ["wyolo", "wcontainer", "wpipe", "wredis", "wpostgresql"]
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={Hardware capability gate in \texttt{python/wos\_runtime/profiles.py}.}]
+def validate_profile_hardware(profile: ProjectProfile, manifest: dict) -> dict:
+    readiness = manifest.get("readiness", {})
+    active_drivers = set(readiness.get("active_drivers", []))
+    missing_caps = [c for c in profile.required_capabilities if not readiness.get(c, False)]
+    matched = [d for d in profile.preferred_drivers if d in active_drivers]
+    return {"profile": profile.name, "ready": len(missing_caps) == 0,
+            "missing_capabilities": missing_caps, "matched_drivers": matched}
+\end{lstlisting}
+
+Operator workflows invoke \texttt{wos-pkg} either directly from SSH (\texttt{wos-pkg list}, \texttt{install}, \texttt{remove}) or through CSRF-protected endpoints in \texttt{wos-desktop} (\texttt{GET /api/packages}, \texttt{POST /api/packages/install}, and \texttt{POST /api/packages/remove}).
+
+\section{Experimental Setup}
+All measurements were collected via \texttt{evidencias/bench\_paper\_id4.py} on Linux \texttt{7.0.0-42-generic} (\texttt{x86\_64}), \texttt{rustc 1.88.0}, at \textbf{wOS} commit \texttt{1159b3f}. For \textbf{RQ1}, we executed $N=30$ runs of \texttt{wos-pkg list} ($727{,}272$-byte release binary) and $N=30$ SHA-256 verifications across four release executables: \texttt{wos-pkg} ($727{,}272$\,B), \texttt{wos-cli} ($841{,}816$\,B), \texttt{wos-tui} ($1{,}384{,}336$\,B), and \texttt{wos-desktop} ($1{,}933{,}936$\,B). For \textbf{RQ2}, we mounted \texttt{profiles/} into \texttt{wisrovi/wos:v0.1.0-python3.15} (with \texttt{/sys:ro} and without GPU or serial passthrough) and ran $N=30$ evaluations of \texttt{validate\_profile\_hardware} per profile.
+
+\section{Results and Discussion}
+\subsection{RQ1: Catalog Latency and SHA-256 Scaling}
+\texttt{wos-pkg list} completes in $0.952$\,ms median ($0.788$\,ms min, $1.107$\,ms mean, $0.536$\,ms std, $2.607$\,ms $p_{95}$, $2.902$\,ms $p_{99}$). As shown in \Cref{tab:sha} and \Cref{fig:sha}, SHA-256 verification scales linearly with binary size at $\approx 2.2$\,ms per MiB: from $1.579$\,ms ($p_{50}$) on \texttt{wos-pkg} ($710.2$\,KiB) to $4.236$\,ms ($p_{50}$) on \texttt{wos-desktop} ($1.84$\,MiB).
+
+\begin{table}[htbp]
+\centering
+\caption{SHA-256 Verification Latency Across wOS Binaries ($N=30$, ms)}
+\label{tab:sha}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Binary} & \textbf{Bytes} & \textbf{Mean} & \textbf{Std} & \textbf{$p_{50}$} & \textbf{$p_{95}$} & \textbf{$p_{99}$} \\
+\midrule
+\texttt{wos-pkg} & 727{,}272 & 1.675 & 0.358 & 1.579 & 2.044 & 3.418 \\
+\texttt{wos-cli} & 841{,}816 & 1.898 & 0.262 & 1.838 & 2.144 & 3.218 \\
+\texttt{wos-tui} & 1{,}384{,}336 & 3.296 & 0.643 & 3.112 & 4.170 & 6.304 \\
+\texttt{wos-desktop} & 1{,}933{,}936 & 4.739 & 2.947 & 4.236 & 4.689 & 20.289 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{figures/fig1_sha256_scaling.pdf}
+\caption{Linear SHA-256 digest verification scaling across four \textbf{wOS} binaries ($N=30$).}
+\label{fig:sha}
+\end{figure}
+
+\subsection{RQ2 \& RQ3: Profile Hardware Gating and Failure Modes}
+\Cref{fig:gates} reports container-side TOML gate evaluation: all five profiles evaluate in $0.001$\,ms ($1$\,$\mu$s) median latency ($0.001$--$0.007$\,ms $p_{95}$). Crucially, \texttt{data-fabric}, \texttt{process-audio}, and \texttt{suite-wisrovi} reported \texttt{ready: true}, whereas \texttt{esp32-aura-iot} and \texttt{neuralforge-mlops} reported \texttt{ready: false} inside the unprivileged CPU-only container because neither a physical ESP32 UART nor an NVIDIA GPU runtime was exposed.
+
+\textbf{Two-Stage Ablation:} Separating cryptographic artifact verification (\texttt{wos-pkg}, $1.579$--$4.236$\,ms across prefixes \texttt{552afdaf33007102} through \texttt{16f9a3d19c4f6722}) from in-memory TOML hardware gating ($0.001$\,ms) ensures that incompatible workloads fail in $1$\,$\mu$s before any package installation or container download begins.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{figures/fig2_profile_gates.pdf}
+\caption{TOML hardware-gate latency and real container readiness across five profiles ($N=30$).}
+\label{fig:gates}
+\end{figure}
+
+\textbf{Failure Modes and Threats to Validity:} \textbf{Failure Modes:} On a host without ESP32 or GPU passthrough, \texttt{wos run} deterministically gates workload startup instead of crashing mid-training. \textbf{Internal Validity:} All $N=30$ runs share OS page cache; the $20.289$\,ms $p_{99}$ outlier on \texttt{wos-desktop} reflects cold-read variance. \textbf{External Validity:} Measurements reflect \texttt{x86\_64} SHA-256 hardware throughput; ARMv8 crypto extensions exhibit different slopes. \textbf{Construct Validity:} Binary SHA-256 checks measure local digest verification without network download time.
+
+\section{Data and Code Availability}
+All Rust sources (\texttt{crates/wos-pkg}), TOML manifests (\texttt{profiles/}), and \texttt{evidencias/run\_all.sh} are open-source under the MIT License at \url{https://github.com/wisrovi/wOS}.
+
+\section{Broader Impact and Ethics}
+Enforcing SHA-256 verification and pre-flight hardware gates prevents corrupted binaries and misconfigured AI/IoT jobs on minimal edge nodes.
+
+\section{Conclusion and Future Work}
+\textbf{wos-pkg} and \texttt{profiles/*.toml} deliver sub-millisecond catalog listing ($0.952$\,ms), linear SHA-256 verification ($1.579$--$4.236$\,ms across $710.2$\,KiB--$1.84$\,MiB binaries), and $1$\,$\mu$s hardware gating in a $710.2$\,KiB Rust binary. Integrating \texttt{wos-pkg} directly with \textbf{wOS Store} (\texttt{:8899}) and \texttt{wos-tui} keeps package provisioning consistent across headless \texttt{musl} appliances and full web desktops. Future work will add Ed25519 signature verification alongside SHA-256 digests and benchmark remote HTTPS package fetch under bandwidth-constrained edge links.
+
+\section*{Acknowledgment}
+This work is part of the \textbf{wOS} Binary Universe Operating System research initiative within the \texttt{wisrovi-suit} ecosystem.
+
+\IEEEtriggeratref{1}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

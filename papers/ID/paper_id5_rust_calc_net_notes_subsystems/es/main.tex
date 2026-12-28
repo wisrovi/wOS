@@ -1,0 +1,211 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!5},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  xleftmargin=1.5em
+}
+
+\title{Subsistemas Nativos de Escritorio en Rust en wOS: An\'alisis Emp\'irico de Latencia en An\'alisis Aritm\'etico, Telemetr\'ia Inal\'ambrica y Persistencia Local}
+
+\author{
+  \IEEEauthorblockN{William Steve Rodriguez Villamizar}
+  \IEEEauthorblockA{
+    wisrovi-suit\\
+    Badajoz, Extremadura, Espa\~na\\
+    \texttt{wisrovi.rodriguez@gmail.com}
+  }
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Los entornos de escritorio interactivos integrados en sistemas operativos ligeros en contenedores delegan con frecuencia operaciones de utilidad---como la evaluaci\'on de expresiones, la inspecci\'on de interfaces inal\'ambricas y la persistencia de notas r\'apidas---a scripts interpretados o subprocesos externos, incurriendo en severas penalizaciones de latencia de cola. Este art\'iculo investiga y eval\'ua emp\'iricamente los subsistemas nativos de utilidad en Rust implementados en \texttt{wos-desktop} dentro del sistema operativo \texttt{wOS}: un analizador aritm\'etico cient\'ifico de descenso recursivo con formateo multibase (\texttt{calc.rs}), una fachada de telemetr\'ia Wi-Fi y Bluetooth Low Energy (BLE) mediante invocaci\'on directa de \texttt{argv} (\texttt{net.rs}), y un punto de enlace de persistencia directa en archivo local (\texttt{/api/notes}). A lo largo de $N=30$ iteraciones medidas por carga de trabajo en Linux \texttt{7.0.0-42-generic} (\texttt{rustc 1.88.0}), la calculadora nativa en Rust alcanza una latencia mediana de $0{,}381\,\text{ms}$ (p95 $= 0{,}884\,\text{ms}$, p99 $= 1{,}647\,\text{ms}$), superando a una l\'inea base equivalente en subproceso Python ($47{,}661\,\text{ms}$ de mediana) por un factor de $125{,}1\times$. Las lecturas y escrituras locales de notas se completan en $0{,}385\,\text{ms}$ y $0{,}445\,\text{ms}$ de mediana, respectivamente, mientras que \texttt{/api/net/status} finaliza en $31{,}846\,\text{ms}$ de mediana bajo sondeo en vivo del sistema operativo. Asimismo, las pruebas de frontera confirman el rechazo determinista HTTP 400 ante divisi\'on por cero y un manejo seguro sin shell mediante \texttt{argv} literal para SSID con metacaracteres.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Rust, Programaci\'on de Sistemas, Subsistemas de Escritorio, Descenso Recursivo, Aislamiento de Argv, Latencia de Cola, wOS.
+\end{IEEEkeywords}
+
+\section{Introducci\'on}
+Los espacios de trabajo modernos para desarrolladores en contenedores exponen cada vez m\'as entornos de escritorio accesibles v\'ia web para inspecci\'on r\'apida, diagn\'ostico y productividad ligera. Cuando los subsistemas de utilidad dependen del lanzamiento de int\'erpretes (p. ej., Python) por cada petici\'on HTTP, la creaci\'on de procesos y el arranque del int\'erprete dominan los tiempos de respuesta, degradando la fluidez interactiva~\cite{dean2013tail}. Por el contrario, compilar estos subsistemas directamente en un \'unico demonio HTTP en Rust elimina la sobrecarga de \texttt{fork/exec} para c\'omputo y persistencia, a la vez que garantiza seguridad de memoria y paso de argumentos sin shell~\cite{matsakis2014rust}.
+
+En \texttt{wOS}~\cite{wos_repo_2026}, el paquete \texttt{wos-desktop} sirve tanto el escritorio basado en navegador como un conjunto de puntos de enlace REST locales~\cite{rfc9110_http}. En lugar de delegar la evaluaci\'on aritm\'etica, el descubrimiento del estado de red o la persistencia de notas a scripts externos, \texttt{wos-desktop} implementa tres subsistemas nativos dedicados: \texttt{calc.rs}, \texttt{net.rs} y \texttt{/api/notes} en \texttt{main.rs}.
+
+\subsection{Justificaci\'on de la L\'inea: Investigaci\'on y Desarrollo (I+D)}
+Este estudio califica estrictamente como \textbf{Investigaci\'on y Desarrollo (I+D)} y no como Desarrollo puro (D) porque formula y contrasta emp\'iricamente hip\'otesis cuantitativas que comparan la ejecuci\'on en proceso en Rust frente a l\'ineas base de int\'erpretes en subproceso a lo largo de $N=30$ ejecuciones, caracteriza distribuciones de latencia de cola p50/p95/p99 bajo sondeo real en Linux \texttt{7.0.0-42-generic} y verifica el aislamiento de \texttt{argv} sin shell y los contratos de error ante entradas malformadas. No alcanza la categor\'ia I+D+i porque el an\'alisis por descenso recursivo, la eliminaci\'on de subprocesos y los vectores de argumentos directos al estilo \texttt{execve} son t\'ecnicas de sistemas consolidadas aplicadas y evaluadas rigurosamente dentro de un demonio Rust unificado.
+
+\section{Trabajos Relacionados}
+Los scripts auxiliares interpretados siguen siendo habituales en consolas web embebidas en Linux debido a su rapidez de prototipado; sin embargo, Dean y Barroso~\cite{dean2013tail} demostraron que incluso picos infrecuentes de latencia en los percentiles 95 y 99 degradan gravemente la experiencia interactiva del usuario. Matsakis y Klock~\cite{matsakis2014rust} establecieron el modelo de propiedad de Rust como una alternativa de abstracci\'on de coste cero frente a C/C++ para componentes de sistemas. El an\'alisis cl\'asico por descenso recursivo~\cite{aho2006compilers} proporciona una evaluaci\'on predecible $O(n)$ sin sobrecarga de generadores de analizadores externos, mientras que Feldman~\cite{feldman1979make} destac\'o la importancia de dependencias de compilaci\'on y ejecuci\'on m\'inimas y autocontenidas en herramientas Unix.
+
+\section{Arquitectura de Subsistemas en wOS}
+El binario \texttt{wos-desktop} integra tres subsistemas locales de utilidad tras un enrutador HTTP unificado en \texttt{crates/wos-desktop/src/main.rs}:
+
+\begin{enumerate}
+  \item \textbf{Motor Aritm\'etico y de Conversi\'on de Bases (\texttt{calc.rs}):} Expone \texttt{eval\_expr(input: \&str) -> Result<f64, String>} y \texttt{format\_bases(val: f64) -> (String, String, String)} mediante \texttt{POST /api/calc}, devolviendo representaciones decimal, binaria, hexadecimal y octal.
+  \item \textbf{Telemetr\'ia y Control Inal\'ambrico (\texttt{net.rs}):} Expone \texttt{get\_quick\_status() -> NetQuickStatus} (\texttt{GET /api/net/status}) y \texttt{connect\_wifi(ssid: \&str, password: \&str)} (\texttt{POST /api/net/wifi/connect}) protegidos por \texttt{is\_valid\_ssid(ssid: \&str)}.
+  \item \textbf{Persistencia Local de Notas (\texttt{main.rs}):} Gestiona \texttt{notes\_path()} (\texttt{\{state\_dir\}/notes.txt}) a trav\'es de \texttt{GET /api/notes} y \texttt{POST /api/notes} mediante E/S directa con \texttt{fs::read\_to\_string} y \texttt{fs::write}, sin motores de bases de datos externos.
+\end{enumerate}
+
+La Tabla~\ref{tab:endpoints} resume los puntos de enlace REST expuestos por \texttt{wos-desktop} y sus m\'odulos Rust de respaldo.
+
+\begin{table}[t]
+\centering
+\caption{Puntos de Enlace REST Nativos Expuestos por \texttt{wos-desktop}.}
+\label{tab:endpoints}
+{\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{llp{2.0cm}}
+\toprule
+\textbf{Punto de Enlace} & \textbf{M\'odulo} & \textbf{Operaci\'on Principal} \\
+\midrule
+\texttt{POST /api/calc} & \texttt{calc.rs} & Evaluaci\'on y formato de bases \\
+\texttt{GET /api/net/status} & \texttt{net.rs} & Sondeo de telemetr\'ia Wi-Fi/BLE \\
+\texttt{POST /api/net/wifi/connect} & \texttt{net.rs} & Uni\'on \texttt{nmcli} con \texttt{argv} literal \\
+\texttt{GET/POST /api/notes} & \texttt{main.rs} & E/S directa en \texttt{notes.txt} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Metodolog\'ia y Detalles de Implementaci\'on}
+\subsection{Calculadora Cient\'ifica de Descenso Recursivo}
+A diferencia de las calculadoras basadas en \texttt{eval()} de lenguajes interpretados que exponen riesgos de ejecuci\'on arbitraria de c\'odigo, \texttt{calc.rs} implementa un analizador acotado de descenso recursivo que soporta aritm\'etica binaria (\texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}, \texttt{\%}, \texttt{\^}), signos unarios (\texttt{+/-}), agrupaci\'on por par\'entesis, literales de base (\texttt{0x}, \texttt{0b}, \texttt{0o}), constantes matem\'aticas (\texttt{pi}, \texttt{e}) y funciones cient\'ificas (\texttt{sin}, \texttt{cos}, \texttt{tan}, \texttt{sqrt}, \texttt{abs}, \texttt{ln}, \texttt{log}, \texttt{exp}, \texttt{fact}). La divisi\'on por cero se captura expl\'icitamente y se traduce en un error JSON HTTP 400 (\texttt{\{"ok": false, "error": "Division by zero"\}}). El Listado~\ref{lst:calc_sig} muestra el contrato p\'ublico en Rust evaluado por \texttt{wos-desktop}.
+
+\begin{lstlisting}[caption={Firmas p\'ublicas en Rust en \texttt{calc.rs} y \texttt{net.rs}.},label={lst:calc_sig}]
+pub fn eval_expr(input: &str) -> Result<f64, String>
+pub fn format_bases(val: f64) -> (String, String, String)
+pub fn is_valid_ssid(ssid: &str) -> bool
+pub fn connect_wifi(ssid: &str, password: &str)
+    -> Result<String, String>
+\end{lstlisting}
+
+\subsection{Validaci\'on de SSID y Ejecuci\'on de Argv sin Shell}
+En \texttt{net.rs}, \texttt{get\_quick\_status()} lee el estado del kernel en \texttt{sysfs}/\texttt{procfs} e invoca \texttt{nmcli} cuando est\'a presente. Para la asociaci\'on Wi-Fi, \texttt{is\_valid\_ssid()} impone cotas estructurales (no vac\'io, longitud $\le 64$ y ausencia de caracteres de control mediante \texttt{!c.is\_control()}). De forma crucial, \texttt{connect\_wifi()} evita por completo la invocaci\'on de shell pasando el SSID como un elemento literal de \texttt{argv} a \texttt{Command::new("/usr/bin/nmcli").args(...)}. En consecuencia, cargas con metacaracteres de shell como \texttt{evil;rm -rf /} no pueden desencadenar inyecci\'on de comandos y producen de manera determinista un error HTTP 400 cuando no existe un SSID coincidente.
+
+\section{Configuraci\'on Experimental}
+Todas las pruebas de rendimiento se ejecutaron contra el binario compilado en modo release de \texttt{wos-desktop} (commit de git \texttt{03489b3}) en un anfitri\'on Linux real con kernel \texttt{7.0.0-42-generic} y \texttt{rustc 1.88.0}. Cada punto de enlace y carga base se midi\'o a lo largo de $N=30$ iteraciones secuenciales usando instrumentaci\'on de reloj de pared \texttt{time.perf\_counter()} en Python frente a una instancia viva de \texttt{wos-desktop} vinculada a \texttt{localhost}. No se emplearon cifras de latencia sint\'eticas ni simuladas; cada m\'etrica se conserva en \texttt{evidencias/bench\_paper\_id5.json}. La Tabla~\ref{tab:env_setup} resume la configuraci\'on experimental.
+
+\begin{table}[t]
+\centering
+\caption{Entorno Experimental y Configuraci\'on de Medici\'on.}
+\label{tab:env_setup}
+{\footnotesize\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{ll}
+\toprule
+\textbf{Par\'ametro} & \textbf{Valor} \\
+\midrule
+Binario Objetivo & \texttt{wos-desktop} (release, \texttt{03489b3}) \\
+Sistema Operativo & Linux \texttt{7.0.0-42-generic} \\
+Compilador & \texttt{rustc 1.88.0} \\
+Transporte & HTTP REST en \texttt{localhost} \\
+Tama\~no de Muestra & $N=30$ iteraciones secuenciales/carga \\
+Instrumentaci\'on & Python \texttt{time.perf\_counter()} \\
+Artefacto & \texttt{evidencias/bench\_paper\_id5.json} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Resultados Emp\'iricos}
+La Tabla~\ref{tab:latency_summary} resume las distribuciones de latencia observadas en las cinco cargas de trabajo medidas ($N=30$ cada una).
+
+\begin{table}[t]
+\centering
+\caption{Distribuciones de Latencia Medidas ($N=30$, ms) en \texttt{wos-desktop}.}
+\label{tab:latency_summary}
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Carga} & \textbf{M\'in} & \textbf{Media} & \textbf{Desv.} & \textbf{p50} & \textbf{p99} \\
+\midrule
+\texttt{calc\_rust\_api} & 0,308 & 0,453 & 0,253 & 0,381 & 1,647 \\
+\texttt{notes\_read\_api} & 0,284 & 0,479 & 0,192 & 0,385 & 0,917 \\
+\texttt{notes\_write\_api} & 0,314 & 0,601 & 0,365 & 0,445 & 2,219 \\
+\texttt{net\_status\_api} & 26,104 & 32,892 & 6,167 & 31,846 & 52,473 \\
+\texttt{calc\_py\_subproc} & 40,954 & 48,646 & 5,062 & 47,661 & 61,448 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Aceleraci\'on de la Calculadora frente a Subproceso Python}
+Evaluar \texttt{(128*4)+255/5} mediante \texttt{POST /api/calc} devuelve \texttt{result: 563.0} con \texttt{bin: "1000110011"}, \texttt{hex: "233"} y \texttt{oct: "1063"} en $0{,}381\,\text{ms}$ de mediana ($0{,}884\,\text{ms}$ p95). Lanzar un subproceso Python 3 nuevo para evaluar la misma expresi\'on requiere $47{,}661\,\text{ms}$ de mediana ($58{,}171\,\text{ms}$ p95), lo que arroja una aceleraci\'on mediana de $125{,}1\times$ para la ejecuci\'on nativa en Rust. La Fig.~\ref{fig:p50_comp} ilustra esta brecha de dos \'ordenes de magnitud.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.29\textheight,keepaspectratio]{figures/fig1_subsystems_p50.pdf}
+  \caption{Comparaci\'on de latencia mediana (p50) entre los subsistemas nativos en Rust y la l\'inea base en subproceso Python ($N=30$).}
+  \label{fig:p50_comp}
+\end{figure}
+
+\subsection{Latencia de Cola y Persistencia Local}
+Como se muestra en la Fig.~\ref{fig:tails}, \texttt{notes\_read\_api} ($0{,}385\,\text{ms}$ p50, $0{,}876\,\text{ms}$ p95) y \texttt{notes\_write\_api} ($0{,}445\,\text{ms}$ p50, $1{,}091\,\text{ms}$ p95) mantienen un rendimiento mediano submilisegundo con cotas de cola estrechas junto a \texttt{calc\_rust\_api} ($0{,}884\,\text{ms}$ p95). En contraste, \texttt{net\_status\_api} presenta una mediana de $31{,}846\,\text{ms}$ ($48{,}403\,\text{ms}$ p95) porque invoca el descubrimiento inal\'ambrico del sistema operativo (\texttt{nmcli} y \texttt{sysfs}/\texttt{procfs}) sobre cinco claves de telemetr\'ia (\texttt{ble\_adapters}, \texttt{ble\_available}, \texttt{wifi\_iface}, \texttt{wifi\_networks}, \texttt{wifi\_state}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.29\textheight,keepaspectratio]{figures/fig2_subsystems_tails.pdf}
+  \caption{Distribuci\'on de latencia de cola (p50, p95, p99) para los subsistemas en proceso en Rust (\texttt{calc.rs}, lectura de notas y escritura de notas, $N=30$).}
+  \label{fig:tails}
+\end{figure}
+
+\subsection{Validaci\'on de Casos L\'imite e Interfaz en Vivo}
+La Tabla~\ref{tab:edge_cases} documenta los contratos verificados de error HTTP 400 observados bajo entradas malformadas o adversarias, mientras que la Fig.~\ref{fig:live_ui} muestra la captura en vivo de las ventanas de Calculadora y Notas de \texttt{wos-desktop} respaldadas por los puntos de enlace del subsistema.
+
+\begin{table}[t]
+\centering
+\caption{Contratos de Manejo de Errores Verificados en \texttt{wos-desktop}.}
+\label{tab:edge_cases}
+{\footnotesize\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{llp{4.0cm}}
+\toprule
+\textbf{Caso de Prueba} & \textbf{HTTP} & \textbf{Carga / Comportamiento Observado} \\
+\midrule
+\texttt{1/0} (\texttt{/api/calc}) & 400 & \texttt{\textquotedbl{}Division by zero\textquotedbl{}} (\texttt{ok: false}) \\
+\texttt{evil;rm -rf /} & 400 & \texttt{\textquotedbl{}Error: No network with SSID 'evil;rm -rf /' found.\textquotedbl{}} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.29\textheight,keepaspectratio]{figures/fig3_calc_notes_live.pdf}
+  \caption{Captura en vivo de \texttt{wos-desktop} mostrando las ventanas de Calculadora y Notas respaldadas por \texttt{/api/calc} y \texttt{/api/notes}.}
+  \label{fig:live_ui}
+\end{figure}
+
+\section{Discusi\'on}
+La evidencia emp\'irica confirma que integrar la l\'ogica de utilidad en Rust elimina el arranque del int\'erprete como fuente dominante de latencia. Mientras que \texttt{calc.rs} y \texttt{/api/notes} permanecen estrictamente acotados por CPU y cach\'e de p\'aginas ($\le 2{,}219\,\text{ms}$ incluso en p99), \texttt{net.rs} est\'a acotado por la enumeraci\'on inal\'ambrica externa mediante \texttt{nmcli} ($31{,}846\,\text{ms}$ de mediana). Desacoplar el sondeo de \texttt{net.rs} de los renderizados s\'incronos de interfaz asegura que los escaneos inal\'ambricos nunca bloqueen las interacciones aritm\'eticas o de notas.
+
+\section{Amenazas a la Validez}
+\textbf{Validez Interna:} Las pruebas secuenciales en \texttt{localhost} evitan la contenci\'on de bloqueos multicliente, y la cach\'e de p\'aginas del sistema operativo calienta \texttt{notes.txt} tras la primera iteraci\'on. \textbf{Validez Externa:} La latencia de telemetr\'ia inal\'ambrica (\texttt{/api/net/status}) depende del hardware Wi-Fi/BLE activo en el anfitri\'on y de la disponibilidad de \texttt{nmcli}; contenedores sin interfaz gr\'afica ni radios devolver\'an listas vac\'ias m\'as r\'apido. \textbf{Validez de Constructo:} Comparar HTTP en proceso frente a un subproceso Python nuevo a\'isla la sobrecarga de creaci\'on del int\'erprete en lugar del rendimiento de un demonio Python persistente.
+
+\section{Trabajo Futuro}
+Futuras iteraciones de \texttt{wos-desktop} pueden sustituir el sondeo externo mediante \texttt{nmcli} en \texttt{net.rs} por sockets Netlink (\texttt{nl80211}) directos para reducir la latencia mediana de \texttt{/api/net/status} por debajo de $5\,\text{ms}$, e incorporar sem\'antica at\'omica de escritura y renombrado con bloqueo consultivo de archivos en \texttt{/api/notes}.
+
+\section{Conclusi\'on}
+Este art\'iculo present\'o y evalu\'o los subsistemas nativos de utilidad en Rust de \texttt{wOS} (\texttt{calc.rs}, \texttt{net.rs} y \texttt{/api/notes}). A lo largo de $N=30$ mediciones reales por carga de trabajo, la ejecuci\'on en proceso en Rust logra una evaluaci\'on aritm\'etica mediana de $0{,}381\,\text{ms}$ ($125{,}1\times$ m\'as r\'apida que un subproceso Python) y persistencia de notas submilisegundo, garantizando adem\'as una validaci\'on determinista HTTP 400 frente a divisi\'on por cero y un manejo seguro sin shell mediante \texttt{argv} literal para SSID con metacaracteres.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

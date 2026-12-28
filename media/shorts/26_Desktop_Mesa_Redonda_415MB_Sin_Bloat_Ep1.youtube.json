@@ -1,0 +1,28 @@
+{
+  "title": "Mesa Redonda: Ingeniería de wos-desktop y 10 Apps REA en 415.66 MB | Parte 1/2 #Shorts",
+  "series": "Mesa Redonda: Ingeniería de wos-de",
+  "episode": "Ep. 1/2",
+  "duration_s": 38.76,
+  "resolution": "1080x1920",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "Mesa Redonda: Ingeniería de wos-desktop y 10 (Parte 1)"
+    },
+    {
+      "time": "00:20",
+      "title": "Seguridad CSRF: X-WOS-Token por Arranque"
+    }
+  ],
+  "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+  "doi": "https://wos.wisrovi.dev",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop\n\nPaper IEEE & DOI Zenodo: https://wos.wisrovi.dev\nSiguiente episodio: Mesa Redonda: Ingeniería de wos- (Parte 2)",
+  "tags": [
+    "wOS",
+    "desktop",
+    "Rust",
+    "Linux",
+    "Shorts"
+  ]
+}

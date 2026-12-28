@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:10,496
+Como sysadmin acostumbrado a Ubuntu, mi mayor freno con sistemas minimalistas es perder velocidad recordando flags distintos en medio de una incidencia.
+
+2
+00:00:10,846 --> 00:00:25,366
+En wOS Lite v0.1.0 entras con ssh -p 2224 root@localhost a Zsh 5.9 estático compilado con --disable-dynamic y ncursesw 6.5 y todo responde como esperas.
+
+3
+00:00:25,716 --> 00:00:34,932
+Escribes ls, ll o tree y Zsh ejecuta eza; escribes cat y ves bat con números de línea; escribes grep y corre ripgrep.
+
+4
+00:00:35,282 --> 00:00:40,490
+Lo valioso es no tener que subir dotfiles propios cada vez que despliegas un nodo nuevo.

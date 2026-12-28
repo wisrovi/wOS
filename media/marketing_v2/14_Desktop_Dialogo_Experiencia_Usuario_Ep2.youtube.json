@@ -1,0 +1,28 @@
+{
+  "title": "Diálogo Frontend vs Rust: 10 Apps REA, CSRF y SSH :2222 Sin Fricci | Parte 2/2 #Shorts",
+  "series": "Diálogo Frontend vs Rust: 10 Apps ",
+  "episode": "Ep. 2/2",
+  "duration_s": 49.86,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "Diálogo Frontend vs Rust: 10 Apps REA, CSRF  (Parte 2)"
+    },
+    {
+      "time": "00:26",
+      "title": "wOS Terminal: Split Panes y Zsh jonathan"
+    }
+  ],
+  "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+  "doi": "https://wos.wisrovi.dev",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop\n\nPaper IEEE & DOI Zenodo: https://wos.wisrovi.dev\nSiguiente episodio: Siguiente serie en wos.wisrovi.dev",
+  "tags": [
+    "wOS",
+    "desktop",
+    "Rust",
+    "Linux",
+    "Shorts"
+  ]
+}

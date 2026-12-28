@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:10,760
+En la parte uno vimos la base de Debate UX: Las 10 Apps REA y Seguridad Transp. Hoy vamos directo a wOS Office con Opción libreoffice-full.
+
+2
+00:00:11,110 --> 00:00:15,646
+Tercer perfil: redacción en wOS Office estilo LibreOffice.
+
+3
+00:00:15,786 --> 00:00:20,202
+Nivel avanzado: wOS Navigator y wOS Browser.
+
+4
+00:00:20,342 --> 00:00:26,438
+Navigator da Split View, draggable=true, editor inline y Open Terminal Here.

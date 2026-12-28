@@ -1,0 +1,215 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{listings}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!6}
+}
+
+\raggedbottom
+
+\begin{document}
+
+\title{Zero-Base Operating System Engineering: Architectural Parity and Footprint Scaling Across Static musl, Python 3.15, and Embedded Web Desktop Editions}
+
+\author{\IEEEauthorblockN{William Steve Rodriguez Villamizar (wisrovi rodriguez)}
+\IEEEauthorblockA{\textit{AI Leader \& Solutions Architect, wisrovi-suit} (\url{https://github.com/wisrovi/w-cli})\\
+Badajoz, Extremadura, Spain \\
+wisrovi.rodriguez@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+Conventional Linux containers and appliance images inherit distribution layers such as Ubuntu or Alpine, pulling in package managers, dynamic C libraries, and legacy user-space utilities that inflate attack surfaces and obscure build provenance. We present the multi-edition architecture of \textbf{wOS}, a Linux operating system compiled 100\% \texttt{FROM scratch} from upstream sources across three parity-aligned editions: \textbf{wOS Lite} (static \texttt{musl}, $0$ \texttt{glibc}, $0$ Python), \textbf{wOS Python~3.15} (\texttt{glibc} + Python~3.15.3 + \texttt{PyO3}), and \textbf{wOS Desktop} (adding a single-binary Rust web desktop on port \texttt{8899}). Empirical measurements on an 8-core Intel~i7-9700F host show that \textbf{wOS Lite} occupies $172.32$\,MB uncompressed ($75.40$\,MB \texttt{gzip -9} rootfs) and achieves a $237.94$\,ms median cold start ($N=30$), outperforming both \texttt{alpine:3.21} ($340.72$\,ms) and \texttt{ubuntu:24.04} ($267.05$\,ms) while preserving identical \texttt{Zsh 5.9} and \texttt{wos-tui} terminal ergonomics across all three editions.
+\end{abstract}
+
+\begin{IEEEkeywords}
+FROM scratch, musl, Rust, Python 3.15.3, Container Footprint, Cold Start, Operating Systems, wOS
+\end{IEEEkeywords}
+
+\section{Introduction}
+Modern AI, edge IoT, and MLOps workloads require predictable Linux user spaces that boot rapidly, expose identical operator tooling across headless and GUI deployments, and avoid distribution-specific bloat. Standard container workflows~\cite{merkel2014docker} typically start from \texttt{ubuntu} or \texttt{alpine} base images, inheriting external repositories and divergent shell defaults. Building directly from upstream source code—as pioneered by Linux From Scratch~\cite{beekmans2016lfs}—eliminates hidden base layers, yet manual LFS builds rarely enforce strict feature parity across static \texttt{musl}~\cite{felker2015musl}, Python, and web-desktop targets.
+
+\textbf{wOS} addresses this gap by organizing three \texttt{FROM scratch} editions around a single Rust~\cite{matsakis2014rust,klabnik2023rust} workspace (\texttt{wos-init}, \texttt{wos-hw}, \texttt{wos-cli}, \texttt{wos-tui}, \texttt{wos-pkg}, \texttt{wos-browser}, \texttt{wos-desktop}, and \texttt{wos-sys}) and a canonical parity rule: \textbf{wOS Lite} and \textbf{wOS Python~3.15} deliver identical \texttt{Zsh 5.9} (\texttt{jonathan}), \texttt{wos fetch}, and Rust CLI/TUI ergonomics, differing strictly by the inclusion of \texttt{Python 3.15.3} and \texttt{glibc}.
+
+\textbf{Track Justification (D — Desarrollo):} This paper belongs to the \textbf{Desarrollo (D)} track because its primary contribution is reproducible systems engineering: compiling a multi-edition Linux distribution from upstream sources, enforcing binary purity constraints (\texttt{0} \texttt{glibc} in Lite), and quantifying real image footprints, cold-start latency, and directory-level ablations.
+
+We answer three empirical questions:
+\begin{itemize}
+    \item \textbf{RQ1 (Footprint Scaling):} How do uncompressed Docker image sizes and \texttt{gzip -9} rootfs archives scale across \texttt{Lite}, \texttt{Python 3.15}, and \texttt{Desktop} relative to \texttt{alpine:3.21} and \texttt{ubuntu:24.04}?
+    \item \textbf{RQ2 (Cold-Start Latency):} What is the $N=30$ cold-start latency distribution of each \textbf{wOS} edition compared to standard base images?
+    \item \textbf{RQ3 (Purity \& Layer Ablation):} Does \textbf{wOS Lite} maintain strict \texttt{0} \texttt{glibc} / \texttt{0} Python purity, and how much storage does each directory layer contribute?
+\end{itemize}
+
+\section{Related Work}
+Containerization~\cite{merkel2014docker} popularized layered root filesystems, while unikernels~\cite{manco2017unikernels} demonstrated that removing general-purpose OS layers dramatically reduces boot latency. Linux From Scratch~\cite{beekmans2016lfs} documents manual upstream compilation, and \texttt{musl libc}~\cite{felker2015musl} enables compact static binaries without \texttt{glibc} NSS/locale overhead. Unlike single-target minimal images such as \texttt{alpine:3.21}, \textbf{wOS} provides a three-tier continuum sharing one Rust codebase and identical terminal UX.
+
+\section{Proposed Architecture and Parity Rules}
+Every \textbf{wOS} edition starts from an empty \texttt{scratch} layer and is populated by a dedicated Dockerfile: \texttt{docker/Dockerfile.lite} (SSH \texttt{:2224}), \texttt{docker/Dockerfile.python} (SSH \texttt{:2223}), and \texttt{docker/Dockerfile} (SSH \texttt{:2222} + Web Desktop \texttt{:8899}). \Cref{tab:editions} summarizes the architectural matrix.
+
+\begin{table}[htbp]
+\centering
+\caption{Official wOS Editions and Parity Matrix}
+\label{tab:editions}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Edition} & \textbf{C Runtime} & \textbf{Python 3.15.3} & \textbf{Zsh + wos-tui} & \textbf{Ports} \\
+\midrule
+\textbf{wOS Lite} & Static \texttt{musl} & No ($0\%$) & Yes & SSH \texttt{:2224} \\
+\textbf{wOS Python 3.15} & \texttt{glibc} & Yes (\texttt{PyO3}) & Yes & SSH \texttt{:2223} \\
+\textbf{wOS Desktop} & \texttt{glibc} & Yes (\texttt{PyO3}) & Yes + GUI & SSH \texttt{:2222}, \texttt{:8899} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{lstlisting}[caption={Automated purity and directory probe executed per edition.}]
+GLIBC=$(find / -name 'libc.so*' 2>/dev/null | wc -l)
+PY=$(command -v python3 >/dev/null 2>&1 && python3 --version || echo none)
+ZSH=$(command -v zsh >/dev/null 2>&1 && zsh --version || echo none)
+WOS_BINS=$(ls -1 /usr/local/bin/wos* 2>/dev/null | wc -l)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Zero-base \texttt{FROM scratch} assembly in \texttt{docker/Dockerfile.lite}.}]
+FROM scratch
+COPY --from=musl-builder /out/ /
+COPY --from=rust-builder /build/target/x86_64-unknown-linux-musl/release/wos-init /usr/local/bin/wos-init
+ENTRYPOINT ["/usr/local/bin/wos-init"]
+CMD ["serve"]
+\end{lstlisting}
+
+\subsection{Terminal Parity Rule (\texttt{Lite} vs. \texttt{Python 3.15})}
+Both headless editions share the same \texttt{Zsh 5.9} (\texttt{jonathan}) shell, \texttt{wos-welcome.sh} MOTD banner, \texttt{wos-tui} (\texttt{ratatui}), and static Rust/Go user-space tools (\texttt{eza}, \texttt{bat}, \texttt{btm}, \texttt{duf}, \texttt{dust}, \texttt{rg}, \texttt{jaq}, \texttt{gping}, \texttt{fzf}, \texttt{broot}, \texttt{zellij}, \texttt{gitui}, \texttt{xh}). \textbf{wOS Lite} achieves this with \texttt{FROM scratch} + static \texttt{musl} binaries and \texttt{nano} aliased as \texttt{edit}, whereas \textbf{wOS Python~3.15} adds \texttt{glibc}, \texttt{Python 3.15.3}, \texttt{wos\_sys}, and \texttt{wos\_runtime} without altering operator muscle memory. Across the eight-crate Rust workspace, \texttt{wos-init}, \texttt{wos-hw}, \texttt{wos-cli}, \texttt{wos-tui}, \texttt{wos-pkg}, and \texttt{wos-browser} compile for both \texttt{musl} and \texttt{glibc}, whereas \texttt{wos-sys} (\texttt{PyO3}) is added in \textbf{Python~3.15} and \texttt{wos-desktop} (\texttt{:8899}) is exclusive to \textbf{Desktop}. \Cref{fig:desktop_live} shows the full \textbf{wOS Desktop} edition running natively on port \texttt{8899}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{figures/fig4_desktop_live.pdf}
+\caption{Live \textbf{wOS Desktop} (\texttt{:8899}) environment with custom SVG dock and telemetry bar.}
+\label{fig:desktop_live}
+\end{figure}
+
+\section{Experimental Setup}
+All measurements were collected via \texttt{evidencias/run\_all.sh} on the host recorded in \texttt{evidencias/environment.json}: Linux \texttt{7.0.0-42-generic} (\texttt{x86\_64}), Intel Core i7-9700F (8 cores, $32$\,GB RAM), Docker \texttt{29.1.3}, \texttt{rustc 1.88.0}, and \textbf{wOS} commit \texttt{075d7b3}. For \textbf{RQ1}, we inspected \texttt{docker image inspect} sizes and measured compressed rootfs archives via \texttt{docker export | gzip -9 | wc -c}. For \textbf{RQ2}, we executed $N=30$ cold-start \texttt{docker run --rm --entrypoint sh <tag> -c true} invocations per image. For \textbf{RQ3}, we probed live containers for \texttt{libc.so*}, Python, Zsh, \texttt{wos*} binaries, and directory disk usage (\texttt{du -sk}). Additionally, all editions adhere to the repository's continuous verification suite (\texttt{scripts/verify\_wos.sh}) validating SSH, shell, and runtime readiness.
+
+\section{Results and Discussion}
+\subsection{RQ1: Footprint Scaling Across Editions and Baselines}
+\Cref{tab:footprint} and \Cref{fig:footprint} present exact image and compressed rootfs sizes. \textbf{wOS Lite} packages a full Rust CLI/TUI, Zsh~5.9, BusyBox, and Dropbear SSH into $172.32$\,MB uncompressed ($75.40$\,MB \texttt{gzip -9}). Adding Python~3.15.3 and \texttt{glibc} in \textbf{wOS Python~3.15} increases the compressed rootfs by only $30.69$\,MB ($+40.7\%$, to $106.09$\,MB), while \textbf{wOS Desktop} reaches $398.65$\,MB compressed ($852.54$\,MB Docker) due to embedded desktop assets and GUI tooling.
+
+\begin{table}[htbp]
+\centering
+\caption{Measured Image Footprint vs. External Baselines}
+\label{tab:footprint}
+\setlength{\tabcolsep}{3.5pt}\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Image} & \textbf{Docker (MB)} & \textbf{RootFS gz (MB)} & \textbf{GLIBC} & \textbf{Python} \\
+\midrule
+\texttt{alpine:3.21} & 7.43 & 3.33 & 0 & None \\
+\texttt{ubuntu:24.04} & 74.59 & 28.45 & 1 & None \\
+\textbf{wOS Lite} & \textbf{172.32} & \textbf{75.40} & \textbf{0} & \textbf{None} \\
+\textbf{wOS Python 3.15} & \textbf{248.44} & \textbf{106.09} & 1 & \texttt{3.15.3} \\
+\textbf{wOS Desktop} & \textbf{852.54} & \textbf{398.65} & 1 & \texttt{3.15.3} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{figures/fig1_footprint.pdf}
+\caption{Uncompressed Docker image size vs. \texttt{gzip -9} rootfs archive size.}
+\label{fig:footprint}
+\end{figure}
+
+\subsection{RQ2: Cold-Start Latency ($N=30$)}
+As shown in \Cref{tab:coldstart} and \Cref{fig:coldstart}, \textbf{wOS Lite} achieves a median cold start of $237.94$\,ms ($p_{95}=276.67$\,ms, $\sigma=17.75$\,ms), and \textbf{wOS Python~3.15} follows closely at $244.40$\,ms ($p_{95}=285.65$\,ms). Both headless \textbf{wOS} editions start faster and with lower variance than \texttt{ubuntu:24.04} ($267.05$\,ms, $\sigma=41.94$\,ms) and \texttt{alpine:3.21} ($340.72$\,ms, $\sigma=44.03$\,ms) on the same host, while \textbf{wOS Desktop} averages $351.64$\,ms ($p_{50}=350.33$\,ms). This $30.2\%$ cold-start advantage of \textbf{wOS Lite} over \texttt{alpine:3.21} stems from minimal overlayfs metadata layers (two compact layers) and static \texttt{musl} linking that avoids dynamic loader symbol resolution during process startup.
+
+\begin{table}[htbp]
+\centering
+\caption{Container Cold-Start Latency Distribution ($N=30$, ms)}
+\label{tab:coldstart}
+\setlength{\tabcolsep}{3.5pt}\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Image} & \textbf{Min} & \textbf{Mean} & \textbf{Std} & \textbf{$p_{50}$} & \textbf{$p_{95}$} & \textbf{$p_{99}$} \\
+\midrule
+\textbf{wOS Lite} & 218.90 & 241.89 & 17.75 & \textbf{237.94} & 276.67 & 286.66 \\
+\textbf{wOS Python 3.15} & 220.77 & 247.79 & 17.73 & \textbf{244.40} & 285.65 & 286.88 \\
+\texttt{ubuntu:24.04} & 217.77 & 272.67 & 41.94 & 267.05 & 326.99 & 402.27 \\
+\texttt{alpine:3.21} & 257.80 & 341.88 & 44.03 & 340.72 & 401.95 & 430.20 \\
+\textbf{wOS Desktop} & 267.26 & 351.64 & 50.18 & 350.33 & 441.05 & 451.13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{figures/fig2_coldstart.pdf}
+\caption{Cold-start latency boxplots across $N=30$ \texttt{docker run} invocations.}
+\label{fig:coldstart}
+\end{figure}
+
+\subsection{RQ3: Purity Verification and Layer-by-Layer Ablation}
+\textbf{wOS Lite} passed the purity check with \texttt{GLIBC=0}, \texttt{PY=none}, \texttt{ZSH=zsh 5.9}, and \texttt{WOS\_BINS=4}, while \textbf{wOS Python~3.15} and \textbf{wOS Desktop} reported \texttt{Python 3.15.3} and \texttt{GLIBC=1} (with \texttt{WOS\_BINS=6} on Desktop). \Cref{tab:ablation} and \Cref{fig:ablation} quantify the exact directory-level footprint growth across the three \textbf{wOS} editions.
+
+\begin{table}[htbp]
+\centering
+\caption{Directory-Level Footprint Ablation Across wOS Editions}
+\label{tab:ablation}
+\setlength{\tabcolsep}{3.5pt}\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Edition} & \textbf{\texttt{/usr/local}} & \textbf{\texttt{/bin+/usr/bin+/sbin}} & \textbf{\texttt{/opt/wos}} & \textbf{\texttt{wos*} Bins} \\
+\midrule
+\textbf{wOS Lite} & 160.48\,MB & 4.50\,MB & 44\,KB & 4 \\
+\textbf{wOS Python 3.15} & 197.15\,MB & 13.04\,MB & 424\,KB & 4 \\
+\textbf{wOS Desktop} & 259.59\,MB & 23.84\,MB & 1{,}260\,KB & 6 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{figures/fig3_ablation.pdf}
+\caption{Directory-level footprint ablation across the three \textbf{wOS} editions.}
+\label{fig:ablation}
+\end{figure}
+
+\subsection{Failure Modes and Threats to Validity}
+\textbf{Failure Modes:} On \textbf{wOS Lite}, attempting to invoke \texttt{python3} or dynamically linked \texttt{glibc} binaries fails deterministically because neither runtime exists, preserving strict static isolation. Similarly, running headless editions (\textbf{Lite} or \textbf{Python 3.15}) without \texttt{wos-desktop} ensures port \texttt{8899} remains closed, reducing the network attack surface to Dropbear SSH alone while preserving identical \texttt{Zsh 5.9} operator workflows. \textbf{Internal Validity:} Host Docker daemon scheduling introduces $\pm 17$--$50$\,ms jitter across $N=30$ runs; reporting $p_{50}$, $p_{95}$, and $p_{99}$ prevents outlier masking. \textbf{External Validity:} Measurements reflect \texttt{x86\_64} Linux; ARM64 targets require cross-compiling the Rust workspace. \textbf{Construct Validity:} \texttt{rootfs\_gz\_mb} measures the compressed container filesystem via \texttt{gzip -9}, excluding the $\approx 17$\,MB Linux kernel and GRUB stage required for bare-metal ISO boot.
+
+\section{Data and Code Availability}
+All Dockerfiles, Rust crates, and the 1-command reproducibility harness (\texttt{evidencias/run\_all.sh}, \texttt{bench\_paper\_d1.json}, \texttt{environment.json}) are available under the MIT License at \url{https://github.com/wisrovi/wOS}.
+
+\section{Broader Impact and Ethics}
+Eliminating opaque distribution base layers improves software supply-chain auditability for edge AI and industrial IoT deployments, allowing operators to verify every binary compiled from upstream source.
+
+\section{Conclusion and Future Work}
+We demonstrated that \textbf{wOS} achieves full terminal parity across three \texttt{FROM scratch} editions while keeping \textbf{wOS Lite} at $75.40$\,MB compressed with $0$ \texttt{glibc} dependencies and a $237.94$\,ms median cold start. Adding \texttt{Python 3.15.3} and \texttt{PyO3} (\texttt{wos\_sys}) in \textbf{wOS Python~3.15} adds only $30.69$\,MB to the compressed rootfs ($106.09$\,MB total) while preserving $244.40$\,ms median startup, and \textbf{wOS Desktop} scales cleanly to a full single-binary web environment on port \texttt{8899} without abandoning the underlying \texttt{Zsh 5.9} operator workflow.
+
+This three-tier design enables teams to standardize on one Rust codebase and one terminal muscle-memory interface across constrained IoT gateways, headless MLOps GPU workers, and interactive developer workstations. Future work will extend automated multi-arch builds to \texttt{aarch64} edge boards, measure full bare-metal ISO boot times under QEMU/UEFI with \texttt{baremetal/build\_iso.sh}, and evaluate \texttt{wprotect} in-memory model decryption overhead on \textbf{wOS Python~3.15}.
+
+\section*{Acknowledgment}
+This work is part of the \textbf{wOS} Binary Universe Operating System engineering effort within the \texttt{wisrovi-suit} ecosystem.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

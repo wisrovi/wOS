@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:14,384
+En la parte uno vimos la base de Diálogo Técnico: 123.05 MB vs Imágenes MLOps . Hoy vamos directo a Orquestación con wpipe, wkafka, wredis y wyolo.
+
+2
+00:00:14,734 --> 00:00:26,470
+Por ejemplo, data-fabric integra wkafka, wredis, wsqlite y wpostgresql sobre pipelines wpipe; neuralforge-mlops valida wyolo sobre GPU y process-audio explota las 2 tarjetas ALSA.
+
+3
+00:00:26,820 --> 00:00:38,004
+Cuando desplegamos modelos en borde no confiable, wisrovi/wprotect compila con Nuitka --module a extensiones .so compartiendo el único Python 3.15.3 en lugar de inflar binarios --onefile.
+
+4
+00:00:38,354 --> 00:01:01,442
+Luego cifra pesos con AES-256-GCM WENC\x02, los carga solo en RAM vía os.memfd_create en /proc/self/fd, fija RLIMIT_CORE=0, prctl(PR_SET_DUMPABLE, 0) y verifica firmas Ed25519.

@@ -1,0 +1,10 @@
+{
+  "timestamp_utc": "2026-12-28T09:19:22Z",
+  "hostname": "2025cima-0065d",
+  "kernel": "7.0.0-42-generic",
+  "arch": "x86_64",
+  "rustc_version": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+  "wos_git_sha": "1159b3f",
+  "binary_size_bytes": 724672,
+  "n_runs": 30
+}

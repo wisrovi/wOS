@@ -360,7 +360,7 @@ def produce_terminal_video(spec: dict, workdir: Path) -> Path:
         si = turn["scene_idx"] if turn else 0
         st, en = scene_ranges.get(si, (0.0, total_dur))
         bases = scene_bases[si]
-        rel_scene = (t - st) / max(0.01, en - st)
+        rel_scene = (t - st) / max(0.01, min(4.0, (en - st) * 0.32))
         b_idx = min(len(bases) - 1, max(0, int(rel_scene * len(bases))))
         turn_prog = (t - turn["start"]) / max(0.01, turn["end"] - turn["start"]) if turn else 0.0
         chunk_step = min(16, int(turn_prog * max(1, len(turn["text"].split()) // 7 + 1))) if turn else 0
@@ -386,27 +386,39 @@ def run_desktop_action(page, action: str):
     try:
         if action == "desktop":
             page.evaluate("() => document.querySelectorAll('.win').forEach(w => w.style.display='none')")
+            page.mouse.move(640, 360, steps=8)
         elif action.startswith("open:"):
             app = action.split(":", 1)[1]
             page.evaluate(f"() => typeof openApp==='function' && openApp('{app}')")
-            page.wait_for_timeout(350)
+            page.wait_for_timeout(450)
+            page.mouse.move(620, 320, steps=10)
+            if app == "files":
+                page.evaluate("() => { const b=document.querySelector('#win-files button[onclick*=\"Split\"], #win-files .split-btn'); if(b) b.click(); }")
+                page.wait_for_timeout(300)
+            elif app == "term":
+                page.keyboard.press("Control+Shift+E")
+                page.wait_for_timeout(250)
         elif action == "start":
             page.keyboard.press("Meta")
-            page.wait_for_timeout(250)
+            page.wait_for_timeout(300)
         elif action == "quicksettings":
             page.evaluate("() => { const el=document.getElementById('qs-panel'); if(el) el.style.display='block'; }")
-            page.wait_for_timeout(250)
+            page.wait_for_timeout(300)
         elif action.startswith("term:"):
             cmd = action.split(":", 1)[1]
-            page.evaluate(f"() => {{ if(typeof openApp==='function') openApp('term'); const inp=document.querySelector('#win-term input, #term-input'); if(inp){{ inp.value={json.dumps(cmd)}; inp.dispatchEvent(new KeyboardEvent('keydown', {{key:'Enter', bubbles:true}})); }} }}")
-            page.wait_for_timeout(500)
+            page.evaluate(f"() => {{ if(typeof openApp==='function') openApp('term'); const inp=document.querySelector('#win-term input, #term-input'); if(inp){{ inp.focus(); inp.value={json.dumps(cmd)}; inp.dispatchEvent(new KeyboardEvent('keydown', {{key:'Enter', bubbles:true}})); }} }}")
+            page.wait_for_timeout(650)
         elif action.startswith("browse:"):
             url = action.split(":", 1)[1]
             page.evaluate(f"() => {{ if(typeof openApp==='function') openApp('browser'); const u=document.querySelector('#win-browser input'); if(u){{ u.value={json.dumps(url)}; }} if(typeof browseUrl==='function') browseUrl(); }}")
-            page.wait_for_timeout(650)
+            page.wait_for_timeout(900)
+            page.mouse.wheel(0, 180)
+            page.wait_for_timeout(250)
         elif action.startswith("pkg:"):
             page.evaluate("() => typeof openApp==='function' && openApp('pkg')")
-            page.wait_for_timeout(400)
+            page.wait_for_timeout(500)
+            page.mouse.wheel(0, 140)
+            page.wait_for_timeout(250)
     except Exception:
         pass
 
@@ -461,7 +473,7 @@ def produce_desktop_video(spec: dict, workdir: Path) -> Path:
         si = turn["scene_idx"] if turn else 0
         st, en = scene_ranges.get(si, (0.0, total_dur))
         imgs = scene_imgs[si]
-        rel = (t - st) / max(0.01, en - st)
+        rel = (t - st) / max(0.01, min(4.0, (en - st) * 0.35))
         b_idx = min(len(imgs) - 1, max(0, int(rel * len(imgs))))
         turn_prog = (t - turn["start"]) / max(0.01, turn["end"] - turn["start"]) if turn else 0.0
         chunk_step = min(16, int(turn_prog * max(1, len(turn["text"].split()) // 7 + 1))) if turn else 0

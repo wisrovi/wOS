@@ -3,224 +3,201 @@
     "filename": "16_Lite_Mesa_Redonda_92MB_vs_Gigantes.mp4",
     "edition": "lite",
     "ssh_port": 2224,
-    "title": "Mesa Redonda: 92.40 MB de wOS Lite contra Gigantes de 3 GB",
+    "title": "Mesa Redonda: 92.40 MB de wOS Lite vs Distros de 3 GB",
     "is_dialogue": true,
     "scenes": [
       {
-        "title": "HOOK · ¿Tres Gigas para un Servidor?",
+        "title": "92.40 MB ISO y 268 MB Docker FROM scratch",
         "commands": [
-          "wos fetch"
+          "wos fetch",
+          "duf"
         ],
         "dialogue": [
           {
             "speaker": "C",
-            "text": "¿En serio seguimos descargando tres gigabytes de imagen ISO solo para levantar un nodo Linux en producción?"
+            "text": "En nuestros pipelines de CI/CD seguimos descargando imágenes base de dos o tres gigabytes cuando wOS Lite v0.1.0 parte de FROM scratch con apenas 268 MB en Docker."
           },
           {
             "speaker": "E",
-            "text": "Pues claro, Jorge, si quieres estabilidad, drivers reales y utilidades modernas no te queda más remedio que tragar con eso."
+            "text": "Ya, Jorge, pero una imagen tan reducida suele quedarse en un shell mínimo sin herramientas de diagnóstico para incidentes reales."
           },
           {
             "speaker": "A",
-            "text": "Mira esta terminal en vivo, Tomás: noventa y dos punto cuarenta megabytes totales y ya estamos conectados por SSH."
+            "text": "Mira los datos en vivo: el rootfs.cpio.gz pesa 75.40 MB y la ISO booteable ~92.40 MB con el kernel de ~17 MB, e incluye stack completo en Rust y C. Reducir de tres gigabytes a 268 MB en Docker o ~92.40 MB en ISO recorta drásticamente el tiempo de transferencia en registros y despliegues edge."
           }
         ]
       },
       {
-        "title": "El Tamaño Real en Disco",
+        "title": "Cero libc.so*, Cero glibc y Cero Python",
         "commands": [
-          "df -h",
-          "du -sh /opt/wos /usr /etc"
+          "find /lib /usr/lib -name 'libc.so*' 2>/dev/null || echo '0 libc.so*'",
+          "which python3 || echo '0% Python'"
         ],
         "dialogue": [
-          {
-            "speaker": "E",
-            "text": "A ver, noventa y dos megas me suena a sistema capado sin ni siquiera herramientas básicas de diagnóstico."
-          },
-          {
-            "speaker": "A",
-            "text": "Ejecutamos df y du delante tuyo: el sistema raíz completo pesa apenas setenta y cinco punto cuarenta megabytes."
-          },
           {
             "speaker": "B",
-            "text": "Y aun así trae auditoría nativa, salida JSON y cero paquetes zombis que nadie recuerda actualizar."
-          }
-        ]
-      },
-      {
-        "title": "Cero Python, Cero Lastre",
-        "commands": [
-          "which python3 || echo '0% Python en el sistema base'"
-        ],
-        "dialogue": [
-          {
-            "speaker": "C",
-            "text": "En mis pipelines de CI/CD, mover imágenes de tres gigas quema minutos valiosos y satura el registro."
-          },
-          {
-            "speaker": "B",
-            "text": "Aquí tenemos cero por ciento Python en el sistema base, sin intérpretes ocultos devorando memoria RAM."
+            "text": "La clave técnica está en compilar estáticamente con musl-gcc: tenemos cero libc.so*, cero por ciento glibc y cero por ciento Python en el sistema base."
           },
           {
             "speaker": "E",
-            "text": "Espera un segundo, ¿ni siquiera usáis Python para los scripts de inicialización del arranque?"
+            "text": "¿Ni siquiera un intérprete mínimo de Python para scripts de configuración?"
           },
           {
             "speaker": "A",
-            "text": "Nada de nada, todo corre como binario nativo compilado directamente contra el kernel Linux."
+            "text": "Nada. Todo corre como binario nativo compilado con opt-level=z y lto=fat, apoyado en BusyBox 1.37.0."
           }
         ]
       },
       {
-        "title": "Cero Glibc, Puro Musl Estático",
+        "title": "wos-init PID 1 y wos-hw Directo al Kernel",
         "commands": [
-          "ls -la /lib/ld-musl*",
-          "cat /etc/os-release"
-        ],
-        "dialogue": [
-          {
-            "speaker": "A",
-            "text": "Además hay cero por ciento glibc: todo el espacio de usuario está compilado con musl estático puro."
-          },
-          {
-            "speaker": "B",
-            "text": "Menos código heredado significa menos superficie de ataque y arranques completamente deterministas en cada reinicio."
-          },
-          {
-            "speaker": "C",
-            "text": "Y adiós al clásico infierno de librerías compartidas rotas cuando mueves un binario entre servidores."
-          }
-        ]
-      },
-      {
-        "title": "Herramientas Modernas de Serie",
-        "commands": [
-          "rg --version",
-          "jaq --version"
-        ],
-        "dialogue": [
-          {
-            "speaker": "E",
-            "text": "Vale, pero si entro a depurar un incidente a las tres de la mañana, no quiero pelearme con un busybox pelado."
-          },
-          {
-            "speaker": "C",
-            "text": "Tienes ripgrep y jaq preinstalados de fábrica, mucho más rápidos que grep y jq tradicionales."
-          },
-          {
-            "speaker": "A",
-            "text": "Son binarios modernos en Rust y C listos desde el primer segundo sin tocar repositorios externos."
-          }
-        ]
-      },
-      {
-        "title": "Exploración Visual Instantánea",
-        "commands": [
-          "ll /opt/wos",
-          "tree -L 2 /opt/wos"
-        ],
-        "dialogue": [
-          {
-            "speaker": "E",
-            "text": "Oye, pues ll y tree responden al instante, se siente más ágil que mi propio portátil de trabajo."
-          },
-          {
-            "speaker": "C",
-            "text": "Porque no hay capas pesadas ni demonios ociosos frenando cada llamada al sistema."
-          },
-          {
-            "speaker": "B",
-            "text": "Y bajo /opt/wos todo queda separado con orden quirúrgico para facilitar cualquier auditoría."
-          }
-        ]
-      },
-      {
-        "title": "Hardware en JSON Nativo",
-        "commands": [
+          "ps -ef | head -n 10",
           "wos hw scan --json | jaq '.cpu, .memory'"
         ],
         "dialogue": [
           {
-            "speaker": "B",
-            "text": "Prueba ahora wos hw scan con salida JSON y pásalo directamente por jaq en esta misma consola."
-          },
-          {
-            "speaker": "E",
-            "text": "Impresionante, inventario completo de procesador y memoria estructurado sin instalar ni un agente externo."
-          },
-          {
             "speaker": "C",
-            "text": "Eso lo conectas directo a tu inventario automático por SSH y te olvidas de scripts frágiles."
+            "text": "En ps se ve claro: el PID 1 es wos-init en Rust, sin systemd devorando memoria en segundo plano."
+          },
+          {
+            "speaker": "A",
+            "text": "Y el crate wos-hw lee directamente /sys, /proc y /dev para devolver inventario de CPU y RAM en JSON que filtramos con jaq."
+          },
+          {
+            "speaker": "B",
+            "text": "Menos procesos residentes significa menos superficie de ataque y arranques deterministas. Al leer directamente las interfaces del kernel, wos-hw evita la sobrecarga de lanzar múltiples subprocesos cada vez que necesitas un inventario de nodo."
           }
         ]
       },
       {
-        "title": "Memoria Libre Real",
+        "title": "Zsh 5.9 Estático + ncursesw 6.5",
         "commands": [
-          "free -m",
+          "zsh --version",
+          "eza -la --icons /opt/wos"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Pero cuando entro por SSH a depurar, ¿tengo una consola cómoda o un ash limitado?"
+          },
+          {
+            "speaker": "A",
+            "text": "Te recibe Zsh 5.9 compilado con --disable-dynamic y ncursesw 6.5 estática, con aliases transparentes de Ubuntu: ls, ll y tree ejecutan eza."
+          },
+          {
+            "speaker": "C",
+            "text": "Y cat invoca bat, grep invoca rg, jq invoca jaq, df invoca duf y du invoca dust."
+          }
+        ]
+      },
+      {
+        "title": "Scripts #!/bin/sh Sin Roturas",
+        "commands": [
+          "ls -la /bin/sh",
+          "bat --style=numbers /etc/os-release"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Cuidado con esos aliases: si reemplazan grep o cat en scripts de despliegue, pueden romper parseos automáticos."
+          },
+          {
+            "speaker": "B",
+            "text": "Están aislados únicamente en sesiones interactivas de Zsh. Todo script #!/bin/sh corre directo sobre BusyBox 1.37.0 sin aliases."
+          },
+          {
+            "speaker": "C",
+            "text": "Productividad humana en consola y comportamiento POSIX estricto en automatización. Es el equilibrio exacto entre ergonomía para el operador humano y rigor determinista para los scripts de infraestructura."
+          }
+        ]
+      },
+      {
+        "title": "wos-tui (ratatui 0.26.3) y Herramientas Modernas",
+        "commands": [
+          "wos-tui --help | head -n 8",
+          "btm --version",
+          "zellij --version"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Si tecleas panel abres wos-tui sobre ratatui 0.26.3 con cuatro pestañas; top y htop abren btm; ping abre gping; y split abre zellij."
+          },
+          {
+            "speaker": "C",
+            "text": "Además de Ctrl+R y Ctrl+T con fzf y files con broot para navegar directorios."
+          },
+          {
+            "speaker": "E",
+            "text": "Admito que supera con creces a una imagen minimalista convencional."
+          }
+        ]
+      },
+      {
+        "title": "Dropbear 2024.86 en :2224 y wos-pkg SHA-256",
+        "commands": [
+          "dropbear -V 2>&1 || true",
+          "wos-pkg --help | head -n 8"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "El acceso SSH corre sobre Dropbear 2024.86 en el puerto 2224 con DROPBEAR_SVR_PASSWORD_AUTH=0: autenticación exclusiva por llave pública."
+          },
+          {
+            "speaker": "A",
+            "text": "Y si necesitas paquetes adicionales, wos-pkg exige verificación SHA-256 antes de instalar, completando los seis crates junto a wos-cli y wos-browser. La combinación de Dropbear key-only y verificación SHA-256 en wos-pkg cubre tanto el perímetro de acceso como la cadena de suministro."
+          }
+        ]
+      },
+      {
+        "title": "Auditoría de Disco Bajo /opt/wos",
+        "commands": [
+          "dust -d 2 /opt/wos",
+          "rg -n 'VERSION' /etc/os-release"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Con dust comprobamos el peso exacto bajo /opt/wos y con rg filtramos /etc/os-release en milisegundos."
+          },
+          {
+            "speaker": "E",
+            "text": "No hay archivos temporales olvidados ni cachés de gestores de paquetes ocupando espacio muerto."
+          }
+        ]
+      },
+      {
+        "title": "wos-cli: wos fetch y wos help",
+        "commands": [
+          "wos help",
+          "free -m"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Con wos fetch y wos help cualquier ingeniero nuevo en el equipo entiende el estado del nodo y sus herramientas en segundos."
+          },
+          {
+            "speaker": "B",
+            "text": "Y con free -m confirmas la huella mínima en RAM desde el primer arranque. Un ingeniero recién incorporado puede diagnosticar CPU, memoria, red y disco en menos de un minuto usando comandos familiares."
+          }
+        ]
+      },
+      {
+        "title": "Despliegue Rápido en 3 Comandos",
+        "commands": [
+          "ip -br addr",
           "uname -a"
         ],
         "dialogue": [
           {
-            "speaker": "A",
-            "text": "Mira free menos m: el sistema operativo consume una fracción mínima y deja la RAM libre para tus cargas."
-          },
-          {
-            "speaker": "E",
-            "text": "En mis distros habituales solo el arranque ya se come cientos de megas antes de abrir nada."
-          }
-        ]
-      },
-      {
-        "title": "Interfaz TUI Integrada",
-        "commands": [
-          "wos-tui --version",
-          "wos help"
-        ],
-        "dialogue": [
-          {
-            "speaker": "A",
-            "text": "Y si prefieres panel visual en terminal, wos-tui viene compilado dentro de esos noventa y dos megas."
-          },
-          {
             "speaker": "C",
-            "text": "Además wos help resume todo el ecosistema para que cualquier compañero nuevo se oriente en segundos."
+            "text": "Para probarlo en local o CI/CD solo ejecutas docker pull wisrovi/wos:v0.1.0-lite y docker compose -f docker-compose.lite.yml up -d."
           },
-          {
-            "speaker": "B",
-            "text": "Todo en el puerto SSH dos mil doscientos veinticuatro sin depender de interfaces web pesadas."
-          }
-        ]
-      },
-      {
-        "title": "El Veredicto del Escéptico",
-        "commands": [
-          "du -sh /"
-        ],
-        "dialogue": [
-          {
-            "speaker": "E",
-            "text": "Admito mi derrota: estaba pagando tres gigabytes de grasa innecesaria en cada máquina virtual que desplegaba."
-          },
-          {
-            "speaker": "B",
-            "text": "La ligereza extrema no consiste en recortar capacidades, sino en diseñar con precisión de ingeniería."
-          }
-        ]
-      },
-      {
-        "title": "Cierre · Descarga wOS Lite",
-        "commands": [
-          "wos fetch"
-        ],
-        "dialogue": [
           {
             "speaker": "A",
-            "text": "wOS Lite versión cero punto uno punto cero: noventa y dos punto cuarenta megas, cero Python y cero glibc."
-          },
-          {
-            "speaker": "C",
-            "text": "Pruébalo en tu laboratorio hoy mismo y cuéntanos cuántos gigabytes acabas de jubilar."
+            "text": "Y conectas por ssh -p 2224 root@localhost. 92.40 MB de ISO, cero relleno y control total."
           }
         ]
       }
@@ -230,215 +207,189 @@
     "filename": "17_Lite_Panel_Ubuntu_Sin_Curva_Aprendizaje.mp4",
     "edition": "lite",
     "ssh_port": 2224,
-    "title": "Panel Técnico: Vienes de Ubuntu y Dominas wOS Lite en 3 Minutos",
+    "title": "Panel Técnico: De Ubuntu a wOS Lite en Zsh 5.9 Sin Curva de Aprendizaje",
     "is_dialogue": true,
     "scenes": [
       {
-        "title": "HOOK · ¿Cambiar de Distro Duele?",
+        "title": "Misma Sintaxis Sobre Base FROM scratch",
         "commands": [
-          "wos fetch"
+          "wos fetch",
+          "uname -a"
         ],
         "dialogue": [
           {
             "speaker": "E",
-            "text": "A mí no me vendáis otro Linux raro donde tengo que reaprender hasta cómo listar un simple directorio."
-          },
-          {
-            "speaker": "A",
-            "text": "Si ya sabes manejar Ubuntu o Debian, Tomás, ya sabes operar wOS Lite versión cero punto uno punto cero."
+            "text": "Como sysadmin acostumbrado a Ubuntu, mi mayor freno con sistemas minimalistas es perder velocidad recordando flags distintos en medio de una incidencia."
           },
           {
             "speaker": "D",
-            "text": "Te reto a escribir tus comandos de siempre ahora mismo por SSH en el puerto dos mil doscientos veinticuatro."
+            "text": "En wOS Lite v0.1.0 entras con ssh -p 2224 root@localhost a Zsh 5.9 estático compilado con --disable-dynamic y ncursesw 6.5 y todo responde como esperas."
+          },
+          {
+            "speaker": "A",
+            "text": "Debajo corre una imagen FROM scratch de 268 MB en Docker y 75.40 MB de rootfs.cpio.gz, pero por encima conservas tus comandos diarios. La transición resulta transparente porque el entorno interactivo respeta los mismos verbos de administración que usas a diario en servidores Ubuntu."
           }
         ]
       },
       {
-        "title": "Tus Comandos de Siempre, Más Rápidos",
+        "title": "eza, bat y rg en Lugar de ls, cat y grep",
         "commands": [
-          "ls -la /",
-          "ll /etc"
-        ],
-        "dialogue": [
-          {
-            "speaker": "E",
-            "text": "A ver qué pasa si tiro un ls y un ll de toda la vida sobre la raíz y la carpeta /etc."
-          },
-          {
-            "speaker": "D",
-            "text": "Exactamente la misma ergonomía POSIX, pero respaldada por binarios estáticos que no esperan librerías dinámicas."
-          },
-          {
-            "speaker": "A",
-            "text": "Cero curva de aprendizaje para el equipo y cien por ciento velocidad nativa desde el primer comando."
-          }
-        ]
-      },
-      {
-        "title": "Árbol y Lectura sin Sorpresas",
-        "commands": [
-          "tree -L 2 /etc",
-          "cat /etc/os-release"
-        ],
-        "dialogue": [
-          {
-            "speaker": "E",
-            "text": "Vale, tree y cat responden idénticos a mi estación de trabajo Ubuntu, sin banderas raras."
-          },
-          {
-            "speaker": "A",
-            "text": "Respetamos la jerarquía estándar de archivos para que cualquier runbook de tu empresa siga funcionando igual."
-          },
-          {
-            "speaker": "D",
-            "text": "Incluso un operador de guardia cansado se siente cómodo desde el primer minuto."
-          }
-        ]
-      },
-      {
-        "title": "Espacio en Disco sin Misterios",
-        "commands": [
-          "df -h",
-          "du -sh /var /tmp /opt/wos"
-        ],
-        "dialogue": [
-          {
-            "speaker": "E",
-            "text": "Comprobemos df y du ahora mismo, porque en sistemas ligeros siempre me cambian las opciones."
-          },
-          {
-            "speaker": "D",
-            "text": "Aquí todo responde limpio y además ves la diferencia brutal: menos de cien megas ocupados en disco."
-          },
-          {
-            "speaker": "A",
-            "text": "La ISO completa pesa noventa y dos punto cuarenta megabytes, casi treinta veces menos que una distro convencional."
-          }
-        ]
-      },
-      {
-        "title": "Búsqueda Turbo con Ripgrep",
-        "commands": [
-          "rg -n \"VERSION\" /etc/os-release"
-        ],
-        "dialogue": [
-          {
-            "speaker": "A",
-            "text": "Si estás acostumbrado a grep, prueba rg para localizar claves en archivos de configuración en milisegundos."
-          },
-          {
-            "speaker": "E",
-            "text": "Brutal, ya no tengo que recordar ni instalar paquetes extra después de cada despliegue limpio."
-          },
-          {
-            "speaker": "D",
-            "text": "En campo eso significa resolver incidencias antes de que caiga la cobertura."
-          }
-        ]
-      },
-      {
-        "title": "JSON sin Sufrir con Sed ni Awk",
-        "commands": [
-          "wos hw scan --json | jaq '.storage'"
+          "eza --tree --level=2 /opt/wos",
+          "bat --style=numbers /etc/os-release"
         ],
         "dialogue": [
           {
             "speaker": "D",
-            "text": "En proyectos Edge siempre sufrimos parseando salidas de hardware con expresiones regulares frágiles."
-          },
-          {
-            "speaker": "A",
-            "text": "Con wos hw scan en JSON y jaq extraes almacenamiento, CPU o red en una sola tubería."
+            "text": "Escribes ls, ll o tree y Zsh ejecuta eza; escribes cat y ves bat con números de línea; escribes grep y corre ripgrep."
           },
           {
             "speaker": "E",
-            "text": "Eso en Ubuntu me obliga a instalar jq y dependencias adicionales en cada nodo remoto."
+            "text": "Lo valioso es no tener que subir dotfiles propios cada vez que despliegas un nodo nuevo."
+          },
+          {
+            "speaker": "A",
+            "text": "Exacto, vienen compilados contra musl-gcc con opt-level=z y lto=fat dentro de la ISO de ~92.40 MB. Incluso al inspeccionar directorios extensos, eza ordena permisos y tamaños legibles mientras ripgrep omite binarios automáticamente sin banderas adicionales. Incluso al inspeccionar directorios extensos, eza ordena permisos y tamaños legibles mientras ripgrep omite binarios automáticamente sin banderas adicionales."
           }
         ]
       },
       {
-        "title": "Cero Python, Cero Conflictos de Entorno",
+        "title": "duf, dust y jaq Para Diagnóstico Rápido",
         "commands": [
-          "which python3 || echo '0% Python: cero conflictos de pip'"
+          "duf",
+          "dust -d 2 /usr",
+          "wos hw scan --json | jaq '.cpu, .storage'"
         ],
         "dialogue": [
           {
             "speaker": "D",
-            "text": "Aquí hay cero por ciento Python, así que olvídate de romper el sistema por actualizar un paquete."
+            "text": "También df abre duf, du abre dust y jq abre jaq para procesar salidas JSON."
           },
           {
             "speaker": "E",
-            "text": "Cuántas madrugadas perdidas por un conflicto de Python en producción, no quiero ni recordarlo."
+            "text": "Encadenar wos hw scan --json con jaq leyendo /sys, /proc y /dev desde wos-hw es mucho más limpio que parsear texto con awk."
           },
           {
             "speaker": "A",
-            "text": "Y también cero por ciento glibc: todo el sistema corre sobre musl estático puro."
+            "text": "Y recuerda que todo esto funciona con cero por ciento Python y cero por ciento glibc. Esa combinación de duf, dust y jaq sobre JSON nativo convierte tareas tediosas de auditoría en consultas de una sola línea."
           }
         ]
       },
       {
-        "title": "Estructura Clara bajo /opt/wos",
+        "title": "btm y gping para Latencia y Recursos",
         "commands": [
-          "ll /opt/wos",
-          "tree -L 2 /opt/wos"
-        ],
-        "dialogue": [
-          {
-            "speaker": "A",
-            "text": "Mira qué limpio queda todo bajo /opt/wos: binarios propios y configuración perfectamente separados."
-          },
-          {
-            "speaker": "E",
-            "text": "Nada de cientos de archivos dispersos por todo el sistema."
-          }
-        ]
-      },
-      {
-        "title": "Ayuda Clara y TUI Lista",
-        "commands": [
-          "wos help",
-          "wos-tui --version"
-        ],
-        "dialogue": [
-          {
-            "speaker": "A",
-            "text": "Cuando quieras explorar utilidades propias, wos help te guía y wos-tui te ofrece control visual."
-          },
-          {
-            "speaker": "D",
-            "text": "Incluso por una conexión SSH lenta de satélite o 4G funciona fluido como la seda."
-          }
-        ]
-      },
-      {
-        "title": "El Cambio Mental de Tomás",
-        "commands": [
-          "ls -la /lib/ld-musl*"
-        ],
-        "dialogue": [
-          {
-            "speaker": "E",
-            "text": "Me habéis pillado: esperaba una consola hostil y parece mi casa de siempre pero en versión supersónica."
-          },
-          {
-            "speaker": "A",
-            "text": "Musl puro por debajo, ergonomía familiar por encima y noventa y dos punto cuarenta megas de ISO."
-          }
-        ]
-      },
-      {
-        "title": "Cierre · Migra Sin Fricción",
-        "commands": [
-          "wos fetch"
+          "btm --version",
+          "gping --version"
         ],
         "dialogue": [
           {
             "speaker": "D",
-            "text": "Si vienes de Ubuntu o Debian, ya estás capacitado para operar wOS Lite hoy mismo."
+            "text": "Para revisar carga del sistema, top y htop abren btm, mientras ping abre gping con gráfica de latencia en tiempo real."
           },
           {
             "speaker": "E",
-            "text": "Me llevo la ISO al rack de pruebas esta misma tarde sin pensarlo dos veces."
+            "text": "En conexiones remotas por SSH tener gráficas ASCII inmediatas sin instalar nada extra ahorra mucho tiempo. Monitorizar latencia de red con gping y uso de CPU con btm evita abrir herramientas externas cuando depuras cuellos de botella en tiempo real."
+          }
+        ]
+      },
+      {
+        "title": "fzf y broot Para Navegación Instantánea",
+        "commands": [
+          "printf 'wos fetch\nwos hw scan\nwos-tui\n' | fzf --filter='wos'",
+          "broot --version"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "En Zsh 5.9, Ctrl+R busca tu historial y Ctrl+T inserta rutas usando fzf, y el alias files abre broot sobre el árbol de carpetas."
+          },
+          {
+            "speaker": "A",
+            "text": "Todo en binarios estáticos con cero libc.so* dinámicas. Incluso en sesiones de rescate con ancho de banda limitado, fzf y broot responden al instante sin latencia perceptible."
+          }
+        ]
+      },
+      {
+        "title": "wos-tui (ratatui 0.26.3) y zellij",
+        "commands": [
+          "wos-tui --help | head -n 8",
+          "zellij --version"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Con panel lanzas wos-tui sobre ratatui 0.26.3 en cuatro pestañas, y con split divides la terminal usando zellij."
+          },
+          {
+            "speaker": "E",
+            "text": "Tener multiplexor y tablero de control integrados de fábrica evita abrir cinco ventanas SSH. Cambiar entre las cuatro pestañas de wos-tui sobre ratatui 0.26.3 te da visibilidad completa de sistema, procesos, red y paquetes desde una sola sesión."
+          }
+        ]
+      },
+      {
+        "title": "POSIX #!/bin/sh Aislado en BusyBox 1.37.0",
+        "commands": [
+          "ls -la /bin/sh",
+          "busybox | head -n 3"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "¿Y mis scripts heredados de Ubuntu con cabecera #!/bin/sh? ¿No fallan con los aliases?"
+          },
+          {
+            "speaker": "A",
+            "text": "En absoluto: #!/bin/sh ejecuta BusyBox 1.37.0 puro sin cargar aliases de Zsh, conservando la salida POSIX exacta de grep, cat y ls. Mantener BusyBox 1.37.0 limpio para #!/bin/sh asegura cero regresiones al migrar scripts de respaldo, monitoreo o arranque desde otras distros."
+          }
+        ]
+      },
+      {
+        "title": "wos-init, wos-cli, wos-pkg y wos-browser",
+        "commands": [
+          "ps -ef | head -n 10",
+          "wos help"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Además wos-init gestiona el PID 1, wos-cli entrega wos fetch y wos help, wos-pkg exige SHA-256 en paquetes y wos-browser cubre consultas web en texto."
+          },
+          {
+            "speaker": "D",
+            "text": "Seis crates Rust compactos con opt-level=z y lto=fat. Cada uno de estos seis crates compilados con opt-level=z y lto=fat arranca en milisegundos sobre musl-gcc sin bibliotecas compartidas. Cada uno de estos seis crates compilados con opt-level=z y lto=fat arranca en milisegundos sobre musl-gcc sin bibliotecas compartidas."
+          }
+        ]
+      },
+      {
+        "title": "Dropbear 2024.86 en :2224 Key-Only",
+        "commands": [
+          "dropbear -V 2>&1 || true",
+          "ss -tulpn || netstat -tuln"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Veo Dropbear 2024.86 en el puerto 2224 con DROPBEAR_SVR_PASSWORD_AUTH=0, así que la seguridad por llave viene forzada de serie."
+          },
+          {
+            "speaker": "A",
+            "text": "Exacto, listo para producción desde el primer arranque. Y al forzar llaves SSH desde el código fuente de Dropbear 2024.86, la comodidad de uso nunca compromete el endurecimiento del nodo."
+          }
+        ]
+      },
+      {
+        "title": "Arriba en Segundos con Docker Compose",
+        "commands": [
+          "free -m",
+          "ip -br addr"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Pruébalo hoy: docker pull wisrovi/wos:v0.1.0-lite, docker compose -f docker-compose.lite.yml up -d y ssh -p 2224 root@localhost."
+          },
+          {
+            "speaker": "E",
+            "text": "Curva de aprendizaje cero para cualquiera que venga de Ubuntu."
           }
         ]
       }
@@ -448,227 +399,179 @@
     "filename": "18_Lite_Debate_Seguridad_Musl_Cero_Glibc.mp4",
     "edition": "lite",
     "ssh_port": 2224,
-    "title": "Debate de Seguridad: Por Qué Cero Glibc y Musl Estático Blindan tu Infraestructura",
+    "title": "Debate de Seguridad: 0 libc.so*, Dropbear Key-Only y SHA-256 en wOS Lite",
     "is_dialogue": true,
     "scenes": [
       {
-        "title": "HOOK · Tu Mayor Vulnerabilidad es tu Libc",
+        "title": "Superficie de Ataque Mínima FROM scratch",
         "commands": [
-          "wos fetch"
+          "wos fetch",
+          "find /lib /usr/lib -name 'libc.so*' 2>/dev/null || echo '0 libc.so* (0% glibc)'"
         ],
         "dialogue": [
           {
             "speaker": "B",
-            "text": "La mayoría de equipos parchea firewalls mientras deja millones de líneas de glibc expuestas en cada servidor."
-          },
-          {
-            "speaker": "E",
-            "text": "Pero glibc es el estándar de la industria, Ximena, ¿no es arriesgado abandonarla en producción?"
+            "text": "En auditoría de seguridad importa lo que existe en disco. En wOS Lite FROM scratch contamos cero archivos libc.so* y cero por ciento glibc."
           },
           {
             "speaker": "A",
-            "text": "Arriesgado es cargar décadas de deuda técnica cuando puedes compilar todo en musl estático puro."
+            "text": "Todo el espacio de usuario se compila contra musl-gcc en estático, dejando el rootfs.cpio.gz en 75.40 MB y la imagen Docker en 268 MB. Cada binario ausente en disco es una vulnerabilidad que jamás tendrás que parchear de urgencia en tu flota de servidores."
           }
         ]
       },
       {
-        "title": "Auditoría de Librerías en Vivo",
+        "title": "Cero Python en el Sistema Base",
         "commands": [
-          "ls -la /lib/ld-musl*",
-          "cat /etc/os-release"
+          "which python3 || echo '0% Python'",
+          "ls -la /lib/ld-musl*"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Al eliminar Python —cero por ciento Python en el sistema base— desaparecen de golpe los riesgos de pip y módulos interpretados."
+          },
+          {
+            "speaker": "C",
+            "text": "Y en nuestros escaneos de contenedores en CI/CD eso reduce casi a cero las alertas de vulnerabilidades heredadas. En entornos regulados o de alta criticidad, eliminar intérpretes completos del sistema base simplifica enormemente las auditorías de cumplimiento."
+          }
+        ]
+      },
+      {
+        "title": "Dropbear 2024.86 con DROPBEAR_SVR_PASSWORD_AUTH=0",
+        "commands": [
+          "dropbear -V 2>&1 || true",
+          "ss -tulpn || netstat -tuln"
         ],
         "dialogue": [
           {
             "speaker": "B",
-            "text": "Mira la consola: cero por ciento glibc en todo el sistema de archivos de wOS Lite."
+            "text": "El plano SSH corre sobre Dropbear 2024.86 en el puerto 2224 compilado con DROPBEAR_SVR_PASSWORD_AUTH=0."
           },
           {
             "speaker": "C",
-            "text": "Cada vez que sale un fallo crítico en glibc, en distros grandes nos toca reconstruir cientos de imágenes."
+            "text": "No depende de una línea en sshd_config que alguien pueda cambiar: la autenticación por contraseña está excluida del binario."
           },
           {
             "speaker": "D",
-            "text": "Y en nodos Edge remotos, una actualización rota de librerías compartidas puede dejarte sin acceso físico."
+            "text": "Así al ejecutar ssh -p 2224 root@localhost solo autentica mediante llave criptográfica válida. Al compilar Dropbear 2024.86 con DROPBEAR_SVR_PASSWORD_AUTH=0 contra musl-gcc, tampoco existen módulos PAM dinámicos que puedan ser manipulados en disco. Al compilar Dropbear 2024.86 con DROPBEAR_SVR_PASSWORD_AUTH=0 contra musl-gcc, tampoco existen módulos PAM dinámicos que puedan ser manipulados en disco."
           }
         ]
       },
       {
-        "title": "Cero Python: Adiós a la Cadena de Suministro Frágil",
+        "title": "wos-init PID 1 y BusyBox 1.37.0",
         "commands": [
-          "which python3 || echo '0% Python: superficie mínima'"
-        ],
-        "dialogue": [
-          {
-            "speaker": "B",
-            "text": "Ahora suma el segundo pilar de seguridad: cero por ciento Python en el sistema base."
-          },
-          {
-            "speaker": "E",
-            "text": "¿Eso elimina también vectores de ejecución de scripts arbitrarios durante una fase de post-explotación?"
-          },
-          {
-            "speaker": "B",
-            "text": "Exactamente, un atacante no encuentra intérpretes ni gestores de paquetes listos para descargar payloads."
-          },
-          {
-            "speaker": "C",
-            "text": "Y además desaparece el ruido de alertas de vulnerabilidades en cientos de librerías Python transitivas."
-          }
-        ]
-      },
-      {
-        "title": "Binarios Estáticos y Determinismo",
-        "commands": [
-          "ll /opt/wos",
-          "wos-tui --version"
+          "ps -ef | head -n 10",
+          "busybox | head -n 3"
         ],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Cada binario clave está enlazado de forma estática contra musl, evitando secuestros clásicos por carga dinámica."
+            "text": "El PID 1 es wos-init en Rust, compilado con opt-level=z y lto=fat, acompañado de BusyBox 1.37.0 para utilidades POSIX."
           },
           {
-            "speaker": "C",
-            "text": "En auditorías de cumplimiento, saber exactamente qué entra en noventa y dos punto cuarenta megas vale oro."
-          },
-          {
-            "speaker": "D",
-            "text": "Lo que verificas en laboratorio es exactamente lo que arranca en la planta industrial."
+            "speaker": "B",
+            "text": "Sin systemd ni demonios D-Bus, toda la tabla de procesos es auditable en segundos. Con wos-init como PID 1 y BusyBox 1.37.0, el árbol de procesos permanece acotado y fácil de inspeccionar en cualquier momento."
           }
         ]
       },
       {
-        "title": "Inspección Rápida de Configuración",
+        "title": "Aislamiento POSIX #!/bin/sh",
         "commands": [
-          "rg -n \"root\" /etc/passwd",
-          "tree -L 2 /etc"
+          "ls -la /bin/sh",
+          "rg -n 'NAME|VERSION' /etc/os-release"
         ],
         "dialogue": [
           {
             "speaker": "E",
-            "text": "Con rg y tree puedo auditar usuarios locales y archivos de configuración en dos segundos."
+            "text": "Y en automatización, los scripts #!/bin/sh corren directo en BusyBox 1.37.0 sin cargar los aliases interactivos de Zsh 5.9."
           },
           {
             "speaker": "D",
-            "text": "Cuanto menos código superfluo hay en el nodo, más fácil es detectar cualquier anomalía."
-          },
-          {
-            "speaker": "B",
-            "text": "La visibilidad inmediata por SSH es clave cuando respondes ante un incidente real."
+            "text": "Mientras tanto, el operador interactivo conserva ls, ll y tree en eza, cat en bat y grep en rg. Aislar los aliases en Zsh 5.9 y mantener BusyBox 1.37.0 puro para #!/bin/sh evita que un script administrativo interprete salidas coloreadas por error."
           }
         ]
       },
       {
-        "title": "Huella Mínima en Disco y Memoria",
+        "title": "wos-pkg con Verificación SHA-256",
         "commands": [
-          "df -h",
-          "du -sh /usr /etc /opt/wos"
+          "wos-pkg --help | head -n 10",
+          "dust -d 2 /opt/wos"
         ],
         "dialogue": [
           {
-            "speaker": "C",
-            "text": "Menos paquetes significa menos puertos abiertos, menos demonios ociosos y menos falsos positivos en alertas."
-          },
-          {
             "speaker": "B",
-            "text": "En ciberseguridad la simplicidad radical siempre gana como primera línea de defensa preventiva."
-          },
-          {
-            "speaker": "A",
-            "text": "Y al ocupar menos de cien megas en disco, puedes validar la integridad completa en segundos."
-          }
-        ]
-      },
-      {
-        "title": "Telemetría de Hardware Verificable",
-        "commands": [
-          "wos hw scan --json | jaq '.cpu, .network'"
-        ],
-        "dialogue": [
-          {
-            "speaker": "D",
-            "text": "Incluso el inventario con wos hw scan sale en JSON limpio para nuestros SIEM sin instalar agentes pesados."
-          },
-          {
-            "speaker": "E",
-            "text": "Y filtrado al vuelo con jaq en el propio nodo sin abrir brechas ni servicios extra."
+            "text": "Cuando hace falta instalar un complemento, wos-pkg verifica estrictamente el hash SHA-256 antes de descomprimir nada en disco."
           },
           {
             "speaker": "C",
-            "text": "Eso simplifica cualquier respuesta ante incidentes en entornos aislados o con poco ancho de banda."
+            "text": "Eso garantiza integridad de extremo a extremo desde el registro hasta el nodo. Validar SHA-256 antes de descomprimir bloquea cualquier artefacto alterado en tránsito o en espejos comprometidos."
           }
         ]
       },
       {
-        "title": "Comparativa de Superficie de Ataque",
+        "title": "wos-hw Directo a /sys, /proc y /dev",
         "commands": [
-          "ls /usr/bin | wc -l",
-          "ps"
+          "wos hw scan --json | jaq '.cpu, .memory'"
         ],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Cuenta los binarios instalados y los procesos activos: solo lo estrictamente necesario para operar."
-          },
-          {
-            "speaker": "E",
-            "text": "Es la primera vez que veo una tabla de procesos tan limpia tras un arranque completo."
+            "text": "Para telemetría segura, wos-hw lee /sys, /proc y /dev en Rust sin lanzar shells intermedios y jaq filtra la salida JSON."
           },
           {
             "speaker": "B",
-            "text": "Si no está instalado, nadie puede explotarlo."
+            "text": "Eliminamos vectores clásicos de inyección de comandos en scripts de inventario. Exponer datos de /sys, /proc y /dev mediante wos-hw y filtrarlos con jaq reemplaza cadenas frágiles de awk y sed en scripts de auditoría. Exponer datos de /sys, /proc y /dev mediante wos-hw y filtrarlos con jaq reemplaza cadenas frágiles de awk y sed en scripts de auditoría."
           }
         ]
       },
       {
-        "title": "Operación Segura por Defecto",
+        "title": "wos-tui y wos-browser Sin Superficie Web",
         "commands": [
-          "wos help"
+          "wos-tui --help | head -n 8",
+          "wos-browser --help | head -n 8 || which wos-browser"
         ],
         "dialogue": [
           {
-            "speaker": "B",
-            "text": "No necesitas endurecer el sistema durante horas porque wOS Lite nace endurecido por diseño."
-          },
-          {
-            "speaker": "C",
-            "text": "De fábrica a producción con la misma imagen compacta de noventa y dos punto cuarenta megas."
-          },
-          {
             "speaker": "D",
-            "text": "Y con wos help cualquier auditor revisa las capacidades del sistema sin adivinar comandos."
+            "text": "Con panel abrimos wos-tui sobre ratatui 0.26.3 en cuatro pestañas y con wos-browser consultamos endpoints locales sin abrir puertos HTTP hacia fuera."
+          },
+          {
+            "speaker": "E",
+            "text": "Más btm, duf, dust, gping, fzf, broot y zellij disponibles en consola. Reducir la exposición de servicios HTTP y mantener herramientas de consola estáticas limita al mínimo cualquier movimiento lateral."
           }
         ]
       },
       {
-        "title": "Memoria Limpia sin Procesos Ocultos",
+        "title": "Zsh 5.9 (--disable-dynamic) + ncursesw 6.5",
         "commands": [
+          "zsh --version",
+          "duf"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Incluso Zsh 5.9 está compilado con --disable-dynamic junto a ncursesw 6.5 estática para impedir la carga de módulos externos no firmados."
+          },
+          {
+            "speaker": "B",
+            "text": "Todo empaquetado en una ISO de ~92.40 MB contando los ~17 MB del kernel Linux. Desactivar la carga dinámica en Zsh 5.9 cierra también la puerta a inyección de bibliotecas en sesiones administrativas."
+          }
+        ]
+      },
+      {
+        "title": "Despliegue Auditado en 3 Pasos",
+        "commands": [
+          "wos help",
           "free -m"
         ],
         "dialogue": [
           {
-            "speaker": "A",
-            "text": "Sin servicios en segundo plano innecesarios, la memoria queda intacta y predecible en todo momento."
+            "speaker": "C",
+            "text": "Para auditarlo hoy mismo: docker pull wisrovi/wos:v0.1.0-lite y docker compose -f docker-compose.lite.yml up -d."
           },
           {
-            "speaker": "E",
-            "text": "Así es mucho más fácil detectar cualquier comportamiento anómalo en tiempo real."
-          }
-        ]
-      },
-      {
-        "title": "Cierre · Seguridad por Sustracción",
-        "commands": [
-          "wos fetch"
-        ],
-        "dialogue": [
-          {
             "speaker": "A",
-            "text": "Cero glibc, cero Python y musl estático: la verdadera seguridad empieza por lo que decides no incluir."
-          },
-          {
-            "speaker": "E",
-            "text": "Convencido al cien por cien, esto redefine por completo nuestra línea base de servidores."
+            "text": "Conecta por ssh -p 2224 root@localhost y verifica cada binario, cada digest SHA-256 y cero glibc en vivo. Verificar que existen cero archivos libc.so* y cero por ciento Python toma literalmente un segundo tras conectar por ssh -p 2224 root@localhost."
           }
         ]
       }
@@ -678,228 +581,177 @@
     "filename": "19_Lite_Reto_IoT_Edge_En_Vivo_SSH.mp4",
     "edition": "lite",
     "ssh_port": 2224,
-    "title": "Reto en Vivo por SSH: Domina un Nodo Edge IoT en 92.40 MB",
+    "title": "Reto Edge en Vivo por SSH :2224: Dominando wOS Lite en 92.40 MB",
     "is_dialogue": true,
     "scenes": [
       {
-        "title": "HOOK · Sesenta Segundos para Diagnosticar un Nodo",
+        "title": "Pull y Arranque del Nodo Edge",
         "commands": [
-          "wos fetch"
-        ],
-        "dialogue": [
-          {
-            "speaker": "D",
-            "text": "Tomás, tienes un nodo Edge recién encendido por SSH en el puerto dos mil doscientos veinticuatro: diagnostícalo ya."
-          },
-          {
-            "speaker": "E",
-            "text": "¿Un nodo de noventa y dos punto cuarenta megas sin Python ni agentes pesados? Acepto el reto en vivo."
-          },
-          {
-            "speaker": "C",
-            "text": "El reloj está corriendo, vamos a comprobar cuánto tardas en sacar hardware, disco y red."
-          }
-        ]
-      },
-      {
-        "title": "Paso 1: Inventario Hardware en JSON",
-        "commands": [
-          "wos hw scan --json | jaq '.'"
-        ],
-        "dialogue": [
-          {
-            "speaker": "E",
-            "text": "Lanzo wos hw scan en formato JSON y lo paso por jaq para inspeccionar toda la placa."
-          },
-          {
-            "speaker": "A",
-            "text": "En menos de un segundo ya tienes CPU, memoria RAM, almacenamiento y adaptadores detectados."
-          },
-          {
-            "speaker": "D",
-            "text": "En campo, ahorrar ese tiempo cuando estás colgado de una antena celular lo cambia todo."
-          }
-        ]
-      },
-      {
-        "title": "Paso 2: Verificar Almacenamiento Flash",
-        "commands": [
-          "df -h",
-          "du -sh /opt/wos /var"
-        ],
-        "dialogue": [
-          {
-            "speaker": "E",
-            "text": "Reviso df y du: apenas ocupa espacio y deja casi toda la tarjeta industrial libre para telemetría."
-          },
-          {
-            "speaker": "C",
-            "text": "Y al minimizar escrituras innecesarias, alargas muchísimo la vida útil de las memorias flash."
-          },
-          {
-            "speaker": "A",
-            "text": "Menos desgaste de disco equivale a menos visitas técnicas a sitios remotos."
-          }
-        ]
-      },
-      {
-        "title": "Paso 3: Inspección del Sistema de Archivos",
-        "commands": [
-          "tree -L 2 /opt/wos",
-          "ll /etc"
-        ],
-        "dialogue": [
-          {
-            "speaker": "D",
-            "text": "Ahora comprueba la estructura interna bajo /opt/wos y /etc sin instalar ni un paquete adicional."
-          },
-          {
-            "speaker": "E",
-            "text": "Todo ordenado al milímetro, nada de carpetas caóticas ni scripts temporales perdidos por el sistema."
-          },
-          {
-            "speaker": "C",
-            "text": "Así da gusto automatizar auditorías en flotas enteras."
-          }
-        ]
-      },
-      {
-        "title": "Paso 4: Búsqueda Instantánea en Configuraciones",
-        "commands": [
-          "rg -n \"wOS\" /etc/os-release",
-          "cat /etc/os-release"
-        ],
-        "dialogue": [
-          {
-            "speaker": "A",
-            "text": "Con ripgrep integrado buscas cualquier parámetro en archivos de configuración al instante."
-          },
-          {
-            "speaker": "E",
-            "text": "Cero latencia, parece que estuviera trabajando en local y no a través de un túnel SSH."
-          },
-          {
-            "speaker": "D",
-            "text": "Y cat confirma al vuelo la versión exacta desplegada en el dispositivo."
-          }
-        ]
-      },
-      {
-        "title": "Paso 5: Confirmar Ausencia de Lastre",
-        "commands": [
-          "which python3 || echo '0% Python confirmado'",
-          "ls -la /lib/ld-musl*"
-        ],
-        "dialogue": [
-          {
-            "speaker": "C",
-            "text": "Confirma ahora el stack subyacente: cero por ciento Python y cero por ciento glibc."
-          },
-          {
-            "speaker": "D",
-            "text": "Puro musl estático diseñado para aguantar cortes eléctricos y volver en línea en segundos."
-          },
-          {
-            "speaker": "E",
-            "text": "Sin intérpretes pesados que se corrompan tras un apagón brusco."
-          }
-        ]
-      },
-      {
-        "title": "Paso 6: Chequeo Rápido de Red",
-        "commands": [
-          "wos hw scan --json | jaq '.network'"
-        ],
-        "dialogue": [
-          {
-            "speaker": "E",
-            "text": "Extraigo únicamente la sección de red con jaq para alimentar nuestro monitoreo centralizado."
-          },
-          {
-            "speaker": "A",
-            "text": "Una sola tubería limpia que puedes disparar desde cualquier orquestador SSH sin agentes residentes."
-          },
-          {
-            "speaker": "C",
-            "text": "Y responde en milisegundos incluso sobre enlaces satelitales o redes industriales congestionadas."
-          }
-        ]
-      },
-      {
-        "title": "Paso 7: Memoria Disponible en Borde",
-        "commands": [
-          "free -m",
+          "wos fetch",
           "uname -a"
         ],
         "dialogue": [
           {
             "speaker": "D",
-            "text": "Mira free menos m: casi toda la RAM física queda libre para tus contenedores o sensores."
-          },
-          {
-            "speaker": "E",
-            "text": "Eso me permite usar hardware Edge mucho más económico sin sacrificar estabilidad operativa."
-          },
-          {
-            "speaker": "C",
-            "text": "Y con menos consumo de memoria también bajas la temperatura en cajas selladas sin ventilador."
-          }
-        ]
-      },
-      {
-        "title": "Paso 8: Consola TUI en el Borde",
-        "commands": [
-          "wos-tui --version",
-          "wos help"
-        ],
-        "dialogue": [
-          {
-            "speaker": "D",
-            "text": "Y si mandas a un técnico de campo al sitio, abre wos-tui o consulta wos help directamente."
-          },
-          {
-            "speaker": "E",
-            "text": "Prueba superada en tiempo récord, no eché en falta absolutamente ninguna herramienta."
+            "text": "Arrancamos el reto en vivo: ejecutamos docker pull wisrovi/wos:v0.1.0-lite, levantamos docker compose -f docker-compose.lite.yml up -d y entramos por ssh -p 2224 root@localhost."
           },
           {
             "speaker": "A",
-            "text": "Todo incluido dentro del mismo binario ligero sin descargas posteriores."
+            "text": "Es una imagen FROM scratch de 268 MB en Docker, 75.40 MB de rootfs.cpio.gz y ~92.40 MB en ISO con el kernel de ~17 MB, perfecta para enlaces edge. En ubicaciones remotas con enlaces intermitentes, poder descargar 268 MB en Docker o ~92.40 MB en ISO marca la diferencia operativa. Al partir de FROM scratch, el contenedor arranca sin servicios superfluos y deja el puerto 2224 escuchando en cuanto termina el levantamiento."
           }
         ]
       },
       {
-        "title": "Despliegue Masivo en Flotas IoT",
+        "title": "Handshake Key-Only con Dropbear 2024.86",
         "commands": [
-          "ls -la /"
+          "dropbear -V 2>&1 || true",
+          "ip -br addr"
         ],
         "dialogue": [
           {
             "speaker": "C",
-            "text": "Imagina actualizar mil gateways remotos bajando noventa y dos punto cuarenta megas en lugar de dos gigabytes."
-          },
-          {
-            "speaker": "D",
-            "text": "Ahorro directo en datos móviles, ventanas de mantenimiento más cortas y menor tasa de fallos."
+            "text": "Dropbear 2024.86 en el puerto 2224 valida nuestra llave pública porque DROPBEAR_SVR_PASSWORD_AUTH=0 deshabilita contraseñas."
           },
           {
             "speaker": "A",
-            "text": "Escala igual de bien en un nodo único que en diez mil dispositivos distribuidos."
+            "text": "Y al entrar, wos-cli ejecuta wos fetch mostrándonos estado de red y versión al instante. La respuesta inmediata de wos fetch tras el handshake SSH te da visibilidad completa del nodo antes de escribir el segundo comando."
           }
         ]
       },
       {
-        "title": "Cierre · Edge Sin Compromisos",
+        "title": "Cero libc.so* y Cero Python Verificado",
         "commands": [
-          "wos fetch"
+          "find /lib /usr/lib -name 'libc.so*' 2>/dev/null || echo '0 libc.so*'",
+          "which python3 || echo '0% Python'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Primer chequeo del reto: cero archivos libc.so*, cero por ciento glibc y cero por ciento Python en el sistema base."
+          },
+          {
+            "speaker": "C",
+            "text": "Todo compilado con musl-gcc, opt-level=z y lto=fat sobre BusyBox 1.37.0. Con cero archivos libc.so* y cero Python, la memoria disponible queda libre para los contenedores o servicios propios del borde."
+          }
+        ]
+      },
+      {
+        "title": "Diagnóstico de Hardware con wos-hw y jaq",
+        "commands": [
+          "wos hw scan --json | jaq '.cpu, .memory, .storage'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Segundo paso: necesito CPU, RAM y almacenamiento del nodo sin instalar utilidades."
+          },
+          {
+            "speaker": "A",
+            "text": "wos-hw lee /sys, /proc y /dev directamente y jq —mapeado a jaq— filtra el JSON en una línea. Obtener CPU, RAM y bloques directamente desde /sys, /proc y /dev en JSON evita instalar agentes pesados en hardware limitado. Ver la topología de bloques y memoria en JSON limpio con jaq facilita automatizar alertas desde nodos remotos sin instalar agentes adicionales."
+          }
+        ]
+      },
+      {
+        "title": "Auditoría de Disco con duf y dust",
+        "commands": [
+          "duf",
+          "dust -d 2 /opt/wos"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Tercer paso: df invoca duf para ver particiones y du invoca dust para auditar /opt/wos kilobyte a kilobyte."
+          },
+          {
+            "speaker": "E",
+            "text": "Así confirmamos que no hay procesos ni logs inflando el almacenamiento del nodo. Detectar qué directorio consume espacio bajo /opt/wos con dust toma un segundo y evita llenar memorias flash pequeñas."
+          }
+        ]
+      },
+      {
+        "title": "Inspección de Archivos con eza, bat y rg",
+        "commands": [
+          "eza -la --icons /opt/wos",
+          "bat --style=numbers /etc/os-release",
+          "rg -n 'root' /etc/passwd"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Cuarto paso: ls, ll y tree llaman a eza; cat llama a bat; y grep llama a ripgrep."
+          },
+          {
+            "speaker": "A",
+            "text": "Todo dentro de Zsh 5.9 estático compilado con --disable-dynamic y ncursesw 6.5. Leer configuraciones con bat y filtrar patrones con rg acelera cualquier depuración en campo sin salir de la misma consola."
+          }
+        ]
+      },
+      {
+        "title": "Búsqueda Interactiva con fzf y broot",
+        "commands": [
+          "printf 'wos fetch\nwos hw scan\nwos-tui\n' | fzf --filter='wos'",
+          "broot --version"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Quinto paso: Ctrl+R y Ctrl+T activan fzf para historial y archivos, y files abre broot para navegar carpetas."
+          },
+          {
+            "speaker": "E",
+            "text": "Velocidad de respuesta inmediata incluso en hardware modesto. Navegar configuraciones con broot y recuperar comandos anteriores con fzf reduce errores de tipeo cuando trabajas sobre consolas remotas con latencia. Navegar configuraciones con broot y recuperar comandos anteriores con fzf reduce errores de tipeo cuando trabajas sobre consolas remotas con latencia."
+          }
+        ]
+      },
+      {
+        "title": "Control Visual con wos-tui, btm, gping y zellij",
+        "commands": [
+          "wos-tui --help | head -n 8",
+          "btm --version",
+          "gping --version"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Sexto paso: panel lanza wos-tui sobre ratatui 0.26.3 con cuatro pestañas; top y htop abren btm; ping abre gping; y split abre zellij."
+          },
+          {
+            "speaker": "D",
+            "text": "Todo mientras wos-init mantiene el PID 1 estable sin systemd. Poder dividir la pantalla con zellij y revisar las cuatro pestañas de wos-tui sobre ratatui 0.26.3 convierte una sola conexión SSH en un centro de control."
+          }
+        ]
+      },
+      {
+        "title": "Seguridad POSIX #!/bin/sh y wos-pkg SHA-256",
+        "commands": [
+          "ls -la /bin/sh",
+          "wos-pkg --help | head -n 8"
         ],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "wOS Lite versión cero punto uno punto cero: velocidad extrema desde el centro de datos hasta el borde."
+            "text": "Séptimo paso: los scripts #!/bin/sh siguen corriendo en BusyBox 1.37.0 sin aliases, y wos-pkg valida SHA-256 antes de instalar paquetes."
+          },
+          {
+            "speaker": "C",
+            "text": "Sumando wos-browser para consultar endpoints HTTP locales desde consola. Y si el nodo necesita un paquete adicional, wos-pkg garantiza mediante SHA-256 que nada corrupto se escriba en almacenamiento."
+          }
+        ]
+      },
+      {
+        "title": "Reto Completado en Producción",
+        "commands": [
+          "wos help",
+          "free -m"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Reto completado: nodo edge diagnosticado, seguro y reproducible con docker pull wisrovi/wos:v0.1.0-lite y ssh -p 2224 root@localhost."
           },
           {
             "speaker": "E",
-            "text": "Este reto en vivo acaba de jubilar todas nuestras imágenes pesadas de IoT."
+            "text": "92.40 MB de ISO que rinden como un servidor completo. Tanto en el contenedor Docker de 268 MB como en la ISO booteable de ~92.40 MB, la experiencia de operación y las herramientas son idénticas. Tanto en el contenedor Docker de 268 MB como en la ISO booteable de ~92.40 MB, la experiencia de operación y las herramientas son idénticas."
           }
         ]
       }
@@ -909,223 +761,176 @@
     "filename": "20_Lite_Veredicto_Arquitectos_wOS_Lite.mp4",
     "edition": "lite",
     "ssh_port": 2224,
-    "title": "El Veredicto Final: Cinco Especialistas Evalúan wOS Lite v0.1.0",
+    "title": "Veredicto Final: Cinco Especialistas Evalúan wOS Lite v0.1.0",
     "is_dialogue": true,
     "scenes": [
       {
-        "title": "HOOK · ¿Cumple wOS Lite la Promesa?",
+        "title": "Resumen de Huella Real",
         "commands": [
-          "wos fetch"
+          "wos fetch",
+          "uname -a"
         ],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Llevamos toda la serie poniendo a prueba wOS Lite en vivo: hoy toca dar el veredicto sin filtros."
+            "text": "Cerramos la serie evaluando wOS Lite v0.1.0 con cifras verificadas: imagen Docker FROM scratch de 268 MB, rootfs.cpio.gz de 75.40 MB e ISO booteable de ~92.40 MB contando el kernel de ~17 MB."
           },
           {
-            "speaker": "E",
-            "text": "Yo empecé dudando seriamente de que noventa y dos punto cuarenta megas sirvieran para producción real."
-          },
-          {
-            "speaker": "B",
-            "text": "Veamos qué concluye cada especialidad después de exprimir el sistema por SSH."
+            "speaker": "C",
+            "text": "Para CI/CD y nodos edge, pasar de gigabytes a 268 MB en Docker reduce tiempos de pull y arranque de forma medible. Estos números confirman que no hace falta sacrificar herramientas modernas para lograr una huella mínima en disco y memoria. Tener un único rootfs.cpio.gz de 75.40 MB validado permite replicar exactamente el mismo entorno en contenedores locales, máquinas virtuales y hardware físico. Tener un único rootfs.cpio.gz de 75.40 MB validado permite replicar exactamente el mismo entorno en contenedores locales, máquinas virtuales y hardware físico."
           }
         ]
       },
       {
-        "title": "Veredicto de Seguridad",
+        "title": "Evaluación de Seguridad y musl-gcc",
         "commands": [
-          "ls -la /lib/ld-musl*",
+          "find /lib /usr/lib -name 'libc.so*' 2>/dev/null || echo '0 libc.so*'",
           "which python3 || echo '0% Python'"
         ],
         "dialogue": [
           {
             "speaker": "B",
-            "text": "Desde seguridad e IA: cero por ciento glibc y cero por ciento Python reducen drásticamente la superficie de ataque."
-          },
-          {
-            "speaker": "A",
-            "text": "Cada binario estático en musl elimina clases enteras de fallos ligados a dependencias dinámicas."
+            "text": "Desde seguridad: cero libc.so*, cero por ciento glibc, cero por ciento Python y compilación estática con musl-gcc."
           },
           {
             "speaker": "E",
-            "text": "Y hace muchísimo más rápidas las auditorías de cumplimiento antes de salir a producción."
+            "text": "Eso elimina de raíz conflictos de librerías dinámicas y vulnerabilidades de intérpretes ocultos. La ausencia total de glibc y Python convierte a wOS Lite en una base limpia para cargas sensibles y entornos aislados."
           }
         ]
       },
       {
-        "title": "Veredicto DevOps y CI/CD",
+        "title": "Dropbear 2024.86 en :2224 Key-Only",
         "commands": [
-          "df -h",
-          "du -sh /opt/wos"
-        ],
-        "dialogue": [
-          {
-            "speaker": "C",
-            "text": "Desde DevOps: desplegar una ISO de noventa y dos punto cuarenta megas acelera pipelines y ahorra almacenamiento."
-          },
-          {
-            "speaker": "E",
-            "text": "Y el arranque casi instantáneo te permite escalar réplicas efímeras en cuestión de segundos."
-          },
-          {
-            "speaker": "B",
-            "text": "Menos espera en cada ciclo significa entregas continuas mucho más fiables."
-          }
-        ]
-      },
-      {
-        "title": "Veredicto Edge e IoT",
-        "commands": [
-          "wos hw scan --json | jaq '.cpu, .storage'"
-        ],
-        "dialogue": [
-          {
-            "speaker": "D",
-            "text": "En Edge e IoT, tener wos hw scan con salida JSON y jaq nativo nos ahorra agentes pesados."
-          },
-          {
-            "speaker": "C",
-            "text": "Menos consumo de memoria y procesador significa hardware más económico, fresco y duradero."
-          },
-          {
-            "speaker": "A",
-            "text": "Todo diseñado para resistir redes inestables sin perder capacidad de diagnóstico."
-          }
-        ]
-      },
-      {
-        "title": "Veredicto de Usabilidad Linux",
-        "commands": [
-          "ll /",
-          "tree -L 2 /opt/wos"
-        ],
-        "dialogue": [
-          {
-            "speaker": "E",
-            "text": "Como sysadmin Linux clásico, agradezco que ls, ll, tree y cat funcionen igual sin fricción."
-          },
-          {
-            "speaker": "D",
-            "text": "Ya no tienes que elegir entre minimalismo extremo y comodidad operativa en la terminal."
-          },
-          {
-            "speaker": "C",
-            "text": "Cualquier ingeniero del equipo entra por el puerto dos mil doscientos veinticuatro y produce al instante."
-          }
-        ]
-      },
-      {
-        "title": "Diagnóstico Ultra Rápido",
-        "commands": [
-          "rg -n \"LITE\" /etc/os-release || cat /etc/os-release"
+          "dropbear -V 2>&1 || true",
+          "ss -tulpn || netstat -tuln"
         ],
         "dialogue": [
           {
             "speaker": "B",
-            "text": "Con ripgrep y jaq integrados, revisar configuraciones y telemetría lleva apenas milisegundos."
-          },
-          {
-            "speaker": "A",
-            "text": "Herramientas de última generación empaquetadas con disciplina quirúrgica desde la base."
+            "text": "El demonio SSH Dropbear 2024.86 en el puerto 2224 está compilado con DROPBEAR_SVR_PASSWORD_AUTH=0, forzando llaves públicas desde el código fuente."
           },
           {
             "speaker": "D",
-            "text": "Y sin tener que compilar ni instalar paquetes externos en mitad de una guardia."
+            "text": "Un detalle crítico para despliegues remotos sin intervención manual. Compilar DROPBEAR_SVR_PASSWORD_AUTH=0 elimina errores humanos de configuración en el acceso remoto desde el primer arranque."
           }
         ]
       },
       {
-        "title": "Operación Visual en Terminal",
+        "title": "wos-init PID 1 y BusyBox 1.37.0",
         "commands": [
-          "wos-tui --version",
+          "ps -ef | head -n 10",
+          "busybox | head -n 3"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "En el arranque, wos-init actúa como PID 1 y BusyBox 1.37.0 sostiene todas las utilidades POSIX estándar."
+          },
+          {
+            "speaker": "E",
+            "text": "Cero systemd, tabla de procesos limpia y scripts #!/bin/sh intactos. Tener un PID 1 propio en Rust junto a BusyBox 1.37.0 simplifica la depuración de arranque y garantiza comportamiento POSIX predecible."
+          }
+        ]
+      },
+      {
+        "title": "wos-hw, wos-cli y Compilación opt-level=z + lto=fat",
+        "commands": [
+          "wos hw scan --json | jaq '.cpu, .memory'",
           "wos help"
         ],
         "dialogue": [
           {
             "speaker": "C",
-            "text": "Incluso wos-tui y wos help vienen de serie para que cualquier operador domine el nodo rápido."
+            "text": "Los crates Rust compilados con opt-level=z y lto=fat logran binarios mínimos: wos-hw lee /sys, /proc y /dev, y wos-cli expone wos fetch y wos help."
           },
-          {
-            "speaker": "E",
-            "text": "Esto es minimalismo bien pensado, no una lista incómoda de carencias."
-          },
-          {
-            "speaker": "D",
-            "text": "Tienes ayuda clara y consola interactiva sin instalar ni un megabyte extra."
-          }
-        ]
-      },
-      {
-        "title": "Consistencia Total de la Plataforma",
-        "commands": [
-          "uname -a",
-          "free -m"
-        ],
-        "dialogue": [
           {
             "speaker": "A",
-            "text": "Observa la memoria libre en pantalla: prácticamente toda la RAM queda disponible para tus aplicaciones reales."
-          },
-          {
-            "speaker": "B",
-            "text": "Tu sistema operativo vuelve a ser un cimiento silencioso, rápido y verificable de extremo a extremo."
-          },
-          {
-            "speaker": "C",
-            "text": "Arranca igual en un servidor bare metal, una máquina virtual o un nodo Edge remoto."
+            "text": "Telemetría directa de kernel sin depender de scripts lentos. El uso de opt-level=z y lto=fat demuestra cómo Rust puede competir en tamaño con utilidades clásicas en C sin perder seguridad de memoria."
           }
         ]
       },
       {
-        "title": "Adiós al Mantenimiento Pesado",
+        "title": "wos-tui (ratatui 0.26.3), wos-pkg y wos-browser",
         "commands": [
-          "which python3 || echo '0% Python, 0% glibc'"
-        ],
-        "dialogue": [
-          {
-            "speaker": "E",
-            "text": "Eliminar Python y glibc del sistema base nos quita de encima la mitad de los parches semanales."
-          },
-          {
-            "speaker": "B",
-            "text": "Menos piezas móviles significa menos incidentes y noches mucho más tranquilas para todo el equipo."
-          }
-        ]
-      },
-      {
-        "title": "La Recomendación del Equipo",
-        "commands": [
-          "ls -la /opt/wos"
+          "wos-tui --help | head -n 8",
+          "wos-pkg --help | head -n 8"
         ],
         "dialogue": [
           {
             "speaker": "D",
-            "text": "Si despliegas nodos Edge, laboratorios efímeros o servidores dedicados, dale una oportunidad hoy mismo."
+            "text": "En operación diaria destacan wos-tui sobre ratatui 0.26.3 con cuatro pestañas, wos-pkg con verificación SHA-256 y wos-browser en terminal."
           },
           {
-            "speaker": "E",
-            "text": "Yo ya migré mis plantillas base y no vuelvo jamás a las imágenes pesadas de tres gigas."
-          },
-          {
-            "speaker": "C",
-            "text": "Es la mejora de eficiencia más directa que puedes aplicar en tu infraestructura este año."
+            "speaker": "B",
+            "text": "Cada paquete instalado pasa por validación criptográfica estricta. Contar con wos-tui, wos-pkg con SHA-256 y wos-browser cubre administración visual, paquetería segura y consulta HTTP en un mismo paquete."
           }
         ]
       },
       {
-        "title": "Cierre · Bienvenidos a wOS Lite",
+        "title": "Zsh 5.9 Estático + ncursesw 6.5",
         "commands": [
-          "wos fetch"
+          "zsh --version",
+          "eza -la --icons /opt/wos"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "La consola interactiva corre en Zsh 5.9 compilado con --disable-dynamic junto a ncursesw 6.5 estática."
+          },
+          {
+            "speaker": "D",
+            "text": "Y traduce de forma transparente ls, ll y tree a eza, cat a bat, top y htop a btm, df a duf y du a dust. La compilación estática de Zsh 5.9 con --disable-dynamic y ncursesw 6.5 ofrece una terminal moderna sin dependencias dinámicas."
+          }
+        ]
+      },
+      {
+        "title": "Aliases Completos y Aislamiento #!/bin/sh",
+        "commands": [
+          "rg -n 'VERSION' /etc/os-release",
+          "ls -la /bin/sh"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Además de grep a rg, jq a jaq, ping a gping, Ctrl+R y Ctrl+T a fzf, files a broot, panel a wos-tui y split a zellij."
+          },
+          {
+            "speaker": "E",
+            "text": "Sin afectar nunca a los scripts #!/bin/sh que ejecutan BusyBox 1.37.0. Aislar los aliases interactivos de los scripts #!/bin/sh resuelve la eterna tensión entre ergonomía moderna y compatibilidad heredada."
+          }
+        ]
+      },
+      {
+        "title": "Espacio Verificado con duf y dust",
+        "commands": [
+          "duf",
+          "dust -d 2 /opt/wos"
         ],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "wOS Lite versión cero punto uno punto cero: noventa y dos punto cuarenta megas de pura ingeniería."
+            "text": "Con duf y dust comprobamos en vivo que cada megabyte del sistema cumple una función concreta."
           },
           {
             "speaker": "B",
-            "text": "Descárgalo, conéctate por SSH y compruébalo tú mismo en tu propia máquina."
+            "text": "Cero código muerto, cero dependencias circulares y cero sorpresas. Con duf ves los puntos de montaje limpios al instante y con dust identificas qué ruta consume más espacio dentro de /opt/wos. Con duf ves los puntos de montaje limpios al instante y con dust identificas qué ruta consume más espacio dentro de /opt/wos."
+          }
+        ]
+      },
+      {
+        "title": "Veredicto Final y Despliegue",
+        "commands": [
+          "free -m",
+          "ip -br addr"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Veredicto unánime de los cinco especialistas: wOS Lite v0.1.0 entrega máxima densidad técnica en 92.40 MB."
+          },
+          {
+            "speaker": "A",
+            "text": "Pruébalo ahora con docker pull wisrovi/wos:v0.1.0-lite, docker compose -f docker-compose.lite.yml up -d y ssh -p 2224 root@localhost. Con docker pull wisrovi/wos:v0.1.0-lite, docker compose -f docker-compose.lite.yml up -d y ssh -p 2224 root@localhost tienes todo listo para evaluar. Con docker pull wisrovi/wos:v0.1.0-lite, docker compose -f docker-compose.lite.yml up -d y ssh -p 2224 root@localhost tienes todo listo para evaluar."
           }
         ]
       }

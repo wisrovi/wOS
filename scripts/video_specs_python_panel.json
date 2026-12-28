@@ -3,203 +3,210 @@
     "filename": "21_Python_Mesa_Redonda_123MB_MLOps.mp4",
     "edition": "python",
     "ssh_port": 2223,
-    "title": "Mesa Redonda: Python 3.15.3 y MLOps Completo en 123.05 MB",
+    "title": "Mesa Redonda: wOS Python 3.15 (123.05 MB ISO / 386 MB Docker) para MLOps",
     "is_dialogue": true,
     "scenes": [
       {
-        "title": "Gancho: ¿MLOps Completo en 123 MB?",
+        "title": "Conectados a wisrovi/wos:v0.1.0-python3.15 por SSH :2223",
         "commands": [
           "wos fetch"
         ],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "¿Un servidor MLOps con Python tres punto quince punto tres en ciento veintitrés coma cero cinco megabytes? Suena a broma si vienes de contenedores de ocho gigas."
+            "text": "Estamos en vivo por SSH en el puerto 2223 sobre wisrovi/wos:v0.1.0-python3.15. Hoy auditamos por qué 123.05 MB de ISO y 386 MB de imagen Docker bastan para cargas MLOps reales sin sacrificar herramientas."
           },
           {
             "speaker": "B",
-            "text": "Mira el wos fetch en pantalla: es v cero punto uno punto cero guion python tres punto quince corriendo en vivo por SSH en el puerto dos mil doscientos veintitrés."
+            "text": "Y con un rootfs.cpio.gz de apenas 106.05 MB, eliminando capas heredadas de Ubuntu y demonios de systemd que consumen memoria en reposo."
           },
           {
-            "speaker": "E",
-            "text": "Arranca en segundos y deja atrás toda la grasa que nadie usa en producción."
+            "speaker": "C",
+            "text": "Para quienes venimos de contenedores de seis gigabytes con Conda, esta densidad reduce drásticamente el tiempo de arranque en clústeres."
           }
         ]
       },
       {
-        "title": "Lite + Python 3.15.3 sin Grasa",
+        "title": "Paridad CLI con wOS Lite: Zsh, wos-tui y Rust/Go",
         "commands": [
-          "python3 --version",
+          "zsh --version && rg --version && jaq --version"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Lo más valioso para sysadmins es la paridad exacta con wOS Lite: mismo PID 1 en Rust, Dropbear SSH, Zsh 5.9 con tema Jonatan, wos-tui y binarios CLI compilados en Rust y Go."
+          },
+          {
+            "speaker": "D",
+            "text": "Tienes ripgrep, jaq, eza, bat, duf y dust listos desde el primer login sin instalar paquetes adicionales."
+          }
+        ]
+      },
+      {
+        "title": "CPython 3.15.3 desde python.org y python315.zip",
+        "commands": [
+          "python3 --version && ls -lh /usr/local/lib/python315.zip",
           "free -m"
         ],
         "dialogue": [
           {
             "speaker": "C",
-            "text": "Tienes toda la base minimalista de wOS Lite más Python tres punto quince punto tres compilado desde origen. Nada de parches heredados."
-          },
-          {
-            "speaker": "E",
-            "text": "Eso significa cero Ubuntu, cero capas muertas y una huella en RAM que cabe en cualquier nodo edge barato."
+            "text": "Sobre esa base entra glibc y Python 3.15.3 compilado directamente desde python.org, con la biblioteca estándar compactada en /usr/local/lib/python315.zip de 2.7 MB."
           },
           {
             "speaker": "A",
-            "text": "Y fíjate en free guion m: casi toda la memoria física queda libre para tus modelos."
+            "text": "Además incluimos pip y pytest operativos para instalar ruedas binarias y ejecutar suites de pruebas en el propio servidor."
+          },
+          {
+            "speaker": "E",
+            "text": "Y mira free -m: casi toda la memoria RAM queda libre para tensores, colas y buffers."
           }
         ]
       },
       {
-        "title": "El Puente Nativo PyO3",
+        "title": "Puente Nativo PyO3 en crates/wos-sys",
         "commands": [
-          "python3 -c 'import wos_sys; print(wos_sys.get_active_drivers())'"
+          "python3 -c \"import wos_sys, json; print(json.dumps(wos_sys.get_readiness(), indent=2))\""
         ],
         "dialogue": [
           {
-            "speaker": "A",
-            "text": "Pero Python puro suele ser lento cuando habla con el sistema operativo. ¿Cómo resuelven ese cuello de botella?"
-          },
-          {
             "speaker": "B",
-            "text": "Con wos_sys compilado vía PyO3 directamente en Rust. Python llama a memoria nativa sin subprocesos ni sobrecarga."
+            "text": "Para no depender de subprocesos lentos ni parsear texto de consola, crates/wos-sys compila un puente PyO3 con maturin que enlaza Rust directamente con Python 3.15.3."
           },
           {
             "speaker": "C",
-            "text": "Obtienes objetos reales del kernel en microsegundos, listos para decidir en tus pipelines."
+            "text": "Con get_readiness() obtenemos cuatro booleanos en microsegundos: mlops_gpu_ready, audio_dsp_ready, iot_serial_ready y network_ready."
           }
         ]
       },
       {
-        "title": "Inspección Real de Hardware",
+        "title": "Hardware Real: GTX 1650 Ti, 24 Drivers, 7 ESP32 y 22 NICs",
         "commands": [
-          "wos hw check"
+          "wos hw check",
+          "python3 -c \"import wos_sys; print(wos_sys.get_gpus()[1]); print('drivers:', len(wos_sys.get_active_drivers()), 'serial:', len(wos_sys.get_serial_devices()), 'audio:', len(wos_sys.get_audio_devices()), 'net:', len(wos_sys.get_network_interfaces()))\""
         ],
         "dialogue": [
           {
-            "speaker": "E",
-            "text": "Fíjate en wos hw check: detecta procesador, drivers y aceleración en milisegundos antes de lanzar un solo entrenamiento."
-          },
-          {
-            "speaker": "C",
-            "text": "Si tu pipeline arranca sin hardware válido, falla al instante en lugar de quemar minutos valiosos en la nube."
-          },
-          {
-            "speaker": "B",
-            "text": "Es determinismo puro desde el primer comando."
-          }
-        ]
-      },
-      {
-        "title": "Catálogo de Paquetes con wos-pkg",
-        "commands": [
-          "wos-pkg list"
-        ],
-        "dialogue": [
-          {
-            "speaker": "A",
-            "text": "¿Y qué hay del ecosistema de herramientas? ¿Tenemos que instalar medio internet a mano cada vez?"
-          },
-          {
-            "speaker": "B",
-            "text": "Para nada, wos-pkg list muestra binarios curados en Rust y módulos listos para producción sin conflictos."
-          },
-          {
-            "speaker": "E",
-            "text": "Cada herramienta tiene un propósito claro y cero dependencias fantasma."
-          }
-        ]
-      },
-      {
-        "title": "Búsqueda Ultrarrápida con Ripgrep",
-        "commands": [
-          "rg --version"
-        ],
-        "dialogue": [
-          {
-            "speaker": "E",
-            "text": "Incluso herramientas como ripgrep vienen integradas de fábrica. Auditar logs de entrenamiento en gigas de texto toma décimas de segundo."
-          },
-          {
-            "speaker": "C",
-            "text": "Cuando automatizas pipelines, la velocidad de inspección marca la diferencia entre depurar en vivo o quedarte ciego."
-          },
-          {
-            "speaker": "B",
-            "text": "Todo compilado en Rust nativo sin consumir memoria extra."
-          }
-        ]
-      },
-      {
-        "title": "Parseo JSON Nativo con Jaq",
-        "commands": [
-          "jaq --version"
-        ],
-        "dialogue": [
-          {
-            "speaker": "B",
-            "text": "Lo mismo pasa con jaq en lugar del jq clásico: filtrado JSON escrito en Rust para telemetría MLOps."
+            "speaker": "D",
+            "text": "Aquí no hay métricas falsas: get_gpus() detecta la NVIDIA GeForce GTX 1650 Ti de 4096 MB con cuda_ready en true, más 24 drivers activos del kernel."
           },
           {
             "speaker": "A",
-            "text": "Menos espera en consola, más ciclos libres para inferencia y control en tiempo real."
-          },
-          {
-            "speaker": "E",
-            "text": "Y cero dependencias externas para parsear métricas."
+            "text": "También reporta 7 puertos serie ESP32, 2 tarjetas de audio ALSA y 22 interfaces de red en tiempo real."
           }
         ]
       },
       {
-        "title": "Orquestación NeuralForge MLOps",
+        "title": "Suite Wisrovi de 23 Paquetes y Perfiles TOML",
         "commands": [
-          "wos run neuralforge-mlops"
+          "wos projects",
+          "cat /opt/wos/profiles/neuralforge-mlops.toml"
         ],
         "dialogue": [
           {
             "speaker": "C",
-            "text": "Ahora mira wos run neuralforge-mlops: levanta el flujo de entrenamiento y seguimiento sin tocar Dockerfiles gigantes."
-          },
-          {
-            "speaker": "E",
-            "text": "De cero a pipeline productivo en una ISO de ciento veintitrés megas es una ventaja competitiva brutal."
+            "text": "Esas señales gobiernan cinco perfiles declarativos en /opt/wos/profiles: neuralforge-mlops, esp32-aura-iot, data-fabric, process-audio y suite-wisrovi con validación automática de hardware."
           },
           {
             "speaker": "A",
-            "text": "Y todo ejecutándose limpio sobre el mismo nodo."
+            "text": "Ahí se orquestan las 23 librerías PyPI de la Suite Wisrovi —incluyendo wpipe, wyolo, wkafka, wredis, wsqlite, wpostgresql y ProcessAudio— sin construir cinco contenedores distintos."
           }
         ]
       },
       {
-        "title": "Protección wprotect Integrada",
+        "title": "Por Qué wprotect Usa Nuitka .so en Lugar de --onefile",
         "commands": [
-          "wos status"
+          "pip --version && pytest --version"
         ],
         "dialogue": [
           {
             "speaker": "B",
-            "text": "Además, wprotect vigila la integridad del entorno para que ningún script malicioso rompa la sesión ni altere archivos críticos."
+            "text": "Cuando desplegamos microservicios de IA propietarios, wisrovi/wprotect compila módulos con Nuitka --module a librerías .so que comparten el único Python 3.15.3 del sistema."
           },
           {
             "speaker": "C",
-            "text": "Seguridad y MLOps conviviendo en el mismo núcleo, sin agentes externos pesados."
+            "text": "Así evitamos los binarios monolíticos --onefile que duplican el intérprete en cada servicio y se descomprimen lento en /tmp."
           }
         ]
       },
       {
-        "title": "Verificación Automática de Extremo a Extremo",
+        "title": "Pesos AES-256-GCM en RAM vía os.memfd_create",
+        "commands": [
+          "python3 -c \"import resource; print('RLIMIT_CORE:', resource.getrlimit(resource.RLIMIT_CORE))\""
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Además, wprotect cifra pesos neuronales con AES-256-GCM bajo cabecera WENC\\x02 y los descifra únicamente en RAM usando os.memfd_create sobre /proc/self/fd."
+          },
+          {
+            "speaker": "B",
+            "text": "Junto con RLIMIT_CORE=0, prctl(PR_SET_DUMPABLE, 0) y verificación Ed25519 del manifiesto, ningún secreto toca el disco."
+          }
+        ]
+      },
+      {
+        "title": "Servidor wos-mcp para Agentes Autónomos",
+        "commands": [
+          "printf '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}\\n' | python3 -m wos_runtime.mcp_server | jaq ."
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Para operación agéntica, wos-mcp expone por JSON-RPC stdio wos_system_status, wos_scan_hardware y wos_check_project con esquemas JSON estrictos."
+          },
+          {
+            "speaker": "B",
+            "text": "Así un LLM audita perfiles TOML y hardware real sin recibir acceso libre a bash."
+          }
+        ]
+      },
+      {
+        "title": "Productividad y Paquetería Determinista",
+        "commands": [
+          "wos-pkg list",
+          "duf"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Mientras tanto, wos-pkg list gestiona binarios Rust y Go verificados con SHA-256 y duf audita volúmenes al instante sin instalar nada extra."
+          },
+          {
+            "speaker": "C",
+            "text": "Cada herramienta responde en milisegundos sobre la misma sesión SSH 2223 manteniendo paridad absoluta con wOS Lite."
+          }
+        ]
+      },
+      {
+        "title": "Verificación de Nuitka .so Compartiendo Python 3.15.3",
+        "commands": [
+          "which python3 && python3 --version"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Recordemos la ventaja de compilación: cada microservicio Nuitka --module genera un .so ligero que enlaza dinámicamente con este único CPython 3.15.3 sobre glibc."
+          },
+          {
+            "speaker": "A",
+            "text": "Sin duplicar treinta megabytes por servicio ni extraer binarios temporales en disco en cada arranque."
+          }
+        ]
+      },
+      {
+        "title": "Verificación Completa con verify_wos.sh y Pytest",
         "commands": [
           "/opt/wos/scripts/verify_wos.sh"
         ],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Y para cerrar esta mesa redonda, ejecutamos verify_wos punto sh. ¿Pasa todas las pruebas en vivo?"
+            "text": "Cerramos ejecutando /opt/wos/scripts/verify_wos.sh: Python 3.15.3, wos_sys leyendo la GTX 1650 Ti de 4096 MB, perfiles TOML y pytest en verde sobre 123.05 MB de ISO."
           },
           {
-            "speaker": "E",
-            "text": "Verde total: Python tres punto quince, PyO3, drivers y NeuralForge listos para producción real."
-          },
-          {
-            "speaker": "B",
-            "text": "Ciento veintitrés megabytes que rinden como un servidor completo."
+            "speaker": "D",
+            "text": "Cero bloatware, determinismo total para MLOps, IoT ESP32 y DevSecOps en SSH 2223."
           }
         ]
       }
@@ -209,227 +216,204 @@
     "filename": "22_Python_Panel_PyO3_Hardware_Real.mp4",
     "edition": "python",
     "ssh_port": 2223,
-    "title": "Panel Técnico: PyO3 y Hardware Real sin Fricción en wOS Python",
+    "title": "Panel Técnico: crates/wos-sys (PyO3 + Maturin) Leyendo Silicio Real",
     "is_dialogue": true,
     "scenes": [
       {
-        "title": "Gancho: ¿Python Hablando con Silicio Real?",
+        "title": "Por Qué Python No Debe Parsear Consola para Leer Hardware",
         "commands": [
           "wos fetch"
         ],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Todo el mundo dice que Python es lento cuando toca hardware real. Hoy vamos a desmontar ese mito en vivo sobre wOS Python tres punto quince."
+            "text": "En este panel técnico sobre SSH 2223 vamos a diseccionar crates/wos-sys, el puente Rust hacia Python 3.15.3 compilado con maturin y PyO3 sobre wisrovi/wos:v0.1.0-python3.15."
           },
           {
             "speaker": "D",
-            "text": "Quiero verlo con datos reales en consola, no con diapositivas bonitas ni promesas vacías."
+            "text": "El antipatrón habitual en MLOps es lanzar subprocesos con lspci, lsusb o ip addr y aplicar regex frágiles que fallan en producción ante cambios de formato."
           },
           {
             "speaker": "B",
-            "text": "Perfecto, estamos conectados por SSH al puerto dos mil doscientos veintitrés."
+            "text": "Aquí Python llama a funciones nativas en memoria compartida sin bifurcar ningún proceso ni perder ciclos en parseo."
           }
         ]
       },
       {
-        "title": "Base Ultraligera de 123.05 MB",
+        "title": "Las 7 Primitivas Exportadas por wos_sys",
         "commands": [
-          "python3 --version",
-          "uname -a"
+          "python3 -c \"import wos_sys; print(wos_sys.__version__, [x for x in dir(wos_sys) if not x.startswith('_')])\""
         ],
         "dialogue": [
           {
-            "speaker": "B",
-            "text": "Primero mira el tamaño: ciento veintitrés coma cero cinco megabytes de ISO combinando wOS Lite con Python tres punto quince punto tres."
+            "speaker": "C",
+            "text": "Al listar el módulo vemos exactamente siete primitivas exportadas: scan_hardware, get_gpus, get_active_drivers, get_readiness, get_audio_devices, get_serial_devices y get_network_interfaces."
           },
           {
-            "speaker": "D",
-            "text": "Vale, arranca rápido y el kernel responde bien, pero ¿cómo accede al silicio sin hacer trampas con scripts?"
-          },
-          {
-            "speaker": "A",
-            "text": "Aquí es donde entra la arquitectura híbrida de wOS."
+            "speaker": "E",
+            "text": "Todas consultan sysfs y procfs directamente desde Rust con latencia de microsegundos y tipado seguro."
           }
         ]
       },
       {
-        "title": "Módulo Nativo wos_sys vía PyO3",
+        "title": "Inspección de GPU: NVIDIA GTX 1650 Ti 4096 MB y i915",
         "commands": [
-          "python3 -c 'import wos_sys; print(wos_sys.get_active_drivers())'"
+          "python3 -c \"import wos_sys, json; print(json.dumps(wos_sys.get_gpus(), indent=2))\""
         ],
         "dialogue": [
           {
-            "speaker": "B",
-            "text": "Ahí entra wos_sys. Es una extensión compilada en Rust con PyO3 que expone los drivers activos directamente a Python."
+            "speaker": "C",
+            "text": "Mira get_gpus(): identifica la controladora Intel 0x9bc4 con driver i915 y la NVIDIA GeForce GTX 1650 Ti con driver 595.99.02, 4096 MB de VRAM y cuda_ready en true."
           },
           {
             "speaker": "A",
-            "text": "Cero llamadas a bash, cero parseo frágil de texto. Un objeto nativo directo desde memoria Rust."
-          },
-          {
-            "speaker": "D",
-            "text": "Sin forks de subprocesos, el tiempo de respuesta cae a microsegundos."
+            "text": "Eso permite que wyolo y neuralforge-mlops verifiquen capacidad real de VRAM antes de inicializar CUDA."
           }
         ]
       },
       {
-        "title": "Chequeo Determinista de Hardware",
+        "title": "Los 24 Drivers Activos del Kernel en Vivo",
         "commands": [
-          "wos hw check"
+          "python3 -c \"import wos_sys; d = wos_sys.get_active_drivers(); print('total:', len(d), d)\""
         ],
         "dialogue": [
           {
-            "speaker": "D",
-            "text": "¿Y si falta un controlador o cambia la topología de dispositivos tras un reinicio?"
+            "speaker": "E",
+            "text": "Con get_active_drivers() obtenemos 24 módulos Linux enlazados físicamente: nvidia, i915, nvme, r8169, rtw88_8822ce, snd_hda_intel, cp210x y cdc_acm, entre otros."
           },
           {
             "speaker": "B",
-            "text": "Ejecutas wos hw check y el binario en Rust audita cada bus y módulo al instante."
-          },
-          {
-            "speaker": "A",
-            "text": "Si algo no cuadra, lo detectas antes de abrir tráfico."
+            "text": "Si un módulo falta en el kernel, la anomalía se detecta antes de arrancar cualquier servicio."
           }
         ]
       },
       {
-        "title": "Escaneo Profundo del Sistema",
+        "title": "7 Puertos Serie ESP32 para IoT y Domótica AURA",
         "commands": [
-          "wos hw scan"
+          "python3 -c \"import wos_sys, json; s = wos_sys.get_serial_devices(); print('serial count:', len(s)); print(json.dumps(s[:2], indent=2))\""
         ],
         "dialogue": [
           {
-            "speaker": "A",
-            "text": "Con wos hw scan obtienes el inventario completo de hardware sin instalar utilidades externas de cien megas."
-          },
-          {
             "speaker": "D",
-            "text": "Admito que tener esa visibilidad nativa en una imagen tan pequeña sí ahorra horas de diagnóstico."
+            "text": "En el perfil esp32-aura-iot, get_serial_devices() enumera 7 puertos serie reales listos para flashear firmware o leer telemetría UART de nodos ESP32 en producción."
           },
           {
-            "speaker": "B",
-            "text": "Y todo mantiene la misma línea de salida limpia y parseable."
+            "speaker": "A",
+            "text": "Cero dispositivos fantasma: si desconectas un adaptador USB-UART basado en cp210x o cdc_acm, el conteo y el estado caen al instante."
           }
         ]
       },
       {
-        "title": "Telemetría Estructurada con Jaq",
+        "title": "2 Tarjetas ALSA para ProcessAudio y 22 NICs",
         "commands": [
-          "jaq --version"
+          "python3 -c \"import wos_sys; print('audio:', len(wos_sys.get_audio_devices()), 'nics:', len(wos_sys.get_network_interfaces()))\""
         ],
         "dialogue": [
           {
-            "speaker": "B",
-            "text": "Si quieres filtrar esa telemetría en pipelines, jaq procesa JSON a velocidad nativa de Rust."
+            "speaker": "C",
+            "text": "Lo mismo ocurre con get_audio_devices(), que detecta 2 tarjetas ALSA para espectrogramas Mel y FFT en ProcessAudio, y get_network_interfaces() con 22 NICs."
           },
           {
-            "speaker": "A",
-            "text": "Python orquesta la lógica de negocio, Rust hace el trabajo pesado de bajo nivel."
-          },
-          {
-            "speaker": "D",
-            "text": "Esa separación de responsabilidades evita cuellos de botella en producción."
+            "speaker": "E",
+            "text": "Para data-fabric con wkafka, wredis, wsqlite y wpostgresql, conocer qué interfaces físicas están activas evita enlazar puertos erróneos."
           }
         ]
       },
       {
-        "title": "Auditoría de Registros con Ripgrep",
+        "title": "Puertas Booleanas con wos_sys.get_readiness()",
         "commands": [
-          "rg --version"
+          "python3 -c \"import wos_sys, json; print(json.dumps(wos_sys.get_readiness(), indent=2))\""
         ],
         "dialogue": [
           {
-            "speaker": "D",
-            "text": "Cuando depuro fallos de drivers necesito buscar patrones en logs al vuelo sin colgar la CPU."
-          },
-          {
             "speaker": "B",
-            "text": "Por eso ripgrep viene preinstalado: buscas en todo el árbol del sistema en milisegundos."
+            "text": "get_readiness() sintetiza toda esa matriz en cuatro puertas booleanas: mlops_gpu_ready, audio_dsp_ready, iot_serial_ready y network_ready."
           },
           {
-            "speaker": "A",
-            "text": "Cero herramientas lentas heredadas."
+            "speaker": "D",
+            "text": "Un pipeline de wpipe consulta esa estructura en menos de un milisegundo antes de ejecutar cualquier etapa de las 23 librerías PyPI de la Suite Wisrovi."
           }
         ]
       },
       {
-        "title": "Paquetes Listos con wos-pkg",
+        "title": "Escaneo Completo con wos_sys.scan_hardware()",
         "commands": [
-          "wos-pkg list"
+          "python3 -c \"import wos_sys, json; print(json.dumps(list(wos_sys.scan_hardware().keys()), indent=2))\""
         ],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Todo el stack convive en wos-pkg list, desde utilidades de sistema hasta módulos de inteligencia artificial."
+            "text": "Y si necesitas la foto completa del nodo en un solo diccionario tipado de Python, scan_hardware() unifica todos los subsistemas para exportación JSON o auditoría automatizada."
           },
           {
-            "speaker": "D",
-            "text": "Sin conflictos de dependencias entre el sistema operativo base y mis scripts de automatización."
-          },
-          {
-            "speaker": "B",
-            "text": "Cada paquete está compilado y probado contra el mismo núcleo."
+            "speaker": "C",
+            "text": "Es exactamente el mismo backend nativo en Rust que alimenta tanto a la CLI wos hw scan como al servidor JSON-RPC wos-mcp por entrada y salida estándar."
           }
         ]
       },
       {
-        "title": "Estado Vivo del Entorno",
+        "title": "Integración con wprotect y wos-mcp",
         "commands": [
-          "wos status"
+          "printf '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wos_scan_hardware\",\"arguments\":{}}}\\n' | python3 -m wos_runtime.mcp_server | jaq '.result.content[0].text | fromjson | {readiness}'"
         ],
         "dialogue": [
           {
-            "speaker": "A",
-            "text": "Y con wos status ves salud, servicios y protección activa en una sola vista limpia y directa."
+            "speaker": "B",
+            "text": "Incluso wisrovi/wprotect consulta wos_sys antes de cargar pesos AES-256-GCM WENC\\x02 en RAM vía os.memfd_create, ejecutar módulos Nuitka .so y aplicar RLIMIT_CORE=0 y PR_SET_DUMPABLE=0."
           },
           {
             "speaker": "D",
-            "text": "Nada de bucear entre veinte archivos de configuración para saber qué está corriendo ahora mismo."
-          },
-          {
-            "speaker": "B",
-            "text": "Todo el estado del nodo queda resumido en pantalla."
+            "text": "Y un agente LLM lo audita por wos-mcp con firma Ed25519 verificada sin recibir permisos de shell."
           }
         ]
       },
       {
-        "title": "Lanzando NeuralForge sobre Hardware Verificado",
+        "title": "Paridad con wOS Lite y Huella de 123.05 MB",
         "commands": [
-          "wos run neuralforge-mlops"
+          "wos hw scan | head -n 20",
+          "ls -lh /usr/local/lib/python315.zip"
         ],
         "dialogue": [
           {
+            "speaker": "E",
+            "text": "Todo esto corre sobre 106.05 MB de rootfs.cpio.gz, 123.05 MB de ISO y 386 MB de Docker, manteniendo Zsh, wos-tui y las herramientas Rust/Go de wOS Lite."
+          },
+          {
             "speaker": "B",
-            "text": "Una vez validado el hardware, wos run neuralforge-mlops arranca el entorno de trabajo con recursos reales."
-          },
-          {
-            "speaker": "A",
-            "text": "Del metal desnudo a la ejecución productiva en cuestión de segundos."
-          },
-          {
-            "speaker": "D",
-            "text": "Y con wprotect vigilando que nadie altere el entorno."
+            "text": "Con python315.zip de 2.7 MB garantizando importaciones rápidas sobre glibc."
           }
         ]
       },
       {
-        "title": "Prueba de Fuego: verify_wos.sh",
+        "title": "Orquestación de 5 Perfiles TOML y 23 Paquetes PyPI",
         "commands": [
-          "/opt/wos/scripts/verify_wos.sh"
+          "wos projects",
+          "ls -1 /opt/wos/profiles"
         ],
         "dialogue": [
           {
-            "speaker": "D",
-            "text": "No me convence del todo hasta ver la batería completa de tests pasar sin un solo fallo."
+            "speaker": "C",
+            "text": "Todas esas señales de wos_sys alimentan los cinco perfiles declarativos en /opt/wos/profiles: neuralforge-mlops, esp32-aura-iot, data-fabric, process-audio y suite-wisrovi."
           },
           {
-            "speaker": "B",
-            "text": "Ahí tienes verify_wos punto sh: Rust, PyO3 y Python tres punto quince verificados en vivo."
-          },
+            "speaker": "E",
+            "text": "Ahí se coordinan las 23 librerías PyPI de la Suite Wisrovi —como wpipe, wkafka, wredis, wsqlite, wpostgresql, wyolo y ProcessAudio— según el silicio real disponible."
+          }
+        ]
+      },
+      {
+        "title": "Validación Automatizada con Pytest",
+        "commands": [
+          "pytest -q /opt/wos/tests"
+        ],
+        "dialogue": [
           {
             "speaker": "A",
-            "text": "Mito desmontado: Python y hardware real vuelan juntos en wOS."
+            "text": "Pasamos pytest sobre /opt/wos/tests: cada contrato de wos_sys queda verificado contra hardware real sin mocks, incluyendo los 24 drivers, 7 puertos ESP32 y 22 NICs."
+          },
+          {
+            "speaker": "D",
+            "text": "Velocidad de Rust, ergonomía de Python 3.15.3 y telemetría determinista en vivo sobre 123.05 MB de ISO."
           }
         ]
       }
@@ -439,227 +423,211 @@
     "filename": "23_Python_Debate_wprotect_IA_En_RAM.mp4",
     "edition": "python",
     "ssh_port": 2223,
-    "title": "Debate: wprotect y Ejecución de IA en RAM sin Comprometer Seguridad",
+    "title": "Debate DevSecOps: wisrovi/wprotect, Nuitka .so, AES-256-GCM y memfd_create",
     "is_dialogue": true,
     "scenes": [
       {
-        "title": "Gancho: ¿Ejecutar IA en RAM Es un Riesgo?",
+        "title": "La Superficie de Ataque en Microservicios Python de IA",
         "commands": [
           "wos fetch"
         ],
         "dialogue": [
           {
-            "speaker": "A",
-            "text": "Correr modelos y agentes de IA directamente en RAM suena rapidísimo, pero ¿no es abrirle la puerta al caos? Hoy hay cinco posturas frente a frente."
-          },
-          {
-            "speaker": "D",
-            "text": "Si ejecutas código dinámico en memoria sin control estricto, un error tonto te tumba el nodo entero."
-          },
-          {
             "speaker": "B",
-            "text": "Por eso wOS Python v cero punto uno punto cero integra protección desde la raíz."
-          }
-        ]
-      },
-      {
-        "title": "Arquitectura de 123.05 MB en Memoria",
-        "commands": [
-          "free -m",
-          "python3 --version"
-        ],
-        "dialogue": [
-          {
-            "speaker": "B",
-            "text": "Mira los números: wOS Python pesa ciento veintitrés coma cero cinco megabytes, dejando casi toda la RAM libre para tus cargas útiles."
-          },
-          {
-            "speaker": "C",
-            "text": "Con Python tres punto quince punto tres en memoria, los tiempos de carga de modelos y contextos caen en picado."
+            "text": "Hoy debatimos por SSH 2223 cómo proteger código Python y pesos neuronales en producción usando wisrovi/wprotect sobre wisrovi/wos:v0.1.0-python3.15."
           },
           {
             "speaker": "E",
-            "text": "Y puedes replicar nodos efímeros en segundos sin pagar discos enormes."
+            "text": "Subir archivos .py y pesos en claro a un servidor edge o nube compartida deja expuesta toda la propiedad intelectual al primer acceso de lectura."
+          },
+          {
+            "speaker": "A",
+            "text": "Por eso diseñamos wOS Python como anfitrión nativo de wprotect desde el primer megabyte."
           }
         ]
       },
       {
-        "title": "Qué Hace Realmente wprotect",
+        "title": "Nuitka --module (.so) vs Binarios Monolíticos --onefile",
+        "commands": [
+          "python3 --version && ls -lh /usr/local/lib/python315.zip"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Muchos equipos recurren a --onefile y terminan con binarios gigantes que duplican CPython en cada servicio y se descomprimen lento en /tmp."
+          },
+          {
+            "speaker": "A",
+            "text": "wprotect compila con Nuitka --module generando extensiones nativas .so que comparten el único intérprete Python 3.15.3 compilado desde python.org y su python315.zip de 2.7 MB."
+          },
+          {
+            "speaker": "B",
+            "text": "Arranque inmediato, cero bytecode legible en disco y mínima huella de memoria en contenedores de 386 MB."
+          }
+        ]
+      },
+      {
+        "title": "Cifrado Autenticado AES-256-GCM con Cabecera WENC\\x02",
         "commands": [
           "wos status"
         ],
         "dialogue": [
           {
+            "speaker": "B",
+            "text": "Los pesos de wyolo o artefactos sensibles se empaquetan con cifrado autenticado AES-256-GCM bajo el formato binario WENC\\x02."
+          },
+          {
             "speaker": "E",
-            "text": "La pieza clave del debate es wprotect. No es un antivirus lento, es protección activa integrada en el ciclo del sistema."
+            "text": "Al ser AEAD con nonce y etiqueta de autenticación, cualquier manipulación en el ciphertext invalida el bloque antes de entregar un solo byte al modelo."
+          }
+        ]
+      },
+      {
+        "title": "Descompresión y Carga Exclusiva en RAM vía os.memfd_create",
+        "commands": [
+          "uname -a && free -m"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "El punto crítico es qué ocurre al descifrar: wprotect jamás escribe archivos temporales en disco ni en /tmp."
+          },
+          {
+            "speaker": "C",
+            "text": "Usa os.memfd_create para crear un archivo anónimo en memoria RAM y expone /proc/self/fd/<fd> directamente al motor de inferencia."
+          },
+          {
+            "speaker": "D",
+            "text": "Cuando el proceso termina, ese descriptor desaparece de la memoria volátil sin dejar rastro forense en almacenamiento."
+          }
+        ]
+      },
+      {
+        "title": "Bloqueo de Volcados: RLIMIT_CORE=0 y prctl(PR_SET_DUMPABLE, 0)",
+        "commands": [
+          "python3 -c \"import resource; print('RLIMIT_CORE:', resource.getrlimit(resource.RLIMIT_CORE))\""
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "¿Y si un atacante intenta extraer los pesos desde la RAM mediante ptrace o forzando un core dump tras un fallo?"
           },
           {
             "speaker": "B",
-            "text": "Aísla rutas críticas, vigila permisos y evita que un proceso experimental sobreescriba el corazón de wOS."
-          },
-          {
-            "speaker": "A",
-            "text": "Trabajas con libertad en espacio de usuario sin arriesgar el sistema."
+            "text": "El runtime fija RLIMIT_CORE en cero e invoca prctl(PR_SET_DUMPABLE, 0), bloqueando core dumps y la lectura de /proc/<pid>/mem por procesos no privilegiados."
           }
         ]
       },
       {
-        "title": "Drivers Verificados con PyO3",
+        "title": "Verificación de Manifiestos con Firma Asimétrica Ed25519",
         "commands": [
-          "python3 -c 'import wos_sys; print(wos_sys.get_active_drivers())'"
+          "cat /opt/wos/profiles/neuralforge-mlops.toml"
         ],
         "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Antes de cargar módulos .so o abrir cualquier descriptor memfd, wprotect verifica la firma Ed25519 del manifiesto contra la clave pública autorizada."
+          },
+          {
+            "speaker": "C",
+            "text": "Sin firma válida y hashes SHA-256 íntegros, el cargador aborta en frío sin llegar a derivar claves de descifrado."
+          }
+        ]
+      },
+      {
+        "title": "Verificación Previa de GPU con wos_sys.get_gpus()",
+        "commands": [
+          "python3 -c \"import wos_sys; print(wos_sys.get_gpus()[1]); print('drivers:', len(wos_sys.get_active_drivers()))\""
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "En neuralforge-mlops, antes de descifrar pesos en RAM, el puente PyO3 crates/wos-sys confirma la GTX 1650 Ti de 4096 MB con cuda_ready en true y los 24 drivers activos."
+          },
           {
             "speaker": "D",
-            "text": "Suena bien en teoría, pero ¿cómo sé que Python no está manipulando drivers a ciegas?"
-          },
-          {
-            "speaker": "B",
-            "text": "Porque wos_sys usa PyO3 en Rust con tipos seguros: solo expone interfaces validadas por el núcleo."
-          },
-          {
-            "speaker": "C",
-            "text": "Ni punteros sueltos ni llamadas arbitrarias al sistema."
+            "text": "Así evitamos descifrar modelos propietarios en nodos sin aceleración válida."
           }
         ]
       },
       {
-        "title": "Validación Previa de Hardware",
-        "commands": [
-          "wos hw check"
-        ],
-        "dialogue": [
-          {
-            "speaker": "C",
-            "text": "Antes de asignar memoria a cualquier agente, wos hw check confirma que el entorno físico responde como debe."
-          },
-          {
-            "speaker": "E",
-            "text": "Eso elimina sorpresas en despliegues edge donde no puedes reiniciar manualmente cada cinco minutos."
-          },
-          {
-            "speaker": "A",
-            "text": "Primero validas el silicio, luego cargas el modelo en RAM."
-          }
-        ]
-      },
-      {
-        "title": "Inventario Limpio con wos-pkg",
-        "commands": [
-          "wos-pkg list"
-        ],
-        "dialogue": [
-          {
-            "speaker": "D",
-            "text": "¿Y los paquetes de terceros? Ahí es donde suelen entrar las vulnerabilidades silenciosas."
-          },
-          {
-            "speaker": "A",
-            "text": "Mira wos-pkg list: superficie mínima, cero dependencias fantasma y binarios auditables."
-          },
-          {
-            "speaker": "E",
-            "text": "Menos código innecesario significa menos vectores de ataque."
-          }
-        ]
-      },
-      {
-        "title": "Caza de Anomalías con Ripgrep",
-        "commands": [
-          "rg --version"
-        ],
-        "dialogue": [
-          {
-            "speaker": "D",
-            "text": "Si algo intenta tocar un archivo indebido, quiero encontrar la traza en segundos sin perder tiempo."
-          },
-          {
-            "speaker": "B",
-            "text": "Con ripgrep nativo escaneas configuraciones y registros al instante sin disparar la carga de CPU."
-          },
-          {
-            "speaker": "C",
-            "text": "Y puedes encadenarlo directo en tus scripts de respuesta automática."
-          }
-        ]
-      },
-      {
-        "title": "Filtrado Seguro de Eventos con Jaq",
-        "commands": [
-          "jaq --version"
-        ],
-        "dialogue": [
-          {
-            "speaker": "C",
-            "text": "Y jaq transforma los eventos JSON en métricas limpias para tus tableros o alertas automáticas."
-          },
-          {
-            "speaker": "E",
-            "text": "Velocidad en RAM no tiene por qué significar ceguera operativa."
-          },
-          {
-            "speaker": "A",
-            "text": "Observabilidad total sin sacrificar ni un megabyte de más."
-          }
-        ]
-      },
-      {
-        "title": "Aislamiento de Proyectos en Vivo",
+        "title": "Integración con la Suite Wisrovi de 23 Paquetes",
         "commands": [
           "wos projects"
         ],
         "dialogue": [
           {
+            "speaker": "A",
+            "text": "Este esquema protege pipelines construidos con las 23 librerías PyPI de la Suite Wisrovi: wpipe, wkafka, wredis, wsqlite, wpostgresql, wyolo y ProcessAudio en tiempo real."
+          },
+          {
             "speaker": "E",
-            "text": "Con wos projects separas cada experimento de IA sin mezclar variables ni credenciales."
-          },
-          {
-            "speaker": "D",
-            "text": "Eso evita que una prueba rápida contamine un entorno sensible."
-          },
-          {
-            "speaker": "B",
-            "text": "Cada proyecto vive encapsulado bajo reglas claras."
+            "text": "Todo sobre cinco perfiles declarativos en /opt/wos/profiles y con la misma ergonomía Zsh, wos-tui y CLI Rust/Go de wOS Lite."
           }
         ]
       },
       {
-        "title": "Ejecución Controlada de NeuralForge",
+        "title": "Auditoría Segura por Agentes con wos-mcp",
         "commands": [
-          "wos run neuralforge-mlops"
+          "printf '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\"}\\n' | python3 -m wos_runtime.mcp_server | jaq ."
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Incluso la observabilidad por agentes usa wos-mcp sobre JSON-RPC stdio con herramientas acotadas, sin exponer shells interactivos ni variables sensibles."
+          },
+          {
+            "speaker": "D",
+            "text": "Seguridad por diseño desde el kernel hasta el cargador en memoria."
+          }
+        ]
+      },
+      {
+        "title": "Huella Exacta de Producción: 106.05 MB Rootfs y 123.05 MB ISO",
+        "commands": [
+          "duf",
+          "pip --version && pytest --version"
         ],
         "dialogue": [
           {
             "speaker": "C",
-            "text": "Al lanzar wos run neuralforge-mlops, todo corre contenido sobre una base predecible y aislada de extremo a extremo."
+            "text": "Y todo convive en 106.05 MB de rootfs.cpio.gz, 123.05 MB de ISO y 386 MB de Docker con pip y pytest listos."
           },
           {
-            "speaker": "A",
-            "text": "Rendimiento máximo en memoria más guardarraíles claros para todo el equipo de ingeniería."
-          },
-          {
-            "speaker": "D",
-            "text": "Cero improvisación cuando las cargas suben de golpe."
+            "speaker": "E",
+            "text": "Una superficie de ataque mínima comparada con imágenes tradicionales de varios gigabytes."
           }
         ]
       },
       {
-        "title": "Verificación Inmutable de Seguridad",
+        "title": "Paridad CLI con wOS Lite para Auditoría Rápida",
+        "commands": [
+          "rg --version && jaq --version && eza --version"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Y durante incidentes en producción, el operador cuenta con paridad exacta respecto a wOS Lite: Zsh 5.9, wos-tui, ripgrep, jaq, eza, duf, dust y wos-pkg con verificación SHA-256."
+          },
+          {
+            "speaker": "C",
+            "text": "Auditar manifiestos, firmas o logs de wprotect toma segundos sin instalar utilidades externas."
+          }
+        ]
+      },
+      {
+        "title": "Cierre DevSecOps en Vivo",
         "commands": [
           "/opt/wos/scripts/verify_wos.sh"
         ],
         "dialogue": [
           {
-            "speaker": "D",
-            "text": "Si verify_wos punto sh pasa después de toda la carga en memoria, me doy por convencido."
-          },
-          {
             "speaker": "E",
-            "text": "Ciento por ciento aprobado: IA veloz en RAM con wprotect protegiendo cada capa."
+            "text": "verify_wos.sh en verde: Nuitka --module .so, WENC\\x02 AES-256-GCM, os.memfd_create en /proc/self/fd, RLIMIT_CORE=0, prctl(PR_SET_DUMPABLE, 0) y Ed25519 listos para producción."
           },
           {
-            "speaker": "A",
-            "text": "Seguridad y velocidad sin compromisos."
+            "speaker": "B",
+            "text": "Máxima protección de modelos e inferencia en 123.05 MB de ISO y 386 MB de Docker."
           }
         ]
       }
@@ -669,230 +637,205 @@
     "filename": "24_Python_Reto_MCP_Agentes_Autonomos.mp4",
     "edition": "python",
     "ssh_port": 2223,
-    "title": "El Reto MCP: Agentes Autónomos Controlando wOS Python en Vivo",
+    "title": "El Reto wos-mcp: JSON-RPC Stdio, Perfiles TOML y 23 Paquetes PyPI",
     "is_dialogue": true,
     "scenes": [
       {
-        "title": "Gancho: ¿Puede un Agente MCP Operar un OS?",
+        "title": "El Reto: Operar un Servidor Linux sin Dar Bash a un LLM",
         "commands": [
           "wos fetch"
         ],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Hoy lanzamos un reto directo: ¿puede un sistema operativo de ciento veintitrés megas darle superpoderes reales a agentes autónomos MCP?"
+            "text": "El reto técnico de hoy por SSH 2223: permitir que un agente autónomo inspeccione hardware, runtime y perfiles en wOS Python 3.15 sin darle acceso libre a bash."
+          },
+          {
+            "speaker": "B",
+            "text": "Darle shell arbitrario a un LLM en producción es abrir la puerta a alucinaciones destructivas o inyección de comandos."
           },
           {
             "speaker": "C",
-            "text": "No solo puede, es que wOS Python tres punto quince nació exactamente para ese escenario."
-          },
-          {
-            "speaker": "D",
-            "text": "Veremos si aguanta la presión sin alucinar comandos."
+            "text": "Nuestra respuesta es wos-mcp: un servidor Model Context Protocol nativo sobre JSON-RPC 2.0 por entrada y salida estándar."
           }
         ]
       },
       {
-        "title": "Motor Python 3.15.3 en Puerto 2223",
+        "title": "Handshake JSON-RPC 2.0 con initialize",
         "commands": [
-          "python3 --version"
-        ],
-        "dialogue": [
-          {
-            "speaker": "B",
-            "text": "Entras por SSH al puerto dos mil doscientos veintitrés y ya tienes Python tres punto quince punto tres listo para servidores FastMCP."
-          },
-          {
-            "speaker": "D",
-            "text": "Vale, pero un agente necesita contexto real del sistema, no solo responder texto bonito."
-          },
-          {
-            "speaker": "A",
-            "text": "Tiene que leer el estado real de la máquina."
-          }
-        ]
-      },
-      {
-        "title": "Contexto de Hardware Vía PyO3",
-        "commands": [
-          "python3 -c 'import wos_sys; print(wos_sys.get_active_drivers())'"
-        ],
-        "dialogue": [
-          {
-            "speaker": "B",
-            "text": "Exacto. El agente importa wos_sys por PyO3 y lee los drivers activos directamente desde Rust."
-          },
-          {
-            "speaker": "C",
-            "text": "Así el modelo sabe qué hardware existe de verdad antes de tomar ninguna decisión operativa."
-          },
-          {
-            "speaker": "D",
-            "text": "Datos reales en lugar de suposiciones."
-          }
-        ]
-      },
-      {
-        "title": "Chequeo de Estado Antes de Actuar",
-        "commands": [
-          "wos hw check"
-        ],
-        "dialogue": [
-          {
-            "speaker": "D",
-            "text": "¿Y cómo evitamos que un agente autónomo ejecute tareas pesadas en un nodo degradado?"
-          },
-          {
-            "speaker": "A",
-            "text": "Con wos hw check como compuerta previa: si el hardware no está sano, el flujo se detiene de inmediato."
-          },
-          {
-            "speaker": "B",
-            "text": "Fallar rápido salva recursos y evita datos corruptos."
-          }
-        ]
-      },
-      {
-        "title": "Herramientas Nativas para el Agente",
-        "commands": [
-          "wos-pkg list"
+          "printf '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\"}\\n' | python3 -m wos_runtime.mcp_server | jaq ."
         ],
         "dialogue": [
           {
             "speaker": "C",
-            "text": "Mira wos-pkg list: cada paquete disponible puede exponerse como herramienta limpia y determinista para el agente."
+            "text": "Al enviar initialize por stdio a python3 -m wos_runtime.mcp_server, el servidor negocia la versión del protocolo y declara capacidades en milisegundos."
           },
           {
-            "speaker": "B",
-            "text": "Sin wrappers improvisados ni scripts rotos que devuelven errores crípticos."
-          },
-          {
-            "speaker": "A",
-            "text": "El agente invoca binarios rápidos y recibe salidas predecibles."
+            "speaker": "E",
+            "text": "Y canalizamos la salida por jaq —compilado en Rust con paridad wOS Lite— para validar cada campo JSON al instante."
           }
         ]
       },
       {
-        "title": "Búsqueda Semántica de Archivos con Ripgrep",
+        "title": "Catálogo Tipado con tools/list",
         "commands": [
-          "rg --version"
+          "printf '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}\\n' | python3 -m wos_runtime.mcp_server | jaq ."
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "tools/list expone exactamente tres herramientas con esquema JSON estricto: wos_system_status, wos_scan_hardware y wos_check_project."
+          },
+          {
+            "speaker": "D",
+            "text": "El agente sabe qué argumentos están permitidos y no puede inventar rutas ni flags arbitrarios del sistema operativo."
+          }
+        ]
+      },
+      {
+        "title": "Llamada a wos_system_status en Tiempo Real",
+        "commands": [
+          "printf '{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"wos_system_status\",\"arguments\":{}}}\\n' | python3 -m wos_runtime.mcp_server | jaq '.result.content[0].text | fromjson'"
         ],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Cuando un agente MCP inspecciona código o logs del sistema, ripgrep le devuelve coincidencias exactas en milisegundos."
+            "text": "Cuando el agente invoca wos_system_status, el servidor consulta CPython 3.15.3 compilado desde python.org y el puente PyO3 crates/wos-sys en una única llamada determinista."
           },
           {
             "speaker": "C",
-            "text": "Menos latencia entre llamadas de herramientas significa un razonamiento mucho más ágil y preciso."
-          },
-          {
-            "speaker": "D",
-            "text": "Y mucho menos tiempo bloqueado esperando operaciones de lectura en disco."
+            "text": "Recibe la edición exacta, los 24 drivers activos del kernel, la versión del runtime y la disponibilidad real de cada perfil sin lanzar subprocesos."
           }
         ]
       },
       {
-        "title": "Estructuración de Respuestas con Jaq",
+        "title": "Telemetría Silicio Real vía wos_scan_hardware",
         "commands": [
-          "jaq --version"
+          "printf '{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"wos_scan_hardware\",\"arguments\":{}}}\\n' | python3 -m wos_runtime.mcp_server | jaq '.result.content[0].text | fromjson | {gpus, readiness}'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Con wos_scan_hardware, el agente recibe la NVIDIA GeForce GTX 1650 Ti de 4096 MB con cuda_ready en true, los 7 puertos serie ESP32, las 2 tarjetas ALSA y las 22 NICs."
+          },
+          {
+            "speaker": "E",
+            "text": "Todo filtrado al vuelo con jaq en Rust para comprobar al instante los campos gpus y readiness sin parseo manual."
+          }
+        ]
+      },
+      {
+        "title": "Validación de Perfiles Declarativos TOML",
+        "commands": [
+          "printf '{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{\"name\":\"wos_check_project\",\"arguments\":{\"profile\":\"esp32-aura-iot\"}}}\\n' | python3 -m wos_runtime.mcp_server | jaq '.result.content[0].text | fromjson'",
+          "ls -1 /opt/wos/profiles"
         ],
         "dialogue": [
           {
             "speaker": "B",
-            "text": "Con jaq el agente filtra payloads JSON enormes para consumir solo los tokens que realmente necesita."
+            "text": "Al evaluar wos_check_project sobre esp32-aura-iot, wos-mcp valida el manifiesto TOML frente al hardware real y confirma si puede desplegarse."
           },
           {
-            "speaker": "D",
-            "text": "Eso reduce costes de inferencia y evita llenar la ventana de contexto con ruido innecesario."
-          },
-          {
-            "speaker": "C",
-            "text": "Además responde en microsegundos porque corre compilado en Rust."
+            "speaker": "A",
+            "text": "Los cinco perfiles cubren neuralforge-mlops, esp32-aura-iot, data-fabric, process-audio y suite-wisrovi con las 23 librerías PyPI del ecosistema."
           }
         ]
       },
       {
-        "title": "Proyectos Aislados para Cada Agente",
+        "title": "Defensa Contra Path Traversal (Error -32602)",
+        "commands": [
+          "printf '{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"tools/call\",\"params\":{\"name\":\"wos_check_project\",\"arguments\":{\"profile\":\"../../etc/passwd\"}}}\\n' | python3 -m wos_runtime.mcp_server | jaq ."
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Probemos un intento de path traversal pasando ../../etc/passwd como nombre de perfil."
+          },
+          {
+            "speaker": "B",
+            "text": "Respuesta inmediata con código JSON-RPC menos 32602: parámetro inválido. El servidor restringe la lectura estrictamente a los perfiles declarados en /opt/wos/profiles."
+          }
+        ]
+      },
+      {
+        "title": "Sinergia con Suite Wisrovi y wprotect",
         "commands": [
           "wos projects"
         ],
         "dialogue": [
           {
-            "speaker": "A",
-            "text": "Con wos projects cada flujo autónomo trabaja en su propio espacio limpio sin pisarse."
-          },
-          {
             "speaker": "C",
-            "text": "Puedes tener un agente auditando logs y otro entrenando modelos en paralelo."
+            "text": "Esta misma arquitectura encaja con la constelación FastMCP de la Suite Wisrovi: wpipe, wkafka, wredis, wsqlite, wpostgresql, wyolo y ProcessAudio."
           },
           {
-            "speaker": "D",
-            "text": "Orden real antes de darle libertad al modelo."
+            "speaker": "A",
+            "text": "Y si el agente dispara microservicios blindados con wisrovi/wprotect, corren como módulos Nuitka --module .so compartiendo Python 3.15.3 con pesos AES-256-GCM en os.memfd_create."
           }
         ]
       },
       {
-        "title": "Escudo wprotect Frente a Errores de Agentes",
+        "title": "Endurecimiento de Proceso y Cero Volcados",
         "commands": [
-          "wos status"
+          "python3 -c \"import resource; print('RLIMIT_CORE:', resource.getrlimit(resource.RLIMIT_CORE))\""
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Además, wprotect aplica RLIMIT_CORE=0, prctl(PR_SET_DUMPABLE, 0) contra ptrace y verificación asimétrica Ed25519 del manifiesto antes de descifrar pesos en /proc/self/fd."
+          },
+          {
+            "speaker": "D",
+            "text": "Así un agente autónomo puede orquestar el ciclo de vida completo sin acceder jamás a los pesos ni a las claves en claro."
+          }
+        ]
+      },
+      {
+        "title": "Eficiencia en 123.05 MB ISO y 386 MB Docker",
+        "commands": [
+          "duf",
+          "ls -lh /usr/local/lib/python315.zip"
         ],
         "dialogue": [
           {
             "speaker": "D",
-            "text": "Mi mayor miedo con agentes autónomos es un comando destructivo ejecutado por error en producción."
+            "text": "Todo este control agéntico vive dentro de 106.05 MB de rootfs.cpio.gz, 123.05 MB de ISO y 386 MB de Docker, con python315.zip de 2.7 MB y paridad total con wOS Lite."
           },
           {
-            "speaker": "B",
-            "text": "Ahí actúa wprotect: aplica límites estrictos para que la autonomía nunca rompa la integridad del sistema base."
-          },
-          {
-            "speaker": "A",
-            "text": "Autonomía real con red de seguridad verificada en cada paso."
+            "speaker": "E",
+            "text": "Sin demonios web pesados ni agentes propietarios consumiendo memoria en segundo plano."
           }
         ]
       },
       {
-        "title": "Despliegue de NeuralForge MLOps",
+        "title": "Inspección CLI de Perfiles y Paquetería Determinista",
         "commands": [
-          "wos run neuralforge-mlops"
+          "wos-pkg list",
+          "eza -lah --group-directories-first /opt/wos"
         ],
         "dialogue": [
           {
-            "speaker": "C",
-            "text": "Ahora el agente lanza wos run neuralforge-mlops y orquesta entrenamientos completos de forma autónoma y trazable."
+            "speaker": "E",
+            "text": "Mientras el agente opera por wos-mcp, el ingeniero humano mantiene paridad completa con wOS Lite: Zsh 5.9, wos-tui, eza, ripgrep, jaq y wos-pkg con validación SHA-256."
           },
           {
-            "speaker": "A",
-            "text": "De un prompt bien estructurado a ejecución real en un nodo de ciento veintitrés megas."
-          },
-          {
-            "speaker": "B",
-            "text": "Sin contenedores pesados ni esperas interminables de arranque."
+            "speaker": "D",
+            "text": "Ambos mundos leen exactamente el mismo estado real del sistema sin discrepancias."
           }
         ]
       },
       {
-        "title": "Cierre del Reto con Verificación Total",
+        "title": "Reto Superado: Pytest y verify_wos.sh",
         "commands": [
           "/opt/wos/scripts/verify_wos.sh"
         ],
         "dialogue": [
           {
-            "speaker": "D",
-            "text": "Reto superado si verify_wos punto sh confirma que todo el sistema sigue intacto tras la ejecución autónoma."
+            "speaker": "A",
+            "text": "Reto superado y verificado con verify_wos.sh y pytest: wos-mcp es determinista, bloquea traversal con error menos 32602 y lee silicio real vía PyO3."
           },
           {
             "speaker": "C",
-            "text": "Todo en verde. wOS Python tres punto quince es el hogar ideal para agentes MCP en producción."
-          },
-          {
-            "speaker": "B",
-            "text": "Ciento veintitrés megabytes con control total de extremo a extremo y cero sorpresas."
-          },
-          {
-            "speaker": "A",
-            "text": "Ahí lo tienen: autonomía real verificada en vivo por SSH."
+            "text": "Listo para orquestación autónoma de las 23 librerías Wisrovi por SSH 2223."
           }
         ]
       }
@@ -902,232 +845,202 @@
     "filename": "25_Python_Veredicto_Produccion_Python315.mp4",
     "edition": "python",
     "ssh_port": 2223,
-    "title": "Veredicto Final: ¿Está wOS Python 3.15 Listo para Producción?",
+    "title": "Veredicto Técnico Final: wisrovi/wos:v0.1.0-python3.15 en Producción",
     "is_dialogue": true,
     "scenes": [
       {
-        "title": "Gancho: La Pregunta del Millón",
+        "title": "Veredicto Final sobre SSH :2223",
         "commands": [
           "wos fetch"
         ],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Llegamos al veredicto final. Cinco ingenieros, cero filtros: ¿desplegarían hoy wOS Python tres punto quince en producción real?"
+            "text": "Cerramos la serie evaluando si wisrovi/wos:v0.1.0-python3.15 cumple los requisitos reales de producción en MLOps, Edge IoT y DevSecOps."
           },
           {
-            "speaker": "D",
-            "text": "Solo si pasa cada prueba en vivo delante de nosotros. Nada de promesas comerciales."
-          },
-          {
-            "speaker": "E",
-            "text": "Vamos directo a los hechos en consola."
+            "speaker": "B",
+            "text": "Revisemos exclusivamente hechos medibles por SSH 2223, sin adjetivos vacíos ni promesas."
           }
         ]
       },
       {
-        "title": "Compacto, Rápido y Predecible",
+        "title": "Huella Verificada y Paridad con wOS Lite",
         "commands": [
-          "python3 --version",
+          "duf",
           "free -m"
         ],
         "dialogue": [
           {
             "speaker": "E",
-            "text": "Desde producto, arrancar Lite más Python tres punto quince punto tres en ciento veintitrés coma cero cinco megas reduce costes desde el día uno."
+            "text": "En almacenamiento y memoria cumple con margen técnico: 106.05 MB de rootfs.cpio.gz, 123.05 MB de ISO booteable y 386 MB en contenedor Docker listo para clústeres."
           },
           {
-            "speaker": "B",
-            "text": "Y técnicamente, tener la versión v cero punto uno punto cero guion python tres punto quince lista en el puerto dos mil doscientos veintitrés es pura limpieza."
-          },
-          {
-            "speaker": "A",
-            "text": "Cero minutos perdidos configurando imágenes base."
+            "speaker": "D",
+            "text": "Mantiene paridad exacta con wOS Lite en PID 1 Rust, Zsh 5.9, wos-tui y herramientas Rust/Go como ripgrep, jaq, eza, duf, dust y wos-pkg."
           }
         ]
       },
       {
-        "title": "Cero Fricción con PyO3 y wos_sys",
+        "title": "Runtime CPython 3.15.3, python315.zip, Pip y Pytest",
         "commands": [
-          "python3 -c 'import wos_sys; print(wos_sys.get_active_drivers())'"
+          "python3 --version && pip --version && pytest --version",
+          "ls -lh /usr/local/lib/python315.zip"
         ],
         "dialogue": [
           {
             "speaker": "C",
-            "text": "Para mis pipelines de IA, importar wos_sys con PyO3 y leer drivers sin subprocess es un salto enorme en estabilidad."
-          },
-          {
-            "speaker": "B",
-            "text": "Rust garantiza seguridad de memoria donde Python suele sufrir bajo carga continua."
-          },
-          {
-            "speaker": "D",
-            "text": "Y evita fugas de procesos huérfanos."
-          }
-        ]
-      },
-      {
-        "title": "Diagnóstico de Hardware en un Comando",
-        "commands": [
-          "wos hw check"
-        ],
-        "dialogue": [
-          {
-            "speaker": "D",
-            "text": "En operaciones valoro mucho wos hw check: sabes al segundo si la máquina está sana antes de recibir tráfico."
+            "text": "Sobre glibc corre Python 3.15.3 compilado desde python.org con la biblioteca estándar compactada en /usr/local/lib/python315.zip de 2.7 MB, acompañado de pip y pytest."
           },
           {
             "speaker": "A",
-            "text": "Menos tiempo apagando fuegos, más tiempo desplegando valor real."
-          },
-          {
-            "speaker": "E",
-            "text": "Y el equipo de guardia duerme mucho más tranquilo."
+            "text": "Esa base permite instalar ruedas nativas de IA y ejecutar suites de pruebas directamente en el nodo sin conflictos de sistema."
           }
         ]
       },
       {
-        "title": "Gestión Transparente de Paquetes",
+        "title": "Puente PyO3 crates/wos-sys con Hardware Real",
         "commands": [
-          "wos-pkg list"
-        ],
-        "dialogue": [
-          {
-            "speaker": "E",
-            "text": "Con wos-pkg list cualquiera del equipo entiende qué corre en el nodo sin adivinar ni revisar historiales eternos."
-          },
-          {
-            "speaker": "C",
-            "text": "Reproducibilidad total entre desarrollo, staging y producción sin sorpresas de última hora."
-          },
-          {
-            "speaker": "B",
-            "text": "Cada pieza está fijada, compilada con precisión y verificada."
-          }
-        ]
-      },
-      {
-        "title": "Ecosistema Python Listo para Servir",
-        "commands": [
-          "pip list"
-        ],
-        "dialogue": [
-          {
-            "speaker": "C",
-            "text": "Y si revisas pip list ves un entorno limpio, listo para tus librerías científicas y servidores MCP."
-          },
-          {
-            "speaker": "E",
-            "text": "Arrancas el proyecto el primer día sin pelearte con versiones rotas del sistema."
-          },
-          {
-            "speaker": "D",
-            "text": "Eso reduce drásticamente el tiempo de puesta en marcha en servidores nuevos."
-          }
-        ]
-      },
-      {
-        "title": "Observabilidad Instantánea con Ripgrep y Jaq",
-        "commands": [
-          "rg --version",
-          "jaq --version"
+          "python3 -c \"import wos_sys, json; print(json.dumps(wos_sys.get_readiness(), indent=2)); print('GPU:', wos_sys.get_gpus()[1]['name'], wos_sys.get_gpus()[1]['vram_mb'])\""
         ],
         "dialogue": [
           {
             "speaker": "B",
-            "text": "Tener ripgrep y jaq compilados en Rust convierte cualquier sesión SSH de rescate en cirugía de precisión."
+            "text": "El puente PyO3 crates/wos-sys compilado con maturin lee en vivo la GTX 1650 Ti de 4096 MB con cuda_ready en true, 24 drivers activos, 7 puertos ESP32, 2 tarjetas ALSA y 22 NICs."
           },
           {
+            "speaker": "C",
+            "text": "Y get_readiness() entrega los cuatro booleanos de preparación en microsegundos sin bifurcar subprocesos."
+          }
+        ]
+      },
+      {
+        "title": "5 Perfiles TOML y 23 Librerías de la Suite Wisrovi",
+        "commands": [
+          "wos projects",
+          "ls -1 /opt/wos/profiles"
+        ],
+        "dialogue": [
+          {
             "speaker": "D",
-            "text": "Eso sí marca la diferencia a las tres de la mañana durante un incidente crítico."
+            "text": "Los cinco perfiles en /opt/wos/profiles —neuralforge-mlops, esp32-aura-iot, data-fabric, process-audio y suite-wisrovi— conectan las 23 librerías PyPI del ecosistema."
           },
           {
             "speaker": "A",
-            "text": "Herramientas nativas que nunca te dejan tirado."
+            "text": "Hablamos de wpipe, wkafka, wredis, wsqlite, wpostgresql, wyolo y ProcessAudio orquestados de forma declarativa según el hardware disponible."
           }
         ]
       },
       {
-        "title": "Blindaje Activo con wprotect",
+        "title": "Nuitka --module (.so) vs Binarios --onefile en wprotect",
         "commands": [
-          "wos status"
+          "which python3 && ls -lh /usr/local/bin/python3"
         ],
         "dialogue": [
           {
-            "speaker": "D",
-            "text": "Y con wprotect activo, la superficie crítica queda protegida incluso bajo cargas de IA agresivas."
-          },
-          {
-            "speaker": "E",
-            "text": "Seguridad por defecto desde el arranque, no como un parche de última hora."
-          },
-          {
             "speaker": "B",
-            "text": "El núcleo permanece inmutable mientras tus modelos iteran rápido."
+            "text": "En despliegue seguro, wisrovi/wprotect compila módulos con Nuitka --module generando librerías .so que comparten este único Python 3.15.3 en vez de inflar binarios --onefile."
+          },
+          {
+            "speaker": "C",
+            "text": "Eso elimina extracciones lentas en /tmp y mantiene el arranque instantáneo en contenedores ligeros."
           }
         ]
       },
       {
-        "title": "Carga Real con NeuralForge MLOps",
+        "title": "Cifrado AES-256-GCM en RAM y Endurecimiento Linux",
         "commands": [
-          "wos run neuralforge-mlops"
+          "python3 -c \"import resource; print('RLIMIT_CORE:', resource.getrlimit(resource.RLIMIT_CORE))\""
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Los modelos viajan cifrados con AES-256-GCM bajo cabecera binaria WENC\\x02 y se descifran únicamente en RAM volátil vía os.memfd_create sobre /proc/self/fd."
+          },
+          {
+            "speaker": "B",
+            "text": "Combinado con RLIMIT_CORE=0, prctl(PR_SET_DUMPABLE, 0) bloqueando volcados y firmas Ed25519 en el manifiesto, ningún peso ni secreto toca el disco."
+          }
+        ]
+      },
+      {
+        "title": "Operación Agéntica Auditada con wos-mcp",
+        "commands": [
+          "printf '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}\\n' | python3 -m wos_runtime.mcp_server | jaq ."
         ],
         "dialogue": [
           {
             "speaker": "C",
-            "text": "Ejecutar wos run neuralforge-mlops demuestra que no es una demo de juguete: mueve flujos MLOps de verdad."
+            "text": "Para agentes LLM, wos-mcp provee JSON-RPC stdio tipado con wos_system_status, wos_scan_hardware y wos_check_project más bloqueo estricto de path traversal."
           },
           {
-            "speaker": "A",
-            "text": "Uniendo el rendimiento de Rust con la flexibilidad del ecosistema Python moderno."
-          },
-          {
-            "speaker": "E",
-            "text": "Listo para escalar desde un laboratorio hasta cientos de nodos."
+            "speaker": "D",
+            "text": "Cada consulta al nodo queda acotada a contratos formales sin exponer bash."
           }
         ]
       },
       {
-        "title": "La Sentencia de verify_wos.sh",
+        "title": "Paquetería SHA-256 y Navegación de Producción",
+        "commands": [
+          "wos-pkg list",
+          "eza -lah --group-directories-first /opt/wos"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "En operación diaria, wos-pkg verifica paquetes binarios por SHA-256 y eza junto con dust permiten auditar /opt/wos al instante."
+          },
+          {
+            "speaker": "B",
+            "text": "No hay deuda técnica heredada, demonios ocultos de systemd ni scripts frágiles de mantenimiento."
+          }
+        ]
+      },
+      {
+        "title": "Comparativa de Arranque y Consumo frente a Distros Pesadas",
+        "commands": [
+          "uname -a && rg --version"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Si comparamos esta base de 386 MB en Docker frente a imágenes tradicionales de varios gigabytes con Conda y systemd, el ahorro en ancho de banda y tiempo de despliegue en nodos edge es abismal."
+          },
+          {
+            "speaker": "D",
+            "text": "Y como la biblioteca estándar vive en python315.zip y no hay servicios ocultos, la memoria RAM queda íntegra para inferencia y streaming."
+          }
+        ]
+      },
+      {
+        "title": "Ejecución Final de /opt/wos/scripts/verify_wos.sh",
         "commands": [
           "/opt/wos/scripts/verify_wos.sh"
         ],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Última palabra: verify_wos punto sh corriendo en vivo ahora mismo. ¿Cuál es el veredicto definitivo del panel?"
+            "text": "Ejecutamos verify_wos.sh por última vez: Python 3.15.3, wos_sys leyendo la GTX 1650 Ti de 4096 MB y los 24 drivers, wos status y la suite completa de pytest pasan sin advertencias."
           },
           {
-            "speaker": "D",
-            "text": "Todas las pruebas en verde sin excepciones. Tiene mi visto bueno oficial para desplegar en producción."
-          },
-          {
-            "speaker": "B",
-            "text": "Cada test de PyO3, Python tres punto quince y MCP pasó sin advertencias."
+            "speaker": "C",
+            "text": "Veredicto unánime de ingeniería: wisrovi/wos:v0.1.0-python3.15 está listo para cargas MLOps, IoT ESP32 y Edge en producción."
           }
         ]
       },
       {
-        "title": "Veredicto Unánime",
+        "title": "Cierre del Panel de Ingeniería",
         "commands": [
-          "wos projects"
+          "wos status"
         ],
         "dialogue": [
           {
-            "speaker": "B",
-            "text": "Aprobado por rendimiento, minimalismo y arquitectura PyO3 sobre Rust."
-          },
-          {
-            "speaker": "C",
-            "text": "Aprobado para MLOps, pipelines rápidos y agentes autónomos en el borde."
-          },
-          {
             "speaker": "D",
-            "text": "Aprobado en seguridad y verificación continua para entornos exigentes."
+            "text": "123.05 MB de ISO, 106.05 MB de rootfs.cpio.gz, 386 MB de Docker, PyO3 nativo, wprotect en RAM vía memfd_create y wos-mcp en vivo por SSH 2223."
           },
           {
-            "speaker": "E",
-            "text": "Ciento veintitrés megabytes listos para conquistar producción. ¡Nos vemos en el próximo despliegue!"
+            "speaker": "A",
+            "text": "Gracias por acompañarnos en esta auditoría técnica de wisrovi/wos:v0.1.0-python3.15."
           }
         ]
       }

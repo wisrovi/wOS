@@ -3,226 +3,226 @@
     "filename": "26_Desktop_Mesa_Redonda_415MB_Sin_Bloat.mp4",
     "edition": "desktop",
     "url": "http://localhost:8899/",
-    "title": "Mesa Redonda: ¿Un Escritorio Completo en 415.66 MB Sin Bloat?",
+    "title": "Mesa Redonda: Ingeniería de wos-desktop y 10 Apps REA en 415.66 MB",
     "is_dialogue": true,
     "scenes": [
       {
-        "title": "Gancho: 415.66 MB Frente a Gigabytes de Bloat",
+        "title": "Gancho: 415.66 MB ISO Sin Electron ni Xorg Pesado",
         "actions": ["desktop"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "¿Un escritorio completo en 415.66 megabytes? Suena imposible cuando otros devoran gigas."
+            "text": "¿Cómo metes un escritorio completo de diez apps REA en una ISO de 415.66 MB sin bloat?"
           },
           {
             "speaker": "B",
-            "text": "Míralo vivo en :8899. Cero bloatware, arranque instantáneo y memoria libre."
+            "text": "Con docker pull wisrovi/wos:v0.1.0-desktop arrancas wos-desktop, servidor HTTP/1.1 multihilo en Rust escuchando en :8899."
           },
           {
             "speaker": "D",
-            "text": "Tienes web gráfica y SSH en el 2222 sin sacrificar nada."
+            "text": "Embebe python/wos_runtime/static/index.html en tiempo de compilación y expone SSH directo en el puerto 2222."
           },
           {
             "speaker": "E",
-            "text": "v0.1.0-desktop entrega diez apps REA listas sin procesos parásitos."
+            "text": "Cero daemons parásitos: cada megabyte de la imagen responde a código compilado o servicios esenciales."
           }
         ]
       },
       {
-        "title": "Universo Binario y Limpieza Visual",
+        "title": "Seguridad CSRF: X-WOS-Token por Arranque",
         "actions": ["desktop"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Fijaos en el Universo Binario. ¿Cómo cabe esta fluidez en tan poco espacio?"
+            "text": "Al servir un escritorio por HTTP/1.1 en :8899, ¿cómo proteges los endpoints de mutación?"
           },
           {
             "speaker": "B",
-            "text": "Eliminamos capas redundantes. Cada megabyte de la ISO cumple una función exacta."
+            "text": "En cada boot wos-desktop genera un X-WOS-Token criptográfico único exigido en todos los POST."
           },
           {
             "speaker": "E",
-            "text": "Cero instaladores basura en segundo plano. La interfaz respira al instante."
+            "text": "Aplica a /api/terminal, /api/calc, /api/notes, /api/file/save, /api/browse, /api/packages/* y /api/run."
           },
           {
             "speaker": "D",
-            "text": "En máquinas modestas vuela. Abres ventanas sin un solo microtirón."
+            "text": "Si una pestaña externa intenta disparar comandos por CSRF, el servidor Rust rechaza la petición al instante."
           }
         ]
       },
       {
-        "title": "Menú wOS Start al Instante",
+        "title": "Lanzador wOS Start con Tecla Super",
         "actions": ["start"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Pulso wOS Start y todo aparece ordenado. ¿Dónde está la trampa?"
+            "text": "Pulso la tecla Super para abrir wOS Start. ¿Carga módulos externos o vive ya en memoria?"
           },
           {
             "speaker": "B",
-            "text": "No hay trampa, hay arquitectura modular. Solo cargamos lo que usas."
+            "text": "Todo el catálogo REA vive dentro de index.html embebido en el binario Rust; cero latencia de red."
           },
           {
             "speaker": "D",
-            "text": "Lanzas terminal, archivos, navegador o tienda en un clic."
+            "text": "Desde aquí lanzas Navigator, Terminal, Browser, Store, Calculator, Notes, Office y About wOS en un clic."
           },
           {
             "speaker": "E",
-            "text": "Las diez apps REA viven integradas con consumo mínimo."
+            "text": "No hay indexadores ni tiendas pesadas devorando ciclos de CPU mientras navegas el menú."
           }
         ]
       },
       {
-        "title": "Quick Settings Sin Paneles Pesados",
+        "title": "Quick Settings: Wi-Fi, BLE y Power",
         "actions": ["quicksettings"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Vamos a Quick Settings abajo a la derecha. ¿Wi-Fi, Bluetooth y energía sin abrir diez menús?"
+            "text": "Abro Quick Settings abajo a la derecha. ¿Controla interfaces reales sin paneles gigantes?"
           },
           {
             "speaker": "B",
-            "text": "Todo en un panel ligero que responde al milisegundo. Sin servicios gigantes consumiendo RAM en reposo."
+            "text": "Gestiona Wi-Fi, Bluetooth Low Energy y perfiles Power con llamadas directas al backend Rust."
           },
           {
             "speaker": "E",
-            "text": "Es la filosofía minimalista aplicada al control diario: ajustas red o audio y sigues produciendo."
+            "text": "Evita levantar capas pesadas de escritorio solo para alternar una interfaz o revisar estado energético."
           },
           {
             "speaker": "D",
-            "text": "Y si prefieres automatizarlo por consola, el sistema subyacente sigue siendo cien por cien accesible."
+            "text": "Y si prefieres inspeccionar la red por consola, entras por :2222 o abres Terminal."
           }
         ]
       },
       {
-        "title": "Identidad Real en About wOS",
+        "title": "About wOS y Telemetría Viva wos-hw",
         "actions": ["open:about"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Abro About wOS para comprobar la ficha técnica. Ahí está: v0.1.0-desktop oficial, nada de maquetas."
+            "text": "Abrimos About wOS. Aquí vemos wisrovi/wos:v0.1.0-desktop junto a las métricas vivas de wos-hw."
           },
           {
             "speaker": "B",
-            "text": "Exacto, ves la versión exacta y la arquitectura sin adornos. Transparencia total para cualquier administrador."
+            "text": "wos-hw lee CPU, RAM y almacenamiento directo del kernel; cero datos simulados o maquillados."
           },
           {
             "speaker": "D",
-            "text": "Me encanta poder auditar en dos segundos qué compilación corre en el nodo antes de desplegar."
+            "text": "Es auditable en dos segundos antes de desplegar un servicio en producción o laboratorio."
           },
           {
             "speaker": "E",
-            "text": "Es un estándar profesional empaquetado en una ISO de 415.66 MB lista para cualquier hardware."
+            "text": "Todo dentro de una imagen base de 415.66 MB que deja la RAM libre para tus workloads."
           }
         ]
       },
       {
-        "title": "Verificación CLI con wos fetch",
+        "title": "Verificación CLI con wos fetch en Zsh",
         "actions": ["open:term", "term:wos fetch"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Pasemos a la terminal y tiremos un wos fetch. ¿Aguanta el escrutinio técnico en vivo?"
+            "text": "Saltamos a wOS Terminal y lanzamos wos fetch. ¿Cómo procesa el shell las órdenes?"
           },
           {
             "speaker": "B",
-            "text": "Mira esos números en pantalla: memoria contenida, procesos mínimos y respuesta inmediata del shell."
+            "text": "Pasa por POST /api/terminal con X-WOS-Token sobre Zsh tema jonathan y aliases Ubuntu."
           },
           {
             "speaker": "D",
-            "text": "Y recuerda que puedes entrar igual por SSH en el puerto 2222 cuando estés en remoto."
+            "text": "Además puedes dividir paneles estilo Terminator y conectar el mismo entorno por SSH en :2222."
           },
           {
             "speaker": "E",
-            "text": "Gráfico en :8899 y consola en :2222 compartiendo exactamente el mismo núcleo ligero."
+            "text": "Consola web y SSH comparten exactamente el mismo estado del sistema sin duplicidad."
           }
         ]
       },
       {
-        "title": "Explorador de Archivos Sin Grasa",
+        "title": "wOS Navigator y Canonicalización Estricta",
         "actions": ["open:files"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Abro wOS Navigator para ver archivos. ¿Tan ligero significa tener un explorador básico?"
+            "text": "Abrimos wOS Navigator, modelada sobre KDE Dolphin. ¿Cómo evita accesos indebidos al filesystem?"
           },
           {
             "speaker": "D",
-            "text": "Para nada, tiene vista dividida estilo Dolphin, rutas claras y drag and drop fluido."
+            "text": "El backend aplica canonicalización estricta de rutas confinando Navigator a /opt/wos, /etc/wos y /run/wos."
           },
           {
             "speaker": "B",
-            "text": "Es la prueba de que eficiencia no es escasez. Tienes potencia real sin cargar librerías mastodónticas."
+            "text": "Soporta Split View, Drag & Drop con draggable=true, editor inline en /api/file/save y Open Terminal Here."
           },
           {
             "speaker": "E",
-            "text": "Organizas proyectos enteros en segundos sin que el ventilador del equipo empiece a rugir."
+            "text": "Potencia de explorador completo con perímetro de seguridad verificado en Rust."
           }
         ]
       },
       {
-        "title": "Navegador Web Ligero en Acción",
+        "title": "wOS Browser y Guard de Esquemas",
         "actions": ["open:browser", "browse:https://wisrovi.dev"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Cargamos wisrovi.dev en wOS Browser. ¿Qué tal rinde la navegación cuando todo pesa 415 megas?"
+            "text": "Cargamos https://wisrovi.dev en wOS Browser. ¿Qué motor hay detrás?"
           },
           {
             "speaker": "D",
-            "text": "Carga limpia y directa, sin extensiones basura ni rastreadores frenando la pestaña."
+            "text": "Corre wos-browser en Rust puro tras POST /api/browse, con diseño REA de Brave."
           },
           {
             "speaker": "B",
-            "text": "Como el sistema base apenas ocupa memoria, el navegador tiene vía libre para rendir al máximo."
+            "text": "Implementa un guard estricto que solo permite http:// y https://, bloqueando file://, javascript: y data:."
           },
           {
             "speaker": "E",
-            "text": "Y mantienes la estética del Universo Binario incluso mientras consultas documentación técnica en línea."
+            "text": "Consultas documentación externa sin abrir la puerta a vectores XSS ni lectura local."
           }
         ]
       },
       {
-        "title": "Herramientas Diarias: Notas y Calculadora",
+        "title": "Calculator y Notes sobre /api/calc y /api/notes",
         "actions": ["open:notes", "open:calc"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Abrimos Notes y Calculator a la vez. ¿Sigue sin despeinarse el escritorio?"
+            "text": "Abrimos wOS Notes estilo Notepad++ y wOS Calculator estilo Windows 11 en paralelo."
           },
           {
             "speaker": "B",
-            "text": "Ni se entera. Cambiar entre ventanas es instantáneo porque no hay animaciones pesadas bloqueando el hilo."
+            "text": "Operan sobre POST /api/notes y /api/calc autenticados con X-WOS-Token sin bloquear el pool de hilos."
           },
           {
             "speaker": "D",
-            "text": "Anotas un snippet, calculas un rango de red y vuelves a la terminal sin perder ritmo."
+            "text": "Anotas rutas de /etc/wos y validas cálculos al instante mientras wos-hw sigue reportando."
           },
           {
             "speaker": "E",
-            "text": "Utilidades precisas que arrancan en frío sin esperar diez segundos a que cargue un framework gigante."
+            "text": "Utilidades ligeras que mantienen la huella de memoria plana durante toda la sesión."
           }
         ]
       },
       {
-        "title": "Veredicto Final de la Mesa",
+        "title": "Veredicto Técnico de la Mesa",
         "actions": ["desktop", "open:about"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Cerramos la mesa redonda: ¿queda demostrado que 415.66 MB bastan y sobran sin bloat?"
+            "text": "Queda claro por qué 415.66 MB bastan: servidor Rust, HTML embebido y carga bajo demanda."
           },
           {
             "speaker": "B",
-            "text": "Totalmente. Menos ruido, más velocidad y control absoluto sobre cada recurso de tu máquina."
+            "text": "Exacto: Lite en 92.40 MB, Python 3.15 en 123.05 MB y Desktop en 415.66 MB."
           },
           {
             "speaker": "D",
-            "text": "Para trabajar en :8899 o automatizar por :2222, no vuelves a echar de menos escritorios pesados."
+            "text": "Diez apps REA en :8899, SSH en :2222 y cero bloatware en disco o memoria."
           },
           {
             "speaker": "E",
-            "text": "Prueba wOS Desktop v0.1.0-desktop hoy mismo y siente lo que es un sistema operativo sin lastre."
+            "text": "Prueba docker pull wisrovi/wos:v0.1.0-desktop y audita cada endpoint en vivo."
           }
         ]
       }
@@ -232,186 +232,186 @@
     "filename": "27_Desktop_Panel_Dolphin_Terminator_Brave.mp4",
     "edition": "desktop",
     "url": "http://localhost:8899/",
-    "title": "Panel Pro: El Trío Imbatible Dolphin, Terminator y Brave en wOS",
+    "title": "Panel Pro: Dolphin, Terminator y Brave bajo Rust wos-desktop",
     "is_dialogue": true,
     "scenes": [
       {
-        "title": "Gancho: Tres Clásicos Que Definen Tu Flujo",
+        "title": "Gancho: Tres Apps Clave de Ingeniería en :8899",
         "actions": ["desktop"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Si te quitan el explorador, la terminal dividida y el navegador rápido, ¿puedes trabajar en serio?"
+            "text": "Hoy diseccionamos las tres apps más exigidas por ingenieros en wisrovi/wos:v0.1.0-desktop en el puerto 8899: wOS Navigator, wOS Terminal y wOS Browser, dentro de una ISO de 415.66 MB lista con docker pull."
           },
           {
             "speaker": "D",
-            "text": "Imposible. Por eso wOS Desktop v0.1.0-desktop junta inspiración Dolphin, Terminator y Brave en el puerto 8899."
+            "text": "Modeladas con ingeniería REA sobre KDE Dolphin, GNOME Terminator y Brave, servidas por wos-desktop, el servidor HTTP/1.1 multihilo en Rust en :8899."
           },
           {
             "speaker": "C",
-            "text": "Y lo mejor es que no parecen tres parches distintos; todo comparte la estética del Universo Binario."
+            "text": "Todo compilado en python/wos_runtime/static/index.html embebido en Rust y protegido con X-WOS-Token por arranque en cada endpoint POST."
           }
         ]
       },
       {
-        "title": "wOS Navigator: La Herencia de KDE Dolphin",
+        "title": "wOS Navigator: Canonicalización y Perímetro",
         "actions": ["open:files"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Arrancamos con wOS Navigator. ¿Qué lo hace tan cómodo frente a un gestor genérico?"
+            "text": "Empezamos por wOS Navigator. ¿Qué hace exactamente el backend cuando navegas directorios?"
           },
           {
             "speaker": "C",
-            "text": "La claridad visual de su barra lateral y las rutas breadcrumb. Nunca te pierdes entre carpetas."
+            "text": "Cada llamada a /api/browse canonicaliza la ruta y confina el acceso exclusivamente a /opt/wos, /etc/wos y /run/wos, validando la cabecera CSRF X-WOS-Token."
           },
           {
             "speaker": "D",
-            "text": "Y cuando activas el Split View con doble panel, mover artefactos entre directorios cuesta la mitad."
+            "text": "Ni enlaces simbólicos ni secuencias relativas punto-punto pueden escapar de esas tres raíces autorizadas hacia archivos sensibles del sistema."
           }
         ]
       },
       {
-        "title": "Split View y Drag and Drop en Directo",
+        "title": "Split View, draggable=true y Editor Inline",
         "actions": ["open:files"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "¿De verdad sustituye abrir dos ventanas separadas y andar ajustándolas a mano?"
+            "text": "¿Y en el frontend? ¿Cómo replica la agilidad de KDE Dolphin sin librerías pesadas?"
           },
           {
             "speaker": "D",
-            "text": "Totalmente. Origen a la izquierda, destino a la derecha, arrastras y listo en un segundo."
+            "text": "Con Split View de doble panel, tarjetas con card.setAttribute(\"draggable\", \"true\") para Drag & Drop nativo, visor de metadatos y la acción Open Terminal Here en el directorio activo."
           },
           {
             "speaker": "C",
-            "text": "Para alguien menos técnico también es súper intuitivo porque ve ambos lados al mismo tiempo."
+            "text": "Además incluye un editor inline que guarda cambios vía POST /api/file/save autenticado con X-WOS-Token y revalidado por canonicalización en Rust."
           }
         ]
       },
       {
-        "title": "Salto a wOS Terminal Estilo Terminator",
+        "title": "wOS Terminal: Atajos GNOME Terminator",
         "actions": ["open:term"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Pasamos al plato fuerte de los ingenieros: wOS Terminal. ¿Por qué tanta obsesión con Terminator?"
+            "text": "Pasamos a wOS Terminal. ¿Qué hereda exactamente de GNOME Terminator?"
           },
           {
             "speaker": "D",
-            "text": "Porque una sola consola se queda corta al depurar. Aquí divides paneles vertical y horizontalmente al vuelo."
+            "text": "Split panes reales: Ctrl+Shift+E divide en vertical, Ctrl+Shift+O en horizontal y Ctrl+Shift+X hace zoom al panel activo para inspeccionar trazas densas."
           },
           {
             "speaker": "C",
-            "text": "Además, la tipografía y el contraste cian sobre fondo oscuro evitan la fatiga tras horas leyendo logs."
+            "text": "Corre Zsh con tema jonathan y aliases de Ubuntu preconfigurados sobre POST /api/terminal protegido por el mismo token criptográfico de sesión."
           }
         ]
       },
       {
-        "title": "Comandos Reales en Consola Viva",
-        "actions": ["open:term", "term:ls -la"],
+        "title": "Ejecución en Vivo en /opt/wos",
+        "actions": ["open:term", "term:ls -la /opt/wos"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Ejecutamos ls -la en vivo. ¿Qué diferencias notas frente a emuladores web lentos?"
+            "text": "Ejecutamos ls -la /opt/wos. Vemos respuesta inmediata del pool de hilos de wos-desktop en el panel derecho."
           },
           {
             "speaker": "D",
-            "text": "La respuesta es inmediata y puedes seguir la sesión por SSH en el 2222 sin fricciones."
+            "text": "Y si prefieres trabajar desde tu IDE o terminal local, el puerto SSH 2222 apunta al mismo entorno Zsh y al mismo árbol de archivos."
           },
           {
             "speaker": "C",
-            "text": "Me gusta que cualquiera pueda copiar rutas desde Navigator y pegarlas aquí sin pelearse con la interfaz."
+            "text": "Desde Open Terminal Here en Navigator saltas directo a la ruta exacta sin teclear rutas largas."
           }
         ]
       },
       {
-        "title": "Inspección Rápida del Sistema",
+        "title": "Inspección de Sistema con uname -a",
         "actions": ["open:term", "term:uname -a"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Tiramos un uname -a para verificar el entorno. Todo corriendo dentro de esa ISO de 415.66 MB."
+            "text": "Tiramos uname -a para verificar el kernel dentro de esta ISO de 415.66 MB, parte de la escalera Lite 92.40 MB y Python 3.15 123.05 MB."
           },
           {
             "speaker": "D",
-            "text": "En un panel vigilas procesos, en otro editas configuración y en el tercero lanzas pruebas."
+            "text": "Mientras un panel corre diagnósticos, otro puede vigilar /run/wos y otro editar configuraciones en /etc/wos."
           },
           {
             "speaker": "C",
-            "text": "Es poder de centro de mando sin sacrificar la limpieza visual del escritorio."
+            "text": "Con Ctrl+Shift+X amplías la salida cuando necesitas leer logs densos en /run/wos sin perder los paneles hermanos ni el historial Zsh."
           }
         ]
       },
       {
-        "title": "wOS Browser con Alma de Brave",
+        "title": "wOS Browser: Motor Rust wos-browser y Scheme Guard",
         "actions": ["open:browser", "browse:https://wisrovi.dev"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Ahora abrimos wOS Browser apuntando a wisrovi.dev. ¿Qué aporta esta experiencia inspirada en Brave?"
+            "text": "Abrimos wOS Browser apuntando a https://wisrovi.dev. ¿Cómo funciona su arquitectura?"
           },
           {
             "speaker": "C",
-            "text": "Privacidad y foco. Entras a consultar documentación o servicios sin distracciones ni rastreadores invasivos."
+            "text": "Usa el backend puro en Rust wos-browser mediante POST /api/browse, siguiendo la línea REA de Brave."
           },
           {
             "speaker": "D",
-            "text": "Como desarrollador agradezco probar mis apps web locales y externas en la misma pantalla del sistema."
+            "text": "Su scheme guard estricto solo acepta http:// y https://, bloqueando file://, javascript: y data: en origen y validando X-WOS-Token antes de renderizar la vista."
           }
         ]
       },
       {
-        "title": "Sinergia Navegador, Archivos y Terminal",
+        "title": "Flujo Integrado: Browser, Navigator y Terminal",
         "actions": ["open:browser", "open:files", "open:term"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Tenemos las tres herramientas abiertas a la vez. ¿Cómo conviven en el flujo diario?"
+            "text": "Con las tres ventanas abiertas en :8899, ¿cómo se reparte la carga en wos-desktop?"
           },
           {
             "speaker": "D",
-            "text": "Investigación en Browser, organización en Navigator y ejecución en Terminal. Es el triángulo perfecto."
+            "text": "El servidor HTTP/1.1 multihilo atiende /api/browse, /api/file/save y /api/terminal en paralelo sin bloquear el UI de :8899."
           },
           {
             "speaker": "C",
-            "text": "Y saltar entre ellas desde la barra inferior es tan fluido que no rompe tu concentración."
+            "text": "Consultas docs en Browser, editas archivos en Navigator con draggable=true y ejecutas pruebas en Terminal con Ctrl+Shift+E/O/X en segundos."
           }
         ]
       },
       {
-        "title": "Complemento Rápido con Notes",
+        "title": "Apoyo con wOS Notes vía /api/notes",
         "actions": ["open:notes"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Si aparece un hallazgo importante, abrimos Notes en paralelo y lo dejamos guardado al vuelo."
+            "text": "Para guardar fragmentos durante la depuración abrimos wOS Notes estilo Notepad++."
           },
           {
             "speaker": "C",
-            "text": "Pequeños detalles como este hacen que el trío principal brille todavía más en el día a día."
+            "text": "Persiste mediante POST /api/notes bajo el mismo X-WOS-Token por arranque, igual que /api/calc y /api/run."
           },
           {
             "speaker": "D",
-            "text": "Cero cambios de contexto innecesarios; todo vive dentro de tu sesión en :8899."
+            "text": "Todo queda dentro del contenedor wisrovi/wos:v0.1.0-desktop sin herramientas externas, listo también para baremetal/build_iso.sh y test_qemu.sh."
           }
         ]
       },
       {
-        "title": "Conclusión del Panel Pro",
+        "title": "Conclusión del Panel Técnico",
         "actions": ["desktop", "start"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Dolphin, Terminator y Brave reinterpretados en 415.66 MB. ¿Cuál es vuestro veredicto final?"
+            "text": "Dolphin con canonicalización en /opt/wos, /etc/wos y /run/wos, Terminator con Ctrl+Shift+E/O/X y Brave con guard http/https."
           },
           {
             "speaker": "D",
-            "text": "Que wOS Desktop entiende cómo trabajamos de verdad los técnicos sin obligarnos a configurar nada."
+            "text": "Arquitectura limpia en 415.66 MB sobre wos-desktop, accesible por :8899, SSH :2222 y automatizable con /api/run y las 20 skills agénticas."
           },
           {
             "speaker": "C",
-            "text": "Y lo envuelve en una experiencia tan pulida que cualquiera disfruta usarla desde el primer clic."
+            "text": "Tres aplicaciones REA diseñadas para trabajar en serio desde el primer arranque, junto a Store, Calculator, Notes, Office, Start, Quick Settings y About wOS con telemetría wos-hw."
           }
         ]
       }
@@ -421,266 +421,266 @@
     "filename": "28_Desktop_Debate_UX_Nino_a_Experto.mp4",
     "edition": "desktop",
     "url": "http://localhost:8899/",
-    "title": "Debate UX Total: ¿Sirve wOS Desktop Desde un Niño Hasta un Experto?",
+    "title": "Debate UX: Las 10 Apps REA y Seguridad Transparente de Principiante a Experto",
     "is_dialogue": true,
     "scenes": [
       {
-        "title": "Gancho: La Prueba Más Difícil del Diseño UX",
+        "title": "Gancho: Curva Progresiva en 415.66 MB",
         "actions": ["desktop"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Diseñar para un niño y un sysadmin suele acabar mal. ¿Lo logra wOS?"
+            "text": "¿Puede una misma interfaz en :8899 servir a un principiante y a un ingeniero Rust?"
           },
           {
             "speaker": "C",
-            "text": "Sí. En :8899 la curva empieza en cero y sube contigo."
+            "text": "Sí, gracias a las diez apps REA embebidas en python/wos_runtime/static/index.html dentro del binario Rust wos-desktop."
           },
           {
             "speaker": "B",
-            "text": "Todo en 415.66 MB con diez aplicaciones REA reales."
+            "text": "Todo corre sobre el servidor HTTP/1.1 multihilo en 415.66 MB ISO sin procesos ocultos ni Electron."
           },
           {
             "speaker": "D",
-            "text": "Me convence si no esconde la consola ni el SSH :2222."
+            "text": "Mientras mantenga SSH :2222 y Zsh jonathan, el experto no pierde nada."
           },
           {
             "speaker": "E",
-            "text": "Probemos los cinco perfiles en vivo ahora mismo."
+            "text": "Evaluemos cada capa de usuario y su respaldo de seguridad."
           }
         ]
       },
       {
-        "title": "Nivel 1: Un Niño Explorando wOS Start",
+        "title": "Entrada Simple: wOS Start con Tecla Super",
         "actions": ["start"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Primer reto: un niño abre wOS Start. ¿Se orienta solo?"
+            "text": "Usuario inicial: pulsa la tecla Super y abre wOS Start para acceder al catálogo completo."
           },
           {
             "speaker": "C",
-            "text": "Claro. Iconos limpios para juegos, notas, calculadora o navegador."
+            "text": "Ve nombres claros: Browser, Store, Calculator, Notes, Office, Navigator, Terminal, Quick Settings y About wOS."
           },
           {
             "speaker": "E",
-            "text": "Cero términos crípticos en la puerta de entrada."
+            "text": "Debajo ya está activo el X-WOS-Token por arranque protegiendo cada POST en /api/terminal, /api/calc, /api/notes, /api/file/save, /api/browse, /api/packages/* y /api/run."
           },
           {
             "speaker": "B",
-            "text": "Aunque haga diez clics seguidos, el sistema no se bloquea."
+            "text": "No necesita saber qué es CSRF para estar protegido desde el segundo cero."
           },
           {
             "speaker": "D",
-            "text": "Y no necesita comandos ni permisos raros para empezar."
+            "text": "La seguridad es transparente arriba y estricta en el servidor Rust."
           }
         ]
       },
       {
-        "title": "Nivel 1: Aprendiendo con wpokemon-kids en wOS Store",
+        "title": "wOS Store y wos-pkg con Verificación SHA-256",
         "actions": ["open:pkg", "pkg:wpokemon-kids"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Abrimos wOS Store con wpokemon-kids. ¿Así de fácil instala?"
+            "text": "Quiere instalar wpokemon-kids en wOS Store, inspirada en Ubuntu App Center."
           },
           {
             "speaker": "C",
-            "text": "Un clic y wos-pkg resuelve todo sin frustraciones."
+            "text": "Un clic dispara POST /api/packages/* sin abrir consola ni pelearse con dependencias rotas."
           },
           {
             "speaker": "E",
-            "text": "Tecnología amigable antes de pasar a herramientas complejas."
+            "text": "wos-pkg verifica el hash SHA-256 del paquete antes de instalarlo en el sistema."
           },
           {
             "speaker": "B",
-            "text": "Limpio y seguro, sin ejecutables de sitios aleatorios."
+            "text": "El mismo catálogo ofrece wagents-toolkit, brave-full y libreoffice-full bajo demanda."
           },
           {
             "speaker": "D",
-            "text": "Hasta a mí me ahorra tiempo cuando voy con prisa."
+            "text": "Así la ISO base se mantiene en 415.66 MB sobre Lite 92.40 MB y Python 3.15 123.05 MB hasta que pides extras."
           }
         ]
       },
       {
-        "title": "Nivel 2: Usuario Diario con Calculadora y Notas",
+        "title": "wOS Calculator (Win11) y wOS Notes (Notepad++)",
         "actions": ["open:calc", "open:notes"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Usuario cotidiano: ¿qué ofrece para casa o estudio?"
+            "text": "Uso diario: wOS Calculator y wOS Notes."
           },
           {
             "speaker": "C",
-            "text": "Calculator y Notes a un toque, con tipografía nítida."
+            "text": "Patrones REA conocidos de Windows 11 y Notepad++ con respuesta inmediata."
           },
           {
             "speaker": "E",
-            "text": "Haces cuentas y apuntas ideas sin esperar suites gigantes."
+            "text": "Usan POST /api/calc y POST /api/notes en el servidor multihilo Rust con X-WOS-Token."
           },
           {
             "speaker": "B",
-            "text": "Consumen una fracción mínima de RAM en v0.1.0-desktop."
+            "text": "Cero eval inseguro en navegador ni librerías de escritorio pesadas devorando memoria RAM."
           },
           {
             "speaker": "D",
-            "text": "Funcionan justo como esperas desde el primer segundo."
+            "text": "Sirven igual para deberes escolares, scripts rápidos o cálculos de subred IP."
           }
         ]
       },
       {
-        "title": "Nivel 2: Quick Settings Universales",
+        "title": "Quick Settings: Wi-Fi, BLE y Power",
         "actions": ["quicksettings"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Quick Settings: ¿cualquiera domina Wi-Fi, Bluetooth y audio?"
+            "text": "Quick Settings: ¿cualquiera gestiona red y energía?"
           },
           {
             "speaker": "C",
-            "text": "Sí, usa los mismos patrones visuales de tu móvil."
+            "text": "Controles directos para Wi-Fi, Bluetooth Low Energy y Power en un solo panel."
           },
           {
             "speaker": "B",
-            "text": "Y debajo gestiona interfaces reales sin ocultar la red."
+            "text": "Comunica directo con wos-desktop sin servicios gráficos redundantes."
           },
           {
             "speaker": "E",
-            "text": "Esa coherencia reduce la curva de aprendizaje a cero."
+            "text": "Reduce errores de configuración en usuarios no técnicos."
           },
           {
             "speaker": "D",
-            "text": "Hasta un experto agradece silenciar o revisar red al vuelo."
+            "text": "Y el administrador sigue teniendo control total por :2222."
           }
         ]
       },
       {
-        "title": "Nivel 3: Estudiante o Creador en wOS Office",
+        "title": "wOS Office con Opción libreoffice-full",
         "actions": ["open:office"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Tercer perfil: estudiantes y redactores en wOS Office. ¿Da la talla para documentos reales?"
+            "text": "Tercer perfil: redacción en wOS Office estilo LibreOffice."
           },
           {
             "speaker": "C",
-            "text": "La interfaz es limpia, sin barras llenas de botones que nadie usa nunca."
-          },
-          {
-            "speaker": "E",
-            "text": "Te concentras en escribir, estructurar ideas y exportar tu trabajo sin distracciones."
+            "text": "Interfaz limpia lista para documentos desde el primer arranque, respaldada por la ISO de 415.66 MB."
           },
           {
             "speaker": "B",
-            "text": "Todo integrado en el mismo entorno de 415.66 MB sin suscripciones externas."
+            "text": "Si requiere funciones avanzadas, instala libreoffice-full desde wOS Store con SHA-256."
+          },
+          {
+            "speaker": "E",
+            "text": "Escala capacidades bajo demanda sin engordar la imagen base."
           },
           {
             "speaker": "D",
-            "text": "Y guardas tus archivos directo en el sistema para versionarlos luego si quieres."
+            "text": "Y los archivos generados viven accesibles en /opt/wos."
           }
         ]
       },
       {
-        "title": "Nivel 4: Usuario Avanzado en wOS Navigator y Browser",
+        "title": "Usuario Avanzado: Navigator y Browser",
         "actions": ["open:files", "open:browser"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Cuarto nivel: usuario avanzado moviendo carpetas en Navigator y consultando la web en Browser."
+            "text": "Nivel avanzado: wOS Navigator y wOS Browser."
           },
           {
             "speaker": "D",
-            "text": "Aquí ya brilla el Split View de Navigator para comparar directorios sin perder el hilo."
-          },
-          {
-            "speaker": "C",
-            "text": "Y Browser mantiene la privacidad y velocidad mientras investigas en múltiples pestañas."
-          },
-          {
-            "speaker": "B",
-            "text": "Multitarea real sin que la memoria se dispare ni el navegador ahogue el escritorio."
+            "text": "Navigator da Split View, draggable=true, editor inline y Open Terminal Here."
           },
           {
             "speaker": "E",
-            "text": "El usuario empieza a descubrir atajos y flujos rápidos de forma completamente natural."
+            "text": "Siempre confinado por canonicalización a /opt/wos, /etc/wos y /run/wos."
+          },
+          {
+            "speaker": "B",
+            "text": "Mientras wos-browser aplica guard http:// y https:// bloqueando file://, javascript: y data:."
+          },
+          {
+            "speaker": "C",
+            "text": "Usabilidad potente con defensas de seguridad integradas por diseño."
           }
         ]
       },
       {
-        "title": "Nivel 5: Experto en wOS Terminal y CLI",
+        "title": "Experto: Terminator, Zsh jonathan y SSH :2222",
         "actions": ["open:term", "term:wos fetch"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Última prueba: el experto entra a wOS Terminal y lanza wos fetch. ¿Le falta algo?"
+            "text": "Nivel experto: wOS Terminal con wos fetch."
           },
           {
             "speaker": "D",
-            "text": "Para nada. Paneles divididos estilo Terminator, comandos Linux reales y acceso SSH en el 2222."
+            "text": "Panes divididos Ctrl+Shift+E, Ctrl+Shift+O y zoom Ctrl+Shift+X en Zsh jonathan."
           },
           {
             "speaker": "B",
-            "text": "Puede inspeccionar hardware, red y paquetes con precisión quirúrgica cuando lo necesite."
+            "text": "Aliases Ubuntu listos, POST /api/terminal y acceso SSH paralelo en :2222."
           },
           {
             "speaker": "E",
-            "text": "Lo genial es que el experto y el principiante usan el mismo sistema sin estorbarse."
+            "text": "Mismo entorno que luego empaquetas con baremetal/build_iso.sh, pruebas con baremetal/test_qemu.sh y operas con las 20 skills agénticas."
           },
           {
             "speaker": "C",
-            "text": "Nadie siente que el sistema le quede pequeño ni demasiado complicado."
+            "text": "El experto no choca con ninguna limitación artificial."
           }
         ]
       },
       {
-        "title": "Auditoría Rápida en About wOS",
+        "title": "Auditoría en About wOS y wos-hw",
         "actions": ["open:about"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Echamos un vistazo a About wOS antes de cerrar el debate. Identidad clara para todos."
+            "text": "Cerramos la revisión en About wOS y wos-hw."
           },
           {
             "speaker": "B",
-            "text": "v0.1.0-desktop verificable en un clic, tanto para soporte familiar como para entornos técnicos."
+            "text": "Muestra wisrovi/wos:v0.1.0-desktop y telemetría viva real del hardware leyendo directo del kernel."
           },
           {
             "speaker": "C",
-            "text": "Estética cuidada hasta en la ventana de información del sistema."
+            "text": "Transparencia tanto para soporte básico como para diagnóstico técnico."
           },
           {
             "speaker": "D",
-            "text": "Y si quiero automatizar, salto de aquí al puerto 2222 sin cambiar de máquina."
+            "text": "Y desde ahí verificas puertos :8899 y :2222 en un vistazo."
           },
           {
             "speaker": "E",
-            "text": "Diez aplicaciones REA que cubren todo el espectro humano de uso."
+            "text": "Diez aplicaciones REA unificadas sobre un solo binario Rust."
           }
         ]
       },
       {
-        "title": "Veredicto Unánime del Debate UX",
+        "title": "Veredicto del Debate UX",
         "actions": ["desktop"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Entonces, ¿supera wOS Desktop la prueba de ir de un niño a un experto?"
+            "text": "Conclusión: ¿cubre de principiante a experto sin comprometer arquitectura?"
           },
           {
             "speaker": "C",
-            "text": "Con matrícula. Amigable desde el segundo uno y profundo cuando creces con él."
+            "text": "Sí. Curva progresiva real en las diez aplicaciones REA."
           },
           {
             "speaker": "D",
-            "text": "Mantiene potencia real de consola y archivos sin sacrificar la simplicidad gráfica."
+            "text": "Terminator, Dolphin, Brave y SSH :2222 intactos para ingeniería."
           },
           {
             "speaker": "B",
-            "text": "Todo en 415.66 MB veloces y limpios en :8899."
+            "text": "Todo en 415.66 MB con docker pull wisrovi/wos:v0.1.0-desktop."
           },
           {
             "speaker": "E",
-            "text": "Un diseño inclusivo de verdad para toda la casa y para cualquier laboratorio."
+            "text": "Y protegido por X-WOS-Token, canonicalización y SHA-256 en wos-pkg."
           }
         ]
       }
@@ -690,204 +690,204 @@
     "filename": "29_Desktop_Reto_Productividad_Store_Office.mp4",
     "edition": "desktop",
     "url": "http://localhost:8899/",
-    "title": "Reto Productividad: De Cero a Oficina Completa con wOS Store y Office",
+    "title": "Reto Productividad: Office, wos-pkg SHA-256 y Endpoints Rust en Vivo",
     "is_dialogue": true,
     "scenes": [
       {
-        "title": "Gancho: ¿Cuánto Tarda Tu Oficina en Arrancar?",
+        "title": "Gancho: Despliegue de Oficina en :8899",
         "actions": ["desktop"],
         "dialogue": [
           {
             "speaker": "B",
-            "text": "Te lanzo un reto: monta una oficina digital completa en menos de dos minutos sin instalar gigabytes."
+            "text": "Reto en vivo: levantar un flujo completo de oficina sobre wisrovi/wos:v0.1.0-desktop en :8899 tras ejecutar docker pull."
           },
           {
             "speaker": "C",
-            "text": "Acepto. En wOS Desktop :8899 ya tengo las diez apps REA listas desde el arranque."
+            "text": "Arrancamos con 415.66 MB ISO y las diez apps REA ya embebidas en python/wos_runtime/static/index.html dentro del binario Rust wos-desktop."
           },
           {
             "speaker": "D",
-            "text": "Y si nos falta algo concreto, tiramos de wOS Store y terminamos por terminal si hace falta."
+            "text": "Todos los endpoints POST protegidos con X-WOS-Token único por arranque y acceso paralelo por SSH en el puerto 2222."
           },
           {
             "speaker": "E",
-            "text": "Arrancamos el cronómetro sobre v0.1.0-desktop. ¡Veamos qué tan productivo es en vivo!"
+            "text": "Veamos cómo responden Office, Store, Browser, Notes, Calculator y Navigator sobre el servidor HTTP/1.1 multihilo."
           }
         ]
       },
       {
-        "title": "Punto de Partida: Lanzador wOS Start",
+        "title": "Lanzamiento desde wOS Start",
         "actions": ["start"],
         "dialogue": [
           {
             "speaker": "C",
-            "text": "Primer clic en wOS Start. Todo el bloque de productividad está a la vista sin buscar en carpetas."
+            "text": "Tecla Super para abrir wOS Start. Todas las utilidades productivas a la vista."
           },
           {
             "speaker": "B",
-            "text": "Fíjate en la latencia cero al abrir el menú dentro de esta imagen de 415.66 MB."
+            "text": "Como index.html va embebido en compilación dentro del binario Rust, no hay esperas de carga."
           },
           {
             "speaker": "D",
-            "text": "Tienes Office, Notes, Calculator, Navigator y Store listos para trabajar en paralelo."
+            "text": "Lanzas Office, Notes y Calculator en secuencia sin saturar hilos."
           },
           {
             "speaker": "E",
-            "text": "Cuando la herramienta no te frena al empezar, ya ganaste la mitad de la mañana."
+            "text": "Listo para trabajar desde el primer segundo tras docker pull."
           }
         ]
       },
       {
-        "title": "Redacción y Foco en wOS Office",
+        "title": "wOS Office (REA LibreOffice)",
         "actions": ["open:office"],
         "dialogue": [
           {
             "speaker": "C",
-            "text": "Abrimos wOS Office. Mira qué espacio de trabajo tan limpio para redactar propuestas o informes."
+            "text": "Abrimos wOS Office, modelada sobre LibreOffice, para estructurar el documento."
           },
           {
             "speaker": "E",
-            "text": "Sin ventanas emergentes pidiendo licencias ni barras saturadas que distraen la vista."
+            "text": "Interfaz limpia sin telemetría invasiva ni dependencias pesadas corriendo en reposo."
           },
           {
             "speaker": "B",
-            "text": "Y el consumo de memoria sigue plano mientras escribes y das formato al documento."
+            "text": "Y si necesitas la suite completa, libreoffice-full está disponible bajo demanda en wOS Store."
           },
           {
             "speaker": "D",
-            "text": "Perfecto para tenerlo abierto todo el día junto a tus herramientas técnicas."
+            "text": "Los entregables se organizan luego directo en /opt/wos con wOS Navigator y se auditan por SSH en :2222."
           }
         ]
       },
       {
-        "title": "Apoyo Rápido con Notes y Calculator",
+        "title": "wOS Notes y Calculator sobre APIs Rust",
         "actions": ["open:notes", "open:calc"],
         "dialogue": [
           {
             "speaker": "D",
-            "text": "Mientras redactas en Office, abro Notes y Calculator para cuadrar presupuestos y apuntes."
-          },
-          {
-            "speaker": "C",
-            "text": "Cambiar entre las tres ventanas es fluido y visualmente muy descansado gracias al modo oscuro."
+            "text": "Abrimos wOS Notes (Notepad++) y wOS Calculator (Windows 11) en paralelo."
           },
           {
             "speaker": "B",
-            "text": "Nada de esperar pantallas de carga; cada utilidad abre al instante."
+            "text": "Cada operación envía POST /api/notes y POST /api/calc con la cabecera X-WOS-Token."
+          },
+          {
+            "speaker": "C",
+            "text": "Anotas especificaciones y validas métricas sin abandonar la pantalla."
           },
           {
             "speaker": "E",
-            "text": "Es productividad sin fricción: piensas un dato, lo calculas y lo dejas documentado."
+            "text": "Cálculo determinista en backend Rust sobre /api/calc y edición ágil en /api/notes sin consumo excesivo de memoria."
           }
         ]
       },
       {
-        "title": "Investigación en Línea con wOS Browser",
+        "title": "wOS Browser en https://wisrovi.dev",
         "actions": ["open:browser", "browse:https://wisrovi.dev"],
         "dialogue": [
           {
             "speaker": "E",
-            "text": "Necesito validar una referencia externa. Abro wOS Browser en wisrovi.dev sin salir del escritorio."
-          },
-          {
-            "speaker": "C",
-            "text": "Navegación limpia estilo Brave para consultar fuentes sin ruido publicitario."
-          },
-          {
-            "speaker": "D",
-            "text": "Copias el dato, vuelves a Office o Notes y sigues avanzando en segundos."
+            "text": "Validamos referencias en wOS Browser cargando https://wisrovi.dev."
           },
           {
             "speaker": "B",
-            "text": "Incluso con el navegador activo, el sistema mantiene margen de sobra en RAM."
+            "text": "wos-browser procesa POST /api/browse exigiendo esquema http:// o https:// antes de conectar."
+          },
+          {
+            "speaker": "D",
+            "text": "Cualquier intento de file://, javascript: o data: queda bloqueado en el servidor Rust."
+          },
+          {
+            "speaker": "C",
+            "text": "Navegación REA estilo Brave integrada en la misma sesión de :8899 sin abrir pestañas externas inseguras."
           }
         ]
       },
       {
-        "title": "Ampliando Capacidades en wOS Store",
+        "title": "Catálogo wos-pkg en wOS Store",
         "actions": ["open:pkg"],
         "dialogue": [
           {
             "speaker": "C",
-            "text": "Ahora toca ampliar el equipo con wOS Store. Aquí tienes el catálogo visual de paquetes."
+            "text": "Entramos en wOS Store, diseñada sobre Ubuntu App Center, para ampliar herramientas vía wos-pkg y POST /api/packages/*."
           },
           {
             "speaker": "B",
-            "text": "Por debajo trabaja wos-pkg gestionando dependencias de forma limpia y reproducible."
+            "text": "El catálogo incluye wpokemon-kids, wagents-toolkit, brave-full y libreoffice-full bajo demanda sobre la escalera Lite 92.40 MB, Python 3.15 123.05 MB y Desktop 415.66 MB."
           },
           {
             "speaker": "E",
-            "text": "No importa si equipas un puesto educativo o una estación de trabajo: instalas en un clic."
+            "text": "Cada descarga pasa por /api/packages/* con verificación criptográfica SHA-256."
           },
           {
             "speaker": "D",
-            "text": "Me encanta que no rompa el sistema base; todo queda bien empaquetado."
+            "text": "Si el hash SHA-256 no coincide, wos-pkg aborta la instalación antes de tocar el sistema."
           }
         ]
       },
       {
-        "title": "Instalando Paquete Visual: wpokemon-kids",
+        "title": "Instalación Bajo Demanda: wpokemon-kids",
         "actions": ["open:pkg", "pkg:wpokemon-kids"],
         "dialogue": [
           {
             "speaker": "C",
-            "text": "Probamos con wpokemon-kids para demostrar que hasta apps interactivas se instalan sin consola."
+            "text": "Disparamos la instalación de wpokemon-kids desde wOS Store en un clic."
           },
           {
             "speaker": "E",
-            "text": "Un clic y listo. La misma tienda sirve para utilidades serias o software educativo."
+            "text": "Demuestra que tanto apps educativas como wagents-toolkit o brave-full siguen el mismo flujo seguro."
           },
           {
             "speaker": "B",
-            "text": "Cero descargas opacas ni conflictos de versiones contaminando la ISO ligera."
+            "text": "Así mantenemos la imagen ISO base en 415.66 MB hasta que el usuario pide un paquete opcional."
           },
           {
             "speaker": "D",
-            "text": "Y si quieres auditar qué se instaló exactamente, la terminal te lo confirma al instante."
+            "text": "Y puedes auditar la instalación y los hashes desde wOS Terminal o por SSH en el puerto 2222."
           }
         ]
       },
       {
-        "title": "Organizando Entregables en wOS Navigator",
+        "title": "wOS Navigator: Split View y /api/file/save",
         "actions": ["open:files"],
         "dialogue": [
           {
             "speaker": "D",
-            "text": "Toca ordenar los documentos generados. Abro wOS Navigator con su vista dividida."
-          },
-          {
-            "speaker": "C",
-            "text": "Arrastras tus borradores a la carpeta final de entrega en dos movimientos."
-          },
-          {
-            "speaker": "E",
-            "text": "Tener claridad en tus carpetas evita errores de última hora antes de enviar un proyecto."
+            "text": "Organizamos los artefactos en wOS Navigator usando Split View y draggable=true."
           },
           {
             "speaker": "B",
-            "text": "Rápido, determinista y sin indexadores devorando disco en segundo plano."
+            "text": "El editor inline guarda cambios vía POST /api/file/save dentro de /opt/wos, /etc/wos o /run/wos."
+          },
+          {
+            "speaker": "E",
+            "text": "La canonicalización estricta impide escrituras fuera de esas rutas permitidas."
+          },
+          {
+            "speaker": "C",
+            "text": "Con Open Terminal Here saltas directo al directorio de entrega."
           }
         ]
       },
       {
-        "title": "Automatización Extra en wOS Terminal",
-        "actions": ["open:term", "term:ls -la"],
+        "title": "Verificación en wOS Terminal y SSH :2222",
+        "actions": ["open:term", "term:ls -la /opt/wos"],
         "dialogue": [
           {
             "speaker": "D",
-            "text": "Rematamos el reto en wOS Terminal listando los artefactos y preparando el respaldo."
+            "text": "Confirmamos archivos con ls -la /opt/wos en Zsh tema jonathan con aliases Ubuntu."
           },
           {
             "speaker": "B",
-            "text": "Y recuerda que cualquier compañero puede conectarse por SSH al 2222 para revisar la carpeta."
+            "text": "Con Ctrl+Shift+E y Ctrl+Shift+O divides paneles Terminator; Ctrl+Shift+X aplica zoom al panel activo."
           },
           {
             "speaker": "E",
-            "text": "Trabajo visual en :8899 y automatización remota en :2222 bajo el mismo techo."
+            "text": "Mientras tanto, el puerto SSH 2222 permite automatizar copias, auditorías o scripts remotos en paralelo."
           },
           {
             "speaker": "C",
-            "text": "El reto queda superado con tiempo de sobra y cero estrés."
+            "text": "Flujo completo validado sobre wos-desktop sin salir de :8899."
           }
         ]
       },
@@ -897,19 +897,19 @@
         "dialogue": [
           {
             "speaker": "B",
-            "text": "Tiempo cumplido: oficina montada, navegador, tienda y archivos funcionando en 415.66 MB."
+            "text": "Reto superado: Office, Notes, Calculator, Browser, Store y Navigator operando en 415.66 MB junto a las 20 skills agénticas y /api/run."
           },
           {
             "speaker": "C",
-            "text": "wOS Office y wOS Store demuestran que ser ligero no significa renunciar a producir en serio."
+            "text": "Todas las piezas protegidas por X-WOS-Token, SHA-256 en wos-pkg y scheme guard."
           },
           {
             "speaker": "D",
-            "text": "Y con terminal y Navigator al lado, no hay tarea que se te resista."
+            "text": "Web en :8899 y SSH en :2222 listos tras un docker pull wisrovi/wos:v0.1.0-desktop."
           },
           {
             "speaker": "E",
-            "text": "Pruébalo en tu propia red y descubre lo rápido que fluye tu jornada en wOS Desktop."
+            "text": "Productividad real con arquitectura de sistemas verificable, compilable también con baremetal/build_iso.sh y baremetal/test_qemu.sh."
           }
         ]
       }
@@ -919,266 +919,266 @@
     "filename": "30_Desktop_Gran_Final_Ecosistema_wOS.mp4",
     "edition": "desktop",
     "url": "http://localhost:8899/",
-    "title": "Gran Final: Todo el Ecosistema wOS Desktop v0.1.0 en Acción",
+    "title": "Gran Final: Ecosistema 3-Tier, 10 Apps REA, 20 Skills y Baremetal QEMU",
     "is_dialogue": true,
     "scenes": [
       {
-        "title": "Gancho: Un Sistema Operativo Completo en Tu Navegador",
+        "title": "Gancho: De Lite 92.40 MB a Desktop 415.66 MB",
         "actions": ["desktop"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Gran final: ¿una ISO de 415.66 MB une web, consola y diez apps?"
+            "text": "Gran final: repasamos el ecosistema completo alrededor de wisrovi/wos:v0.1.0-desktop en :8899."
           },
           {
             "speaker": "B",
-            "text": "Es wOS Desktop v0.1.0-desktop corriendo vivo en :8899."
+            "text": "Tres niveles modulares: Lite en 92.40 MB ISO, Python 3.15 en 123.05 MB ISO y Desktop en 415.66 MB ISO."
           },
           {
             "speaker": "C",
-            "text": "Con estética del Universo Binario en cada ventana."
+            "text": "Desktop integra diez apps REA en python/wos_runtime/static/index.html embebido en compilación dentro de Rust."
           },
           {
             "speaker": "D",
-            "text": "Y SSH real en el puerto 2222 para línea de comandos."
+            "text": "Con servidor HTTP/1.1 multihilo wos-desktop escuchando en :8899 y acceso SSH en :2222."
           },
           {
             "speaker": "E",
-            "text": "Recorramos todo el ecosistema latiendo completo en directo."
+            "text": "Más 20 skills agénticas integradas y soporte baremetal compilable con build_iso.sh y testeable en QEMU."
           }
         ]
       },
       {
-        "title": "Puerta de Entrada: wOS Start y Quick Settings",
+        "title": "Super-Key Launcher wOS Start y Quick Settings",
         "actions": ["start", "quicksettings"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Cimientos: wOS Start a la izquierda y Quick Settings a la derecha."
+            "text": "Base de navegación diaria: wOS Start con tecla Super y Quick Settings."
           },
           {
             "speaker": "C",
-            "text": "Lanzas cualquiera de las diez apps REA en un segundo."
+            "text": "Desde Start abres las diez apps REA embebidas sin latencia de red."
           },
           {
             "speaker": "B",
-            "text": "Wi-Fi, Bluetooth, audio y energía sin procesos pesados."
+            "text": "Quick Settings gestiona Wi-Fi, Bluetooth Low Energy y Power directo contra el backend Rust."
           },
           {
             "speaker": "E",
-            "text": "Desde el primer clic sabes que es un sistema serio."
+            "text": "Cada sesión emite un X-WOS-Token único por arranque para proteger todos los POST."
           },
           {
             "speaker": "D",
-            "text": "Ordenado para novatos y veloz para quienes usan atajos."
+            "text": "Incluyendo /api/terminal, /api/calc, /api/notes, /api/file/save, /api/browse, /api/packages/* y /api/run."
           }
         ]
       },
       {
-        "title": "Identidad Verificable en About wOS",
+        "title": "About wOS y Telemetría Viva wos-hw",
         "actions": ["open:about"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Abrimos About wOS para firmar la ficha oficial del ecosistema."
+            "text": "En About wOS confirmamos la compilación y abrimos wos-hw."
           },
           {
             "speaker": "B",
-            "text": "Versión v0.1.0-desktop confirmada, arquitectura transparente y cero humo de marketing."
+            "text": "wos-hw entrega CPU, RAM y disco reales del kernel Linux en vivo."
           },
           {
             "speaker": "E",
-            "text": "Forma parte de la suite wisrovi, diseñada con rigor desde el kernel hasta la capa visual."
+            "text": "Sin métricas inventadas ni sobrecarga de frameworks pesados."
           },
           {
             "speaker": "C",
-            "text": "Todo coherente, limpio y sin pantallas confusas."
+            "text": "Sirve para validar tanto instancias Docker como nodos baremetal."
           },
           {
             "speaker": "D",
-            "text": "Listo para desplegar en portátiles, laboratorios o servidores con interfaz web."
+            "text": "Visibilidad inmediata sobre los 415.66 MB de la edición Desktop."
           }
         ]
       },
       {
-        "title": "Gestión Pro con wOS Navigator",
+        "title": "wOS Navigator: Dolphin + Canonicalización",
         "actions": ["open:files"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Siguiente parada: wOS Navigator con su Split View inspirado en Dolphin."
+            "text": "wOS Navigator replica KDE Dolphin con Split View y Open Terminal Here."
           },
           {
             "speaker": "D",
-            "text": "Doble panel, rutas claras y drag and drop para mover proyectos enteros sin tropiezos."
-          },
-          {
-            "speaker": "C",
-            "text": "Visualmente impecable y tan fácil de entender como potente para organizar archivos."
+            "text": "Drag & Drop con card.setAttribute(\"draggable\", \"true\") y editor inline vía /api/file/save."
           },
           {
             "speaker": "B",
-            "text": "Responde al instante porque no arrastra dependencias pesadas innecesarias."
+            "text": "El servidor Rust canonicaliza rutas confinándolas a /opt/wos, /etc/wos y /run/wos."
           },
           {
             "speaker": "E",
-            "text": "El corazón de tus datos siempre ordenado y accesible."
+            "text": "Impide cualquier path traversal aunque manipulen la petición HTTP."
+          },
+          {
+            "speaker": "C",
+            "text": "Rápido en interfaz y blindado en backend."
           }
         ]
       },
       {
-        "title": "Potencia Multipanel en wOS Terminal",
+        "title": "wOS Terminal: Terminator + Zsh jonathan",
         "actions": ["open:term", "term:wos fetch"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Damos el salto a wOS Terminal ejecutando wos fetch en vivo."
+            "text": "wOS Terminal ejecuta wos fetch sobre Zsh tema jonathan."
           },
           {
             "speaker": "D",
-            "text": "División multipanel estilo Terminator, comandos reales y puente directo con el puerto 2222."
+            "text": "Split panes con Ctrl+Shift+E, Ctrl+Shift+O y zoom Ctrl+Shift+X, más aliases Ubuntu."
           },
           {
             "speaker": "B",
-            "text": "Mira la huella mínima de recursos mientras el escritorio gráfico sigue intacto."
+            "text": "Usa POST /api/terminal protegido con X-WOS-Token y convive con SSH :2222."
           },
           {
             "speaker": "E",
-            "text": "Aquí es donde el mundo visual y la ingeniería CLI se dan la mano."
+            "text": "Junto a /api/run permite ejecutar las 20 skills agénticas de forma reproducible."
           },
           {
             "speaker": "C",
-            "text": "Y con un contraste tan limpio que da gusto leerla."
+            "text": "Uniendo consola web, SSH y automatización en un mismo núcleo."
           }
         ]
       },
       {
-        "title": "Conexión Global con wOS Browser",
+        "title": "wOS Browser: wos-browser y Guard http/https",
         "actions": ["open:browser", "browse:https://wisrovi.dev"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Abrimos wOS Browser rumbo a wisrovi.dev para conectar con el ecosistema externo."
+            "text": "wOS Browser renderiza https://wisrovi.dev con diseño REA de Brave."
           },
           {
             "speaker": "C",
-            "text": "Inspiración Brave: rápido, enfocado en privacidad y sin distracciones."
+            "text": "Detrás corre wos-browser en Rust puro mediante POST /api/browse."
           },
           {
             "speaker": "E",
-            "text": "Desde aquí accedes a documentación, repositorios y servicios de toda la suite wisrovi."
+            "text": "Su scheme guard estricto solo permite http:// y https://, bloqueando file://, javascript: y data:."
           },
           {
             "speaker": "D",
-            "text": "Ideal para validar despliegues web en la misma pantalla donde estás programando."
+            "text": "Ideal para consultar documentación de la suite sin exponer el sistema local."
           },
           {
             "speaker": "B",
-            "text": "Navegación fluida aprovechando cada mega libre de RAM."
+            "text": "Seguridad de red coherente con la del sistema de archivos."
           }
         ]
       },
       {
-        "title": "Catálogo Vivo en wOS Store",
+        "title": "wOS Store: wos-pkg y SHA-256",
         "actions": ["open:pkg", "pkg:wpokemon-kids"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Entramos en wOS Store y vemos paquetes como wpokemon-kids listos para instalar."
+            "text": "En wOS Store instalamos bajo demanda vía wos-pkg y /api/packages/*."
           },
           {
             "speaker": "C",
-            "text": "Un clic y wos-pkg se encarga de todo sin intimidar a nadie."
+            "text": "Catálogo con wpokemon-kids, wagents-toolkit, brave-full y libreoffice-full."
           },
           {
             "speaker": "E",
-            "text": "Un puente real entre educación, entretenimiento sano y herramientas profesionales."
+            "text": "Cada paquete exige verificación SHA-256 antes de quedar activo."
           },
           {
             "speaker": "B",
-            "text": "Instalaciones limpias que respetan la ligereza de los 415.66 MB."
+            "text": "Mantiene la imagen base en 415.66 MB hasta que necesitas extras."
           },
           {
             "speaker": "D",
-            "text": "Comodidad visual respaldada por un gestor de paquetes sólido."
+            "text": "Con wagents-toolkit extiendes el entorno para flujos con agentes."
           }
         ]
       },
       {
-        "title": "Suite Creativa: wOS Office, Notes y Calculator",
+        "title": "Productividad: Office, Notes y Calculator",
         "actions": ["open:office", "open:notes", "open:calc"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Desplegamos Office, Notes y Calculator al mismo tiempo. ¿Cómo aguanta la multitarea?"
-          },
-          {
-            "speaker": "B",
-            "text": "Ni un parpadeo. Todo el bloque productivo convive en memoria con soltura total."
+            "text": "Completamos las diez apps REA con Office, Notes y Calculator."
           },
           {
             "speaker": "C",
-            "text": "Redacción limpia en Office, apuntes rápidos en Notes y cálculos exactos en Calculator."
+            "text": "LibreOffice, Notepad++ y Windows 11 reinterpretados sobre wos-desktop."
+          },
+          {
+            "speaker": "B",
+            "text": "Respaldados por /api/notes y /api/calc con X-WOS-Token y mínima RAM."
           },
           {
             "speaker": "D",
-            "text": "Las diez aplicaciones REA trabajan como un solo organismo bien afinado."
+            "text": "Multitarea estable gracias al servidor HTTP/1.1 multihilo en Rust."
           },
           {
             "speaker": "E",
-            "text": "Tienes una estación completa para estudiar, crear o dirigir proyectos."
+            "text": "Todo conviviendo limpio en :8899 bajo X-WOS-Token, canonicalización y SHA-256."
           }
         ]
       },
       {
-        "title": "Unificación Híbrida: :8899 y :2222",
+        "title": "Baremetal: build_iso.sh y test_qemu.sh",
         "actions": ["desktop", "open:term", "term:uname -a"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Recapitulemos esa magia híbrida que hace único a wOS Desktop."
+            "text": "¿Cómo pasa este stack de Docker a hardware físico?"
           },
           {
             "speaker": "D",
-            "text": "Entras por el navegador al puerto 8899 cuando quieres visual, y por SSH al 2222 para automatizar."
+            "text": "Con baremetal/build_iso.sh generas la ISO arrancable de Lite, Python 3.15 o Desktop."
           },
           {
             "speaker": "B",
-            "text": "Mismo sistema, cero duplicidad y respuesta inmediata en ambos mundos."
+            "text": "Luego baremetal/test_qemu.sh valida el arranque completo en QEMU antes de desplegar."
           },
           {
             "speaker": "E",
-            "text": "Preparado tanto para humanos como para futuros flujos con agentes autónomos."
+            "text": "Las 20 skills agénticas, wos-desktop en :8899 y SSH :2222 funcionan igual en baremetal."
           },
           {
             "speaker": "C",
-            "text": "La tecnología se adapta a ti, no al revés."
+            "text": "Misma arquitectura desde contenedor hasta servidor dedicado."
           }
         ]
       },
       {
-        "title": "Despedida e Invitación al Universo wOS",
+        "title": "Despedida Técnica del Ecosistema wOS",
         "actions": ["desktop", "start"],
         "dialogue": [
           {
             "speaker": "A",
-            "text": "Esto es wOS Desktop v0.1.0-desktop: 415.66 MB de ingeniería pura. ¿Con qué os quedáis?"
+            "text": "Ecosistema completo verificado. ¿Por dónde empieza quien nos ve?"
           },
           {
             "speaker": "B",
-            "text": "Velocidad sin bloat y eficiencia real en cada megabyte."
+            "text": "Ejecuta docker pull wisrovi/wos:v0.1.0-desktop y abre http://localhost:8899 donde wos-desktop sirve index.html embebido."
           },
           {
             "speaker": "C",
-            "text": "Una experiencia visual del Universo Binario que cualquiera disfruta desde el primer clic."
+            "text": "Explora las diez apps REA, telemetría wos-hw, X-WOS-Token CSRF y wos-pkg con verificación SHA-256."
           },
           {
             "speaker": "D",
-            "text": "Potencia Pro en Dolphin, Terminator, Brave y SSH :2222."
+            "text": "Conecta por SSH al puerto 2222 o compila tu ISO arrancable con baremetal/build_iso.sh y test_qemu.sh."
           },
           {
             "speaker": "E",
-            "text": "Visita wisrovi.dev, arranca tu instancia en :8899 y únete hoy al ecosistema wOS."
+            "text": "Revisa la documentación en https://wisrovi.dev dentro de wOS Browser y lleva las 20 skills agénticas a producción."
           }
         ]
       }

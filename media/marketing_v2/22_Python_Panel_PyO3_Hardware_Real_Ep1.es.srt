@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:17,432
+En este panel técnico sobre SSH 2223 vamos a diseccionar crates/wos-sys, el puente Rust hacia Python 3.15.3 compilado con maturin y PyO3 sobre wisrovi/wos:v0.1.0-python3.15.
+
+2
+00:00:17,782 --> 00:00:27,526
+El antipatrón habitual en MLOps es lanzar subprocesos con lspci, lsusb o ip addr y aplicar regex frágiles que fallan en producción ante cambios de formato.
+
+3
+00:00:27,876 --> 00:00:44,532
+Al listar el módulo vemos exactamente siete primitivas exportadas: scan_hardware, get_gpus, get_active_drivers, get_readiness, get_audio_devices, get_serial_devices y get_network_interfaces.
+
+4
+00:00:44,882 --> 00:00:51,674
+Todas consultan sysfs y procfs directamente desde Rust con latencia de microsegundos y tipado seguro.

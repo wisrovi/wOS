@@ -1,0 +1,28 @@
+{
+  "title": "Ingeniería de Archivos y Shell: wOS Navigator (Dolphin) y wOS Term | Parte 2/2 #Shorts",
+  "series": "Ingeniería de Archivos y Shell: wO",
+  "episode": "Ep. 2/2",
+  "duration_s": 66.76,
+  "resolution": "1080x1920",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "Ingeniería de Archivos y Shell: wOS Navigato (Parte 2)"
+    },
+    {
+      "time": "00:33",
+      "title": "Auditoría de Almacenamiento con df -h"
+    }
+  ],
+  "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+  "doi": "https://wos.wisrovi.dev",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop\n\nPaper IEEE & DOI Zenodo: https://wos.wisrovi.dev\nSiguiente episodio: Siguiente serie en wos.wisrovi.dev",
+  "tags": [
+    "wOS",
+    "desktop",
+    "Rust",
+    "Linux",
+    "Shorts"
+  ]
+}

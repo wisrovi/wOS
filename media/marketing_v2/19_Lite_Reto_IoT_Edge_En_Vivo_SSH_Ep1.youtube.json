@@ -1,0 +1,28 @@
+{
+  "title": "Reto Edge en Vivo por SSH :2224: Dominando wOS Lite en 92.40 MB | Parte 1/2 #Shorts",
+  "series": "Reto Edge en Vivo por SSH :2224: D",
+  "episode": "Ep. 1/2",
+  "duration_s": 79.57,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "Reto Edge en Vivo por SSH :2224: Dominando w (Parte 1)"
+    },
+    {
+      "time": "00:50",
+      "title": "Handshake Key-Only con Dropbear 2024.86"
+    }
+  ],
+  "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+  "doi": "https://wos.wisrovi.dev",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -it wisrovi/wos:v0.1.0-lite\n\nPaper IEEE & DOI Zenodo: https://wos.wisrovi.dev\nSiguiente episodio: Reto Edge en Vivo por SSH :2224: (Parte 2)",
+  "tags": [
+    "wOS",
+    "lite",
+    "Rust",
+    "Linux",
+    "Shorts"
+  ]
+}

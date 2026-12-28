@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:15,056
+En nuestros pipelines de CI/CD seguimos descargando imágenes base de dos o tres gigabytes cuando wOS Lite v0.1.0 parte de FROM scratch con apenas 268 MB en Docker.
+
+2
+00:00:15,406 --> 00:00:22,990
+Ya, Jorge, pero una imagen tan reducida suele quedarse en un shell mínimo sin herramientas de diagnóstico para incidentes reales.
+
+3
+00:00:23,340 --> 00:00:33,708
+La clave técnica está en compilar estáticamente con musl-gcc: tenemos cero libc.so*, cero por ciento glibc y cero por ciento Python en el sistema base.
+
+4
+00:00:34,058 --> 00:00:38,426
+¿Ni siquiera un intérprete mínimo de Python para scripts de configuración?

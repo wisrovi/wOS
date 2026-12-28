@@ -1,0 +1,240 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!5},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  xleftmargin=1.5em
+}
+
+\title{From Scratch RootFS to Bare-Metal Initramfs in wOS: Reproducible Container-to-CPIO Packaging and Boot Pipeline}
+
+\author{
+  \IEEEauthorblockN{William Steve Rodriguez Villamizar}
+  \IEEEauthorblockA{
+    wisrovi-suit\\
+    Badajoz, Extremadura, Spain\\
+    \texttt{wisrovi.rodriguez@gmail.com}
+  }
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bridging containerised \texttt{FROM scratch} operating systems to bare-metal or hypervisor boot requires deterministic extraction of the OCI root filesystem into a compressed \texttt{newc} \texttt{initramfs} paired with bootloader and kernel configuration. This paper documents the bare-metal packaging pipeline of \texttt{wOS} (\texttt{wOS/baremetal/}), comprising seven modular artifacts (\texttt{build\_iso.sh}, \texttt{grub.cfg}, \texttt{initramfs\_init.sh}, \texttt{kernel.config}, \texttt{test\_qemu.sh}, \texttt{wayland\_session.sh}, and \texttt{README.md}). Exporting the live \texttt{wisrovi/wos:v0.1.0-lite} container yields a $174.08\,\text{MB}$ ($182{,}533{,}120\,\text{bytes}$) rootfs tar in $754.503\,\text{ms}$. Across $N=30$ real \texttt{cpio -o -H newc | gzip} packaging runs on the 22-file core binary stage ($160.422\,\text{MB}$ uncompressed), \texttt{gzip -1} compresses to $76.775\,\text{MB}$ ($2.09\times$ ratio) in $2{,}837.634\,\text{ms}$ median, whereas \texttt{gzip -9} reaches $70.672\,\text{MB}$ ($2.27\times$ ratio) in $17{,}996.474\,\text{ms}$ median ($6.34\times$ slower than \texttt{gzip -1} and $2.43\times$ slower than \texttt{gzip -6} at $7{,}392.372\,\text{ms}$ for only $0.45\%$ additional reduction). Missing host \texttt{xorriso} and \texttt{qemu-system-x86\_64} binaries are transparently documented as non-executed stages.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Bare-Metal Linux, Initramfs, CPIO, GRUB2, Docker Export, Reproducible Packaging, wOS.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Containers built with \texttt{FROM scratch}~\cite{merkel2014docker} run directly on the host kernel, whereas bare-metal and virtualized deployments~\cite{bellard2005qemu} require a self-contained bootable image combining a kernel, a compressed \texttt{cpio} \texttt{initramfs}~\cite{linux_initramfs}, and a bootloader such as GNU GRUB2~\cite{grub2_manual}. Maintaining separate build scripts for containers and bare-metal images often causes rootfs drift, where binaries, libraries, or configuration diverge between developer containers and bootable images.
+
+In \texttt{wOS}~\cite{wos_repo_2026}, \texttt{baremetal/build\_iso.sh} reuses the exact container rootfs by exporting a \texttt{wOS} Docker image into an \texttt{initramfs} archive and binding it to \texttt{initramfs\_init.sh}, \texttt{kernel.config}, and \texttt{grub.cfg}. By treating the OCI container image as the single source of truth for user-space binaries, the pipeline eliminates dual-build maintenance while preserving deterministic packaging.
+
+This paper makes three concrete contributions:
+\begin{enumerate}
+  \item A complete structural audit of all seven artifacts in \texttt{wOS/baremetal/} at git commit \texttt{03489b3}, detailing the container export, early userspace PID~1 handoff, kernel configuration fragment, Wayland fallback chain, and QEMU verification script.
+  \item An empirical benchmark of live \texttt{docker export} on \texttt{wisrovi/wos:v0.1.0-lite} and $N=30$ repeated \texttt{cpio -o -H newc | gzip} packaging runs across compression levels \texttt{-1}, \texttt{-6}, and \texttt{-9}.
+  \item A transparent host-tooling audit separating executed packaging stages from non-executed ISO generation (\texttt{xorriso=false}) and hypervisor boot (\texttt{qemu-system-x86\_64=false}).
+\end{enumerate}
+
+\subsection{Track Justification: Development (D)}
+This paper belongs strictly to the \textbf{Development (D)} track because it documents and benchmarks a reproducible systems packaging pipeline (\texttt{docker export} $\rightarrow$ \texttt{cpio} $\rightarrow$ \texttt{gzip} $\rightarrow$ GRUB2 layout) using standard Linux tooling rather than proposing new compression algorithms or hypervisor architectures.
+
+\section{Related Work}
+Landley~\cite{linux_initramfs} documented the Linux \texttt{initramfs} \texttt{newc} \texttt{cpio} format, which the kernel unpacks into a RAM-backed \texttt{tmpfs}/\texttt{ramfs} root before executing \texttt{/init} as PID~1. Unlike legacy block-device \texttt{initrd} images, \texttt{initramfs} requires no filesystem driver in the kernel to mount the initial root, making it well suited for minimal \texttt{FROM scratch} userlands.
+
+GNU GRUB2~\cite{grub2_manual} provides multiboot and hybrid UEFI/BIOS ISO generation via \texttt{grub-mkrescue}, which delegates El Torito ISO-9660 mastering to \texttt{xorriso}. Bellard~\cite{bellard2005qemu} introduced QEMU for dynamic binary translation and KVM-accelerated x86\_64 hardware virtualization, enabling headless serial-console boot verification prior to flashing physical media.
+
+\section{Bare-Metal Pipeline Architecture}
+Table~\ref{tab:bm_files} inventories all seven files in \texttt{wOS/baremetal/} at git commit \texttt{03489b3}, totaling $5{,}273\,\text{bytes}$ across $147\,\text{lines}$.
+
+\begin{table}[t]
+\centering
+\caption{Audited Bare-Metal Pipeline Artifacts in \texttt{wOS/baremetal/}.}
+\label{tab:bm_files}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Artifact} & \textbf{Bytes} & \textbf{Lines} \\
+\midrule
+\texttt{build\_iso.sh} & 1,481 & 35 \\
+\texttt{wayland\_session.sh} & 793 & 18 \\
+\texttt{test\_qemu.sh} & 780 & 25 \\
+\texttt{README.md} & 690 & 13 \\
+\texttt{initramfs\_init.sh} & 644 & 18 \\
+\texttt{kernel.config} & 593 & 26 \\
+\texttt{grub.cfg} & 292 & 12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Container-to-Initramfs Extraction (\texttt{build\_iso.sh})}
+Listing~\ref{lst:build_iso} reproduces the core packaging logic of \texttt{build\_iso.sh} ($1{,}481\,\text{bytes}$, 35 lines). The script accepts an optional image tag defaulting to \texttt{wisrovi/wos:0.1.0}, creates a clean workspace under \texttt{dist-iso/rootfs} and \texttt{dist-iso/iso/boot/grub}, and instantiates a temporary container with \texttt{docker create}. Streaming \texttt{docker export} directly into \texttt{tar -xf -} extracts the flattened OCI filesystem without running a container daemon, after which the temporary container is removed.
+
+Next, \texttt{build\_iso.sh} installs \texttt{baremetal/initramfs\_init.sh} as executable \texttt{/init} inside the extracted rootfs, copies \texttt{baremetal/grub.cfg} into \texttt{iso/boot/grub/}, and packs the entire tree using null-delimited \texttt{cpio --null -ov --format=newc} piped into \texttt{gzip -9} to produce \texttt{initrd.img}. Finally, if \texttt{/boot/vmlinuz-\$(uname -r)} is present on the build host, it copies the kernel and invokes \texttt{grub-mkrescue} to emit \texttt{wos-0.1.0-x86\_64.iso}.
+
+\begin{lstlisting}[language=bash,caption={Verified \texttt{build\_iso.sh} container-to-ISO pipeline.},label={lst:build_iso}]
+IMAGE_TAG="${1:-wisrovi/wos:0.1.0}"
+OUT_DIR="$(pwd)/dist-iso"
+ROOTFS_DIR="${OUT_DIR}/rootfs"
+ISO_DIR="${OUT_DIR}/iso"
+rm -rf "${OUT_DIR}"
+mkdir -p "${ROOTFS_DIR}" "${ISO_DIR}/boot/grub"
+CONTAINER_ID=$(docker create "${IMAGE_TAG}")
+docker export "${CONTAINER_ID}" | tar -C "${ROOTFS_DIR}" -xf -
+docker rm "${CONTAINER_ID}" >/dev/null
+cp baremetal/initramfs_init.sh "${ROOTFS_DIR}/init"
+chmod +x "${ROOTFS_DIR}/init"
+cp baremetal/grub.cfg "${ISO_DIR}/boot/grub/grub.cfg"
+(cd "${ROOTFS_DIR}" && find . -print0 | cpio --null -ov --format=newc | gzip -9 > "${ISO_DIR}/boot/initrd.img")
+if [ -f "/boot/vmlinuz-$(uname -r)" ]; then
+    cp "/boot/vmlinuz-$(uname -r)" "${ISO_DIR}/boot/vmlinuz"
+    grub-mkrescue -o "${OUT_DIR}/wos-0.1.0-x86_64.iso" "${ISO_DIR}"
+fi
+\end{lstlisting}
+
+\subsection{Early Userspace Boot Handoff (\texttt{initramfs\_init.sh})}
+Once the Linux kernel decompresses the \texttt{initramfs}, it executes \texttt{/init} as PID~1. Listing~\ref{lst:init} shows \texttt{initramfs\_init.sh} ($644\,\text{bytes}$, 18 lines). The script mounts the four essential pseudo-filesystems (\texttt{proc}, \texttt{sysfs}, \texttt{devtmpfs}, and \texttt{devpts} after creating \texttt{/dev/pts} and \texttt{/run/wos}). If \texttt{udevd} is present in the rootfs, it launches the daemon, triggers device add events (\texttt{udevadm trigger --action=add}), and waits up to $10\,\text{s}$ (\texttt{udevadm settle --timeout=10}) for device nodes to populate. It then replaces itself via \texttt{exec /usr/local/bin/wos-init serve}, transferring PID~1 ownership to the Rust \texttt{wos-init} supervisor.
+
+\begin{lstlisting}[language=bash,caption={Verified \texttt{initramfs\_init.sh} early boot handoff.},label={lst:init}]
+#!/bin/sh
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts /run/wos
+mount -t devpts devpts /dev/pts
+if command -v udevd >/dev/null 2>&1; then
+    udevd --daemon
+    udevadm trigger --action=add
+    udevadm settle --timeout=10
+fi
+exec /usr/local/bin/wos-init serve
+\end{lstlisting}
+
+\subsection{Bootloader, Kernel Fragment, Wayland, and QEMU}
+Listing~\ref{lst:grub} reproduces \texttt{grub.cfg} ($292\,\text{bytes}$, 12 lines), which configures a $3\,\text{s}$ timeout and two boot entries (\texttt{quiet loglevel=3} and \texttt{loglevel=7} verbose driver discovery), both passing \texttt{init=/init} and \texttt{initrd /boot/initrd.img} (while serial console \texttt{ttyS0} is configured at runtime by \texttt{test\_qemu.sh}).
+
+\begin{lstlisting}[caption={Verified \texttt{grub.cfg} kernel/initrd boot configuration.},label={lst:grub}]
+set timeout=3
+set default=0
+
+menuentry "wOS 0.1.0 (Rust PID 1 + Python 3.15.3)" {
+    linux /boot/vmlinuz quiet loglevel=3 init=/init
+    initrd /boot/initrd.img
+}
+
+menuentry "wOS 0.1.0 (Verbose Driver Discovery)" {
+    linux /boot/vmlinuz loglevel=7 init=/init
+    initrd /boot/initrd.img
+}
+\end{lstlisting}
+
+The remaining three configuration and runtime scripts complete the bare-metal stack:
+\begin{itemize}
+  \item \textbf{\texttt{kernel.config}} ($593\,\text{bytes}$, 26 lines): Defines the Linux 6.12+ LTS kernel options required by \texttt{wOS}, enabling \texttt{DEVTMPFS}, \texttt{CGROUPS}, \texttt{NAMESPACES}, \texttt{SQUASHFS} with XZ compression, \texttt{OVERLAY\_FS}, \texttt{DRM} with fbdev emulation, \texttt{INPUT\_EVDEV}, USB HID/serial modules (\texttt{CP210X}, \texttt{CH341}, \texttt{FTDI\_SIO}), ALSA/USB audio, and NVMe storage (\texttt{CONFIG\_NVME\_CORE}, \texttt{CONFIG\_BLK\_DEV\_NVME}).
+  \item \textbf{\texttt{wayland\_session.sh}} ($793\,\text{bytes}$, 18 lines): Configures \texttt{XDG\_RUNTIME\_DIR=/run/user/0} with \texttt{0700} permissions and implements a three-tier graphical fallback: \texttt{labwc} (launching \texttt{wos-desktop}, \texttt{alacritty -e zsh}, and \texttt{chromium --kiosk} on \texttt{http://127.0.0.1:8899}), \texttt{cage} kiosk mode, or headless \texttt{/usr/local/bin/wos-init serve} exposing SSH (\texttt{:2222}) and Desktop (\texttt{:8899}).
+  \item \textbf{\texttt{test\_qemu.sh}} ($780\,\text{bytes}$, 25 lines): Verifies both the ISO artifact and \texttt{qemu-system-x86\_64} binary before invoking KVM-accelerated emulation with $4{,}096\,\text{MB}$ RAM, 4 vCPUs, \texttt{virtio-gpu-pci}, user-mode \texttt{virtio-net-pci} forwarding ports \texttt{8899} and \texttt{2222}, and \texttt{-serial stdio}.
+\end{itemize}
+
+\section{Experimental Setup and Host Tooling}
+All measurements ran on Linux \texttt{7.0.0-42-generic} (\texttt{x86\_64}, \texttt{glibc 2.39}), Docker \texttt{29.1.3} (build \texttt{29.1.3-0ubuntu3\~24.04.2}), at git commit \texttt{03489b3}. Host tooling checks confirmed \texttt{grub-mkrescue=true}, \texttt{cpio=true}, and \texttt{gzip=true}, while \texttt{xorriso=false} and \texttt{qemu-system-x86\_64=false}.
+
+Accordingly, we executed and benchmarked the real \texttt{docker export} of \texttt{wisrovi/wos:v0.1.0-lite} and $N=30$ sequential \texttt{cpio -o -H newc | gzip} packaging runs across levels \texttt{-1}, \texttt{-6}, and \texttt{-9} on the 22-file core binary stage (\texttt{usr/local/bin} plus \texttt{initramfs\_init.sh}, totaling $168{,}214{,}324\,\text{bytes}$ or $160.422\,\text{MB}$), without fabricating ISO mastering or QEMU boot timings.
+
+\section{Empirical Results}
+\subsection{Container-to-Initramfs Size Reduction}
+Exporting \texttt{wisrovi/wos:v0.1.0-lite} produces a $174.08\,\text{MB}$ ($182{,}533{,}120\,\text{bytes}$) tar archive in $754.503\,\text{ms}$. Isolating the 22-file core stage ($160.422\,\text{MB}$) and compressing with \texttt{cpio}/\texttt{gzip} reduces the payload to $76.775\,\text{MB}$ ($80{,}504{,}040\,\text{bytes}$) at \texttt{gzip -1}, $70.991\,\text{MB}$ ($74{,}439{,}216\,\text{bytes}$) at \texttt{gzip -6}, and $70.672\,\text{MB}$ ($74{,}104{,}858\,\text{bytes}$) at \texttt{gzip -9}, as shown in Fig.~\ref{fig:funnel}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.31\textheight,keepaspectratio]{figures/fig1_size_funnel.pdf}
+  \caption{Artifact size reduction from \texttt{docker export} tar to compressed \texttt{initramfs.cpio.gz} archives.}
+  \label{fig:funnel}
+\end{figure}
+
+\subsection{Compression Latency vs. Ratio (\texorpdfstring{$N=30$}{N=30})}
+Table~\ref{tab:cpio}, Table~\ref{tab:cpio_tails}, Fig.~\ref{fig:cpio_lat}, and Fig.~\ref{fig:pareto} quantify the speed-vs-size tradeoff across $N=30$ runs. While \texttt{gzip -6} ($7{,}392.372\,\text{ms}$ p50) saves $5.784\,\text{MB}$ over \texttt{gzip -1} ($2{,}837.634\,\text{ms}$ p50), \texttt{gzip -9} ($17{,}996.474\,\text{ms}$ p50) is $2.43\times$ slower than \texttt{gzip -6} for only $0.319\,\text{MB}$ ($0.45\%$) additional reduction.
+
+\begin{table}[t]
+\centering
+\caption{Initramfs \texttt{cpio+gzip} Size and Central Latency ($N=30$, ms).}
+\label{tab:cpio}
+\setlength{\tabcolsep}{4pt}
+{\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Level} & \textbf{Size (MB)} & \textbf{Ratio} & \textbf{Min} & \textbf{Mean} & \textbf{Std} \\
+\midrule
+\texttt{gzip -1} & 76.775 & 2.09$\times$ & 2,789.310 & 2,841.383 & 36.650 \\
+\texttt{gzip -6} & 70.991 & 2.26$\times$ & 7,093.809 & 7,416.084 & 170.880 \\
+\texttt{gzip -9} & 70.672 & 2.27$\times$ & 17,489.850 & 18,188.240 & 556.346 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Initramfs \texttt{cpio+gzip} Tail Percentiles ($N=30$, ms).}
+\label{tab:cpio_tails}
+\setlength{\tabcolsep}{5pt}
+{\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Level} & \textbf{p50} & \textbf{p95} & \textbf{p99} & \textbf{Max} \\
+\midrule
+\texttt{gzip -1} & 2,837.634 & 2,898.911 & 2,966.556 & 2,966.556 \\
+\texttt{gzip -6} & 7,392.372 & 7,732.364 & 7,794.004 & 7,794.004 \\
+\texttt{gzip -9} & 17,996.474 & 19,126.108 & 19,272.583 & 19,272.583 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.31\textheight,keepaspectratio]{figures/fig2_cpio_latency.pdf}
+  \caption{Initramfs \texttt{cpio+gzip} packaging latency (p50, p95, p99) across compression levels ($N=30$).}
+  \label{fig:cpio_lat}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.31\textheight,keepaspectratio]{figures/fig3_pareto_ratio.pdf}
+  \caption{Compression ratio versus median packaging time across \texttt{gzip -1}, \texttt{-6}, and \texttt{-9}.}
+  \label{fig:pareto}
+\end{figure}
+
+\section{Discussion and Threats to Validity}
+For rapid CI bare-metal builds, \texttt{gzip -1} ($2.84\,\text{s}$, $2.09\times$) maximizes iteration speed with minimal variance ($\text{std}=36.650\,\text{ms}$), whereas \texttt{gzip -6} ($7.39\,\text{s}$, $2.26\times$) captures $94.8\%$ of \texttt{gzip -9}'s byte savings in less than half the time. Notably, \texttt{build\_iso.sh} currently hardcodes \texttt{gzip -9}; parameterizing the compression level via an environment variable would let developers select \texttt{-1} during local iteration and \texttt{-6} for release artifacts.
+
+\textbf{Internal Validity:} All 30 iterations ran sequentially on the same host page cache, which keeps I/O warm across runs. \textbf{External Validity:} Due to missing \texttt{xorriso} and \texttt{qemu-system-x86\_64} on the host, final ISO image creation and QEMU boot execution remain unverified on this machine. \textbf{Construct Validity:} Benchmarks targeted the 22-file core binary stage ($160.422\,\text{MB}$) rather than full \texttt{/usr/lib} desktop assets.
+
+\section{Conclusion}
+This paper documented and benchmarked the container-to-initramfs packaging pipeline of \texttt{wOS}. Live measurements confirm $754.503\,\text{ms}$ container export and a clear \texttt{gzip -6} sweet spot ($70.991\,\text{MB}$, $2.26\times$ compression in $7{,}392.372\,\text{ms}$ median), while transparently reporting the unexecuted ISO and QEMU stages.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

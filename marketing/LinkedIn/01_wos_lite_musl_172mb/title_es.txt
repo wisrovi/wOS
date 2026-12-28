@@ -1,0 +1,1 @@
+Por qué construí un SO Linux FROM scratch en 2 capas y 172,32 MB (cero glibc, cero Python)

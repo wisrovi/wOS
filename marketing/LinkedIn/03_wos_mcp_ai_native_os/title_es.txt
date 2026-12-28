@@ -1,0 +1,1 @@
+SO AI-Nativo: Reemplazando el scraping bash por MCP JSON-RPC 2.0 en 0,073 ms

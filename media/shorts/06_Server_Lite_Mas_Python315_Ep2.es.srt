@@ -1,0 +1,11 @@
+1
+00:00:02,000 --> 00:00:12,608
+En la parte uno vimos la base de wOS Python 3.15: Paridad con Lite + CPython 3. Hoy vamos directo a Puente Nativo PyO3 en crates/wos-sys vía Maturin.
+
+2
+00:00:12,958 --> 00:00:39,118
+Para evitar que Python lance subprocesos externos o parsee texto de consola, compilamos el crate Rust crates/wos-sys mediante maturin y PyO3. Al importar wos_sys en Python 3.15.3 accedemos en memoria compartida a sysfs y procfs en microsegundos, obteniendo al instante las cuatro banderas de get_readiness(): mlops_gpu_ready, audio_dsp_ready, iot_serial_ready y network_ready.
+
+3
+00:00:39,468 --> 00:01:02,940
+Observa la telemetría real sobre este host: wos_sys.get_gpus() detecta la NVIDIA GeForce GTX 1650 Ti con 4096 MB de VRAM y CUDA listo junto a la controladora Intel. También reporta 24 drivers activos del kernel, 7 puertos serie para microcontroladores ESP32, 2 tarjetas de audio ALSA y 22 interfaces de red físicas y virtuales sin datos simulados.

@@ -347,12 +347,12 @@ TOPICS = [
         "slug": "wos_desktop_rust_125x",
         "title_en": "Zero-Framework Web Desktop in Rust: 10 Apps in 141 KB & 125.1x Faster Calc API",
         "title_es": "Escritorio Web en Rust sin Frameworks: 10 Apps en 141 KB y Calc 125,1x más rápido",
-        "hook_en": "Web desktops don't need 80 MB of React/Electron or slow Python subprocesses. wos-desktop embeds 10 interactive apps in 141,816 B of vanilla HTML5/JS inside a 1.88 MB Rust binary—serving /api/calc 125.1x faster than Python.",
-        "hook_es": "Un escritorio web no necesita 80 MB de React/Electron ni subprocesos Python lentos. wos-desktop embebe 10 apps en 141.816 B de HTML5/JS puro dentro de un binario Rust de 1,88 MB y responde 125,1x más rápido que Python.",
+        "hook_en": "Web desktops don't need 80 MB of React/Electron or slow Python subprocesses. wos-desktop embeds 10 interactive apps in 141,816 B of vanilla HTML5/JS inside a 1,888.6 KB Rust binary—serving /api/calc 125.1x faster than Python.",
+        "hook_es": "Un escritorio web no necesita 80 MB de React/Electron ni subprocesos Python lentos. wos-desktop embebe 10 apps en 141.816 B de HTML5/JS puro dentro de un binario Rust de 1.888,6 KB y responde 125,1x más rápido que Python.",
         "dilemma_en": "Shipping SPA toolchains inside containerised workspaces breaks offline reproducibility and inflates cold load times, while spawning Python per utility call introduces 47+ ms fork/exec latency.",
         "dilemma_es": "Meter toolchains SPA dentro de contenedores rompe la reproducibilidad offline e infla la carga inicial, mientras lanzar Python por petición añade >47 ms de latencia fork/exec.",
-        "arch_en": "wos-desktop (1,933,936 B) embeds static/index.html (141,816 B, 10 windows: win-term, win-files, win-browser, win-calc, win-notes, win-hw, win-pkg, win-office, win-apps, win-about) via include_bytes!. calc.rs runs a recursive-descent scientific parser in 0.381 ms p50, and net.rs enforces literal argv isolation via Command::new('/usr/bin/nmcli').args(...).",
-        "arch_es": "wos-desktop (1.933.936 B) embebe static/index.html (141.816 B, 10 ventanas) mediante include_bytes!. calc.rs ejecuta un parser científico por descenso recursivo en 0,381 ms p50, y net.rs impone aislamiento literal argv con Command::new('/usr/bin/nmcli').args(...).",
+        "arch_en": "Built FROM scratch (no Ubuntu/Debian base), wos-desktop (1,933,936 B / 1,888.6 KB unstripped release; 1,722,872 B stripped in OCI) embeds static/index.html (141,816 B, 10 windows: win-term, win-files, win-browser, win-calc, win-notes, win-hw, win-pkg, win-office, win-apps, win-about) via include_str! and SVG/media assets via include_bytes!. calc.rs runs a recursive-descent scientific parser in 0.381 ms p50, and net.rs enforces literal argv isolation via Command::new('/usr/bin/nmcli').args(...).",
+        "arch_es": "Construido FROM scratch (sin base Ubuntu ni Debian), wos-desktop (1.933.936 B / 1.888,6 KB release; 1.722.872 B stripped en OCI) embebe static/index.html (141.816 B, 10 ventanas) vía include_str! y los iconos SVG/media vía include_bytes!. calc.rs ejecuta un parser científico por descenso recursivo en 0,381 ms p50, y net.rs impone aislamiento literal argv con Command::new('/usr/bin/nmcli').args(...).",
         "tradeoff_en": "Zero external CDN/SPA dependencies (0 React/Vue/Angular hits) plus sub-millisecond HTML (0.724 ms p50), notes I/O (0.385-0.445 ms), and arithmetic (0.381 ms vs 47.661 ms Python subprocess, N=30).",
         "tradeoff_es": "Cero dependencias CDN/SPA externas (0 hits de React/Vue/Angular) con entrega submilisegundo de HTML (0,724 ms p50), notas (0,385-0,445 ms) y aritmética (0,381 ms frente a 47,661 ms en subproceso Python, N=30).",
         "bullets_en": [
@@ -368,21 +368,76 @@ TOPICS = [
             "Entrega HTTP en vivo: index.html en 0,724 ms p50 e iconos SVG en 0,383 ms p50 (N=30)",
         ],
         "snippet_12": (
-            "# Launch wOS Desktop on :8899 and benchmark native Rust subsystems\n"
-            "docker run -d --rm -p 8899:8899 --name wos_ui wisrovi/wos:v0.1.0-desktop\n"
-            "curl -s -X POST http://127.0.0.1:8899/api/calc \\\n"
-            "  -H 'Content-Type: application/json' -d '{\"expr\":\"(128*4)+255/5\"}'\n"
-            "# {\"ok\":true,\"result\":563.0,\"bin\":\"1000110011\",\"hex\":\"233\",\"oct\":\"1063\"}\n"
-            "# 0.381 ms p50 vs 47.661 ms Python subprocess (125.1x speedup, N=30)"
+            "# 1. Launch wOS Desktop (:8899) with CSRF token & test /api/calc\n"
+            "docker run -d --rm -p 8899:8899 --name wos_ui \\\n"
+            "  -e WOS_SESSION_TOKEN=wos-demo wisrovi/wos:v0.1.0-desktop\n"
+            "sleep 1 && curl -s -X POST 127.0.0.1:8899/api/calc \\\n"
+            "  -H 'X-WOS-Token: wos-demo' \\\n"
+            "  -H 'Content-Type: application/json' \\\n"
+            "  -d '{\"expr\":\"(128*4)+255/5\"}'\n"
+            "# {\"bin\":\"1000110011\",\"hex\":\"233\",\"oct\":\"1063\",\"ok\":true,\"result\":563.0}\n\n"
+            "# 2. Verify zero-framework binary size & clean up\n"
+            "docker exec wos_ui wc -c /usr/local/bin/wos-desktop\n"
+            "docker rm -f wos_ui\n"
+            "# 1722872 B stripped | calc.rs: 0.381 ms p50 (125.1x vs Python)"
         ),
+        "snippet_12_es": (
+            "# 1. Inicia wOS Desktop (:8899) con token CSRF y prueba /api/calc\n"
+            "docker run -d --rm -p 8899:8899 --name wos_ui \\\n"
+            "  -e WOS_SESSION_TOKEN=wos-demo wisrovi/wos:v0.1.0-desktop\n"
+            "sleep 1 && curl -s -X POST 127.0.0.1:8899/api/calc \\\n"
+            "  -H 'X-WOS-Token: wos-demo' \\\n"
+            "  -H 'Content-Type: application/json' \\\n"
+            "  -d '{\"expr\":\"(128*4)+255/5\"}'\n"
+            "# {\"bin\":\"1000110011\",\"hex\":\"233\",\"oct\":\"1063\",\"ok\":true,\"result\":563.0}\n\n"
+            "# 2. Verifica el binario sin frameworks y limpia el contenedor\n"
+            "docker exec wos_ui wc -c /usr/local/bin/wos-desktop\n"
+            "docker rm -f wos_ui\n"
+            "# 1722872 B stripped | calc.rs: 0,381 ms p50 (125,1x frente a Python)"
+        ),
+        "sub1_en": "Zero-Framework Rust Desktop · N=30 Real Benchmarks · Open Science",
+        "sub1_es": "Escritorio Rust sin Frameworks · Benchmarks N=30 · Ciencia Abierta",
+        "svg_en": (
+            '<svg viewBox="0 0 280 120" width="100%" style="background:#020617;border-radius:8px;border:1px solid #334155;">'
+            '<rect x="10" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>'
+            '<text x="67" y="31" fill="#38bdf8" font-size="7.2" font-weight="bold" text-anchor="middle">UI: include_str! / bytes!</text>'
+            '<text x="67" y="43" fill="#cbd5e1" font-size="6.8" text-anchor="middle">10 Apps in 141,816 B HTML/JS</text>'
+            '<line x1="125" y1="33" x2="152" y2="33" stroke="#10b981" stroke-width="2"/>'
+            '<rect x="155" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>'
+            '<text x="212" y="31" fill="#10b981" font-size="8" font-weight="bold" text-anchor="middle">OCI: FROM scratch</text>'
+            '<text x="212" y="43" fill="#cbd5e1" font-size="6.6" text-anchor="middle">wos-desktop (1,722,872 B)</text>'
+            '<rect x="20" y="68" width="240" height="38" rx="6" fill="#0f172a" stroke="#6366f1" stroke-width="1.5"/>'
+            '<text x="140" y="85" fill="#a5b4fc" font-size="7.5" font-weight="bold" text-anchor="middle">calc.rs 0.381 ms p50 (125.1x vs Python) + net.rs argv</text>'
+            '<text x="140" y="97" fill="#e2e8f0" font-size="6.5" text-anchor="middle">0 React/CDN hits · index.html 0.724 ms p50 (:8899)</text>'
+            '</svg>'
+        ),
+        "svg_es": (
+            '<svg viewBox="0 0 280 120" width="100%" style="background:#020617;border-radius:8px;border:1px solid #334155;">'
+            '<rect x="10" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>'
+            '<text x="67" y="31" fill="#38bdf8" font-size="7.2" font-weight="bold" text-anchor="middle">UI: include_str! / bytes!</text>'
+            '<text x="67" y="43" fill="#cbd5e1" font-size="6.8" text-anchor="middle">10 Apps en 141.816 B HTML/JS</text>'
+            '<line x1="125" y1="33" x2="152" y2="33" stroke="#10b981" stroke-width="2"/>'
+            '<rect x="155" y="14" width="115" height="38" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>'
+            '<text x="212" y="31" fill="#10b981" font-size="8" font-weight="bold" text-anchor="middle">OCI: FROM scratch</text>'
+            '<text x="212" y="43" fill="#cbd5e1" font-size="6.6" text-anchor="middle">wos-desktop (1.722.872 B)</text>'
+            '<rect x="20" y="68" width="240" height="38" rx="6" fill="#0f172a" stroke="#6366f1" stroke-width="1.5"/>'
+            '<text x="140" y="85" fill="#a5b4fc" font-size="7.3" font-weight="bold" text-anchor="middle">calc.rs 0,381 ms p50 (125,1x vs Python) + net.rs argv</text>'
+            '<text x="140" y="97" fill="#e2e8f0" font-size="6.4" text-anchor="middle">0 hits React/CDN · index.html 0,724 ms p50 (:8899)</text>'
+            '</svg>'
+        ),
+        "x_t1_en": "🧵 1/3 Web desktops don't need 80 MB React/Electron. Built FROM scratch (no Ubuntu/Debian base), wos-desktop embeds 10 apps in 141,816 B vanilla HTML5/JS (0 React/CDN) via include_str!/include_bytes! in 1,888.6 KB Rust.",
+        "x_t1_es": "🧵 1/3 Un escritorio web no necesita 80 MB React/Electron. FROM scratch (sin base Ubuntu/Debian), wos-desktop embebe 10 apps en 141.816 B HTML5/JS puro (0 React/CDN) vía include_str!/include_bytes! en 1.888,6 KB Rust.",
+        "x_t2_en": "2/3 calc.rs recursive-descent parser runs in 0.381 ms p50 (125.1x vs Python, N=30) & net.rs uses literal argv isolation (HTTP 400 on malicious SSIDs). Still defaulting to React/Vite? Try: docker run --rm wisrovi/wos:v0.1.0-desktop wos hw scan",
+        "x_t2_es": "2/3 El parser de descenso recursivo calc.rs tarda 0,381 ms p50 (125,1x vs Python, N=30) y net.rs usa aislamiento literal argv (HTTP 400 en SSIDs maliciosos). ¿React/Vite por defecto? Prueba: docker run --rm wisrovi/wos:v0.1.0-desktop wos hw scan",
+        "short_cmd": "docker run --rm wisrovi/wos:v0.1.0-desktop wos -h",
         "install_cmd": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
         "chart": "05_rust_125x_calc.png",
         "chart2": "01_lite_footprints.png",
         "doi": "https://doi.org/10.5281/zenodo.25716387",
         "tags_en": "rust, webdev, performance, opensource",
         "tags_es": "rust, webdev, opensource, spanish",
-        "hashtags_en": "#Rust #WebAssembly #SystemsEngineering #Performance #ZeroFramework #OpenSource #WisroviSuite",
-        "hashtags_es": "#Rust #Rendimiento #IngenieriaDeSistemas #SinFrameworks #OpenSource #WisroviSuite",
+        "hashtags_en": "#Rust #ZeroFramework #Performance #WisroviSuite",
+        "hashtags_es": "#Rust #SinFrameworks #Rendimiento #SuiteWisrovi",
         "question_en": "When building internal or container admin UIs, do you still default to React/Vite, or is zero-framework HTML + Rust HTTP underrated?",
         "question_es": "Al construir consolas administrativas o escritorios embebidos, ¿seguís usando React/Vite por defecto o creéis que HTML puro + HTTP en Rust está infravalorado?",
     },

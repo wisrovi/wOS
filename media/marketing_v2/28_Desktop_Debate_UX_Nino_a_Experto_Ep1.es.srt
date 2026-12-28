@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:07,016
+¿Puede una misma interfaz en :8899 servir a un principiante y a un ingeniero Rust?
+
+2
+00:00:07,156 --> 00:00:17,572
+Sí, gracias a las diez apps REA embebidas en python/wos_runtime/static/index.html dentro del binario Rust wos-desktop.
+
+3
+00:00:17,922 --> 00:00:23,634
+Usuario inicial: pulsa la tecla Super y abre wOS Start para acceder al catálogo completo.
+
+4
+00:00:23,774 --> 00:00:32,390
+Ve nombres claros: Browser, Store, Calculator, Notes, Office, Navigator, Terminal, Quick Settings y About wOS.

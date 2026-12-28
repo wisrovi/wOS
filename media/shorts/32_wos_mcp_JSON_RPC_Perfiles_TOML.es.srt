@@ -1,0 +1,11 @@
+1
+00:00:02,000 --> 00:00:08,768
+En lugar de obligar a los agentes IA a parsear texto suelto de bash, wOS incluye un servidor MCP nativo por stdio.
+
+2
+00:00:09,118 --> 00:00:18,526
+tools list responde en cero coma cero setenta y tres milisegundos y valida cinco perfiles TOML en tres coma cinco milisegundos con contratos JSON estrictos.
+
+3
+00:00:18,876 --> 00:00:23,700
+Siguiente episodio: cómo cargamos modelos de IA en RAM pura sin tocar el disco.

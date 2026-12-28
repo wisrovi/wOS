@@ -1,0 +1,7 @@
+1
+00:00:02,000 --> 00:00:35,504
+En este tercer episodio recorremos las aplicaciones orientadas a navegación, gestión de software y productividad dentro de wisrovi/wos:v0.1.0-desktop en el puerto 8899: wOS Browser, wOS Store con wos-pkg, wOS Calculator, wOS Notes y wOS Office, todas servidas por el servidor HTTP/1.1 multihilo wos-desktop en Rust con python/wos_runtime/static/index.html embebido en tiempo de compilación sobre una ISO de 415.66 MB.
+
+2
+00:00:35,854 --> 00:01:03,982
+Abrimos wOS Browser, diseñada con la línea REA de Brave. Por debajo no usa un iframe inseguro sin control: opera el backend puro en Rust wos-browser a través de POST /api/browse con cabecera CSRF X-WOS-Token única por arranque. Implementa un scheme guard estricto que solo permite http:// y https://, bloqueando file://, javascript: y data: antes de procesar cualquier URL.

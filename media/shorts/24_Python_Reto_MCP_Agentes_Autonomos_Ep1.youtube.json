@@ -1,0 +1,28 @@
+{
+  "title": "El Reto wos-mcp: JSON-RPC Stdio, Perfiles TOML y 23 Paquetes PyPI | Parte 1/2 #Shorts",
+  "series": "El Reto wos-mcp: JSON-RPC Stdio, P",
+  "episode": "Ep. 1/2",
+  "duration_s": 44.12,
+  "resolution": "1080x1920",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "El Reto wos-mcp: JSON-RPC Stdio, Perfiles TO (Parte 1)"
+    },
+    {
+      "time": "00:21",
+      "title": "Handshake JSON-RPC 2.0 con initialize"
+    }
+  ],
+  "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+  "doi": "https://wos.wisrovi.dev",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -it wisrovi/wos:v0.1.0-python3.15\n\nPaper IEEE & DOI Zenodo: https://wos.wisrovi.dev\nSiguiente episodio: El Reto wos-mcp: JSON-RPC Stdio, (Parte 2)",
+  "tags": [
+    "wOS",
+    "python",
+    "Rust",
+    "Linux",
+    "Shorts"
+  ]
+}

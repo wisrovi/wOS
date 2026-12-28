@@ -1,0 +1,11 @@
+1
+00:00:02,000 --> 00:00:16,088
+Descifrar pesos neuronales en /tmp deja una ventana forense en disco. En wOS usamos Ed25519, AES-256-GCM y memfd_create en RAM pura.
+
+2
+00:00:16,438 --> 00:00:25,462
+Con treinta y dos megabytes no solo hay cero bytes en disco: la cola p99 cae a noventa y cuatro coma seis milisegundos frente a ciento veinticuatro coma cinco del disco.
+
+3
+00:00:25,812 --> 00:00:32,052
+Siguiente vídeo: cómo empaquetamos wOS para bare-metal y lo testeamos en menos de dos segundos.

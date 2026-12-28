@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:12,560
+Reto en vivo: levantar un flujo completo de oficina sobre wisrovi/wos:v0.1.0-desktop en :8899 tras ejecutar docker pull.
+
+2
+00:00:12,910 --> 00:00:27,022
+Arrancamos con 415.66 MB ISO y las diez apps REA ya embebidas en python/wos_runtime/static/index.html dentro del binario Rust wos-desktop.
+
+3
+00:00:27,372 --> 00:00:32,868
+Tecla Super para abrir wOS Start. Todas las utilidades productivas a la vista.
+
+4
+00:00:33,008 --> 00:00:39,200
+Como index.html va embebido en compilación dentro del binario Rust, no hay esperas de carga.

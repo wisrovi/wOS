@@ -1,0 +1,3781 @@
+[
+  {
+    "filename": "31_Ep1_14_Papers_IEEE_Cero_Datos_Sinteticos.mp4",
+    "series": "Ciencia Reproducible wOS",
+    "episode": "Ep. 1/2",
+    "title": "14 Papers IEEE en wOS: Cero Datos Sintéticos",
+    "yt_title": "14 Papers IEEE en un SO desde cero (0% datos sintéticos) | wOS Ep. 1/2 #Shorts",
+    "docker_run": "docker run --rm wisrovi/wos:v0.1.0-lite wos hw scan",
+    "doi": "https://doi.org/10.5281/zenodo.25714277",
+    "next_ep": "Ep. 2/2: 53 DOIs en Zenodo y ORCID en vivo",
+    "tags": [
+      "wOS",
+      "IEEE",
+      "Rust",
+      "Science",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "14 Papers IEEE (D, I+D, I+D+i)",
+        "commands": [
+          "wc -l papers/PAPERS_STATUS.csv",
+          "cat papers/D/paper_d5*/evidencias/environment.json | head -n 5"
+        ],
+        "outputs": [
+          "15 papers/PAPERS_STATUS.csv (14/14 APPROVED)",
+          "kernel: 7.0.0-42-generic | rustc 1.88.0 | n_iterations: 30"
+        ],
+        "chart": {
+          "title": "Footprint Real Imágenes wOS (MB)",
+          "labels": [
+            "alpine:3.21",
+            "wos-lite",
+            "wos-python3.15",
+            "wos-desktop"
+          ],
+          "values": [
+            7.43,
+            172.32,
+            248.44,
+            852.54
+          ],
+          "unit": "MB"
+        },
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Un sistema operativo sin mediciones reales es puro marketing. En wOS hemos publicado catorce papers IEEE bilingües con treinta iteraciones reales por prueba."
+          },
+          {
+            "speaker": "B",
+            "text": "Separados estrictamente en Desarrollo, I más D e I más D más i, auditados con tres lentes independientes."
+          },
+          {
+            "speaker": "A",
+            "text": "En la Parte dos vemos sus DOIs oficiales en Zenodo y cómo verificarlos en ORCID."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "31_Ep2_Zenodo_DOIs_y_ORCID_Verificado.mp4",
+    "series": "Ciencia Reproducible wOS",
+    "episode": "Ep. 2/2",
+    "title": "DOIs en Zenodo y 53 Trabajos en ORCID",
+    "yt_title": "De GitHub a 53 DOIs oficiales en CERN Zenodo y ORCID | wOS Ep. 2/2 #Shorts",
+    "docker_run": "git clone https://github.com/wisrovi/wOS.git",
+    "doi": "https://orcid.org/0009-0005-0710-1861",
+    "next_ep": "32: wos-mcp JSON-RPC 2.0 en vivo",
+    "tags": [
+      "Zenodo",
+      "ORCID",
+      "wOS",
+      "OpenScience",
+      "IEEE",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Micro-Recap + 14 DOIs Zenodo",
+        "commands": [
+          "grep -c APPROVED papers/PAPERS_STATUS.csv",
+          "echo 'ORCID: 0009-0005-0710-1861 (53 Works)'"
+        ],
+        "outputs": [
+          "14 APPROVED (EN 4pp + ES 4pp, 0 Overfull)",
+          "ORCID: 0009-0005-0710-1861 (53 Works)"
+        ],
+        "chart": {
+          "title": "Producción Científica Verificada",
+          "labels": [
+            "Track D",
+            "Track I+D",
+            "Track I+D+i",
+            "Total ORCID"
+          ],
+          "values": [
+            5,
+            5,
+            4,
+            53
+          ],
+          "unit": "papers"
+        },
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "En el episodio anterior vimos los catorce papers de wOS. Hoy comprobamos su publicación oficial."
+          },
+          {
+            "speaker": "A",
+            "text": "Cada PDF en inglés y español ya tiene DOI permanente de CERN Zenodo e indexación directa en ORCID, sumando cincuenta y tres trabajos verificables."
+          },
+          {
+            "speaker": "C",
+            "text": "En el próximo vídeo probamos en vivo el servidor MCP JSON-RPC del propio sistema operativo."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "32_wos_mcp_JSON_RPC_Perfiles_TOML.mp4",
+    "series": "AI-Native OS",
+    "episode": "Ep. 1/1",
+    "title": "wos-mcp JSON-RPC 2.0 y 5 Perfiles TOML",
+    "yt_title": "Un SO pensado para Agentes IA: wos-mcp en 0.073 ms | wOS #Shorts",
+    "docker_run": "docker run --rm wisrovi/wos:v0.1.0-python3.15 wos projects",
+    "doi": "https://doi.org/10.5281/zenodo.25716905",
+    "next_ep": "33: Zero-Disk Edge AI con memfd_create",
+    "tags": [
+      "MCP",
+      "AI",
+      "JSONRPC",
+      "wOS",
+      "Agents",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "MCP Stdio vs POSIX Scraping",
+        "commands": [
+          "python3 -m wos_runtime.mcp_server <<< '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}'",
+          "wos projects"
+        ],
+        "outputs": [
+          "tools/list: 0.073 ms p50 | wos_scan_hardware: 2.924 ms p50",
+          "suite-wisrovi: ready=true (3.539 ms) | errors: -32601/-32602/-32700"
+        ],
+        "chart": {
+          "title": "Latencia Mediana MCP Stdio (ms)",
+          "labels": [
+            "tools/list",
+            "initialize",
+            "posix_shell",
+            "scan_hw",
+            "check_prof"
+          ],
+          "values": [
+            0.073,
+            0.086,
+            1.568,
+            2.924,
+            3.539
+          ],
+          "unit": "ms"
+        },
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "En lugar de obligar a los agentes IA a parsear texto suelto de bash, wOS incluye un servidor MCP nativo por stdio."
+          },
+          {
+            "speaker": "B",
+            "text": "tools list responde en cero coma cero setenta y tres milisegundos y valida cinco perfiles TOML en tres coma cinco milisegundos con contratos JSON estrictos."
+          },
+          {
+            "speaker": "A",
+            "text": "Siguiente episodio: cómo cargamos modelos de IA en RAM pura sin tocar el disco."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "33_Zero_Disk_Edge_AI_wprotect_memfd.mp4",
+    "series": "Seguridad Edge AI",
+    "episode": "Ep. 1/1",
+    "title": "Zero-Disk Edge AI: AES-256-GCM en memfd",
+    "yt_title": "Cargar modelos IA en RAM sin tocar disco: memfd_create gana a /tmp en p99 #Shorts",
+    "docker_run": "docker run --rm wisrovi/wos:v0.1.0-python3.15 python3 -c 'import os; print(hasattr(os,\"memfd_create\"))'",
+    "doi": "https://doi.org/10.5281/zenodo.25716646",
+    "next_ep": "34: Bare-Metal initramfs y QA en 2 segundos",
+    "tags": [
+      "EdgeAI",
+      "Security",
+      "AES256",
+      "Linux",
+      "memfd",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Ed25519 + AES-256-GCM + memfd_create",
+        "commands": [
+          "python3 -c 'import os; fd=os.memfd_create(\"wenc\"); print(\"fd:\", fd)'",
+          "grep RLIMIT_CORE bench_paper_idi2.json"
+        ],
+        "outputs": [
+          "Python 3.15.3 memfd_create OK | RLIMIT_CORE=[0,0] | DUMPABLE=0",
+          "32 MB p99: WENC+memfd 94.638 ms vs /tmp 124.509 ms (11.9x menos jitter)"
+        ],
+        "chart": {
+          "title": "Cola p99 Carga 32 MB (ms)",
+          "labels": [
+            "WENC+memfd (RAM)",
+            "Disco /tmp (texto plano)"
+          ],
+          "values": [
+            94.638,
+            124.509
+          ],
+          "unit": "ms"
+        },
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Descifrar pesos neuronales en /tmp deja una ventana forense en disco. En wOS usamos Ed25519, AES-256-GCM y memfd_create en RAM pura."
+          },
+          {
+            "speaker": "A",
+            "text": "Con treinta y dos megabytes no solo hay cero bytes en disco: la cola p99 cae a noventa y cuatro coma seis milisegundos frente a ciento veinticuatro coma cinco del disco."
+          },
+          {
+            "speaker": "B",
+            "text": "Siguiente vídeo: cómo empaquetamos wOS para bare-metal y lo testeamos en menos de dos segundos."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "34_BareMetal_Initramfs_y_QA_2s.mp4",
+    "series": "Bare-Metal & QA",
+    "episode": "Ep. 1/1",
+    "title": "Bare-Metal Initramfs y QA en 2 Segundos",
+    "yt_title": "De Docker a Initramfs Bare-Metal (70.99 MB) + QA completo en 1.8 s #Shorts",
+    "docker_run": "docker run --rm wisrovi/wos:v0.1.0-python3.15 /opt/wos/scripts/verify_wos.sh",
+    "doi": "https://doi.org/10.5281/zenodo.25715421",
+    "next_ep": "35: Calculadora Rust 125x más rápida que Python",
+    "tags": [
+      "BareMetal",
+      "Initramfs",
+      "Pytest",
+      "Cargo",
+      "wOS",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "cpio+gzip & Suite QA en 2 s",
+        "commands": [
+          "cargo test --workspace --quiet",
+          "pytest -q /opt/wos/tests"
+        ],
+        "outputs": [
+          "cargo test: 219.559 ms p50 | pytest (15 tests): 1818.695 ms p50",
+          "gzip -6 initramfs: 70.991 MB (2.26x) | 26 MP4s verificados"
+        ],
+        "chart": {
+          "title": "Tiempo QA Automatizado p50 (ms)",
+          "labels": [
+            "cargo test",
+            "test_wos_runtime",
+            "pytest full"
+          ],
+          "values": [
+            219.559,
+            1130.65,
+            1818.695
+          ],
+          "unit": "ms"
+        },
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Empaquetar wOS a initramfs con gzip menos seis logra setenta coma noventa y nueve megabytes con el noventa y cuatro coma ocho por ciento del ahorro de gzip nueve en menos de la mitad de tiempo."
+          },
+          {
+            "speaker": "A",
+            "text": "Y toda la verificación de Rust más Python PyO3 corre en uno coma ocho segundos dentro del contenedor."
+          },
+          {
+            "speaker": "C",
+            "text": "En el próximo episodio enfrentamos la calculadora nativa en Rust contra Python."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "35_Rust_vs_Python_125x_Subsystems.mp4",
+    "series": "Subsistemas Rust",
+    "episode": "Ep. 1/1",
+    "title": "Calculadora Rust 125.1x más rápida que Python",
+    "yt_title": "Rust nativo vs Subproceso Python: 125.1x más rápido en wos-desktop #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://doi.org/10.5281/zenodo.25716387",
+    "next_ep": "Final: Lo que viene en wOS v0.2",
+    "tags": [
+      "Rust",
+      "Python",
+      "Benchmark",
+      "wOS",
+      "WebDesktop",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "calc.rs vs Python Subprocess (N=30)",
+        "commands": [
+          "curl -s -X POST localhost:8899/api/calc -d '{\"expr\":\"(128*4)+255/5\"}'",
+          "curl -s -X POST localhost:8899/api/net/wifi/connect -d '{\"ssid\":\"evil;rm -rf /\"}'"
+        ],
+        "outputs": [
+          "result: 563.0 | 0.381 ms p50 (vs 47.661 ms Python -> 125.1x)",
+          "HTTP 400: Error: No network with SSID 'evil;rm -rf /' found (argv safe)"
+        ],
+        "chart": {
+          "title": "Latencia Mediana p50 (ms)",
+          "labels": [
+            "calc.rs (Rust)",
+            "notes read",
+            "notes write",
+            "Python subproc"
+          ],
+          "values": [
+            0.381,
+            0.385,
+            0.445,
+            47.661
+          ],
+          "unit": "ms"
+        },
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Delegar utilidades del escritorio a subprocesos Python destruye la latencia. En wos-desktop evaluamos expresiones en cero coma trescientos ochenta y un milisegundos."
+          },
+          {
+            "speaker": "D",
+            "text": "Ciento veinticinco coma un veces más rápido que lanzar Python, y con aislamiento literal argv para bloquear inyecciones de shell."
+          },
+          {
+            "speaker": "A",
+            "text": "No te pierdas el episodio final con lo que viene en wOS versión cero punto dos."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "01_Lite_Arquitectura_Musl_92MB_Ep1.mp4",
+    "series": "wOS Lite v0.1.0: FROM scratch, mus",
+    "episode": "Ep. 1/2",
+    "title": "wOS Lite v0.1.0: FROM scratch, musl-gcc y 92 (Parte 1)",
+    "yt_title": "wOS Lite v0.1.0: FROM scratch, musl-gcc y 92.40 MB Reales | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "wOS Lite v0.1.0: FROM scratch, m (Parte 2)",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "FROM scratch: 268 MB Docker y 92.40 MB ISO",
+        "commands": [
+          "wos fetch",
+          "uname -a"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "wOS Lite v0.1.0 parte de una directiva de compilación estricta: FROM scratch, sin heredar capas de Debian, Ubuntu ni Alpine. En pantalla ves la salida real de wos fetch y uname. La imagen Docker completa pesa 268 MB, el sistema de archivos raíz rootfs.cpio.gz ocupa 75.40 MB comprimidos y la ISO booteable suma aproximadamente 92.40 MB incluyendo los alrededor de 17 MB del kernel Linux."
+          }
+        ]
+      },
+      {
+        "title": "Cero libc.so* y Cero glibc",
+        "commands": [
+          "find /lib /usr/lib -name 'libc.so*' 2>/dev/null || echo '0 libc.so* (0% glibc)'",
+          "ls -la /lib/ld-musl*"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "La primera comprobación técnica es buscar bibliotecas dinámicas de GNU en todo el árbol. El conteo de libc.so* es exactamente cero: hay cero por ciento glibc en wOS Lite. Cada binario en C y Rust se enlaza de forma estática con musl-gcc, eliminando el cargador dinámico tradicional, evitando incompatibilidades de ABI entre compilaciones y reduciendo drásticamente la superficie de ataque por vulnerabilidades en bibliotecas compartidas."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "01_Lite_Arquitectura_Musl_92MB_Ep2.mp4",
+    "series": "wOS Lite v0.1.0: FROM scratch, mus",
+    "episode": "Ep. 2/2",
+    "title": "wOS Lite v0.1.0: FROM scratch, musl-gcc y 92 (Parte 2)",
+    "yt_title": "wOS Lite v0.1.0: FROM scratch, musl-gcc y 92.40 MB Reales | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Dropbear 2024.86 Key-Only en :2224",
+        "commands": [
+          "dropbear -V 2>&1 || true",
+          "ss -tulpn || netstat -tuln"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "En la parte uno vimos la base de wOS Lite v0.1.0: FROM scratch, musl-gcc y 92.. Hoy vamos directo a Dropbear 2024.86 Key-Only en :2224."
+          },
+          {
+            "speaker": "A",
+            "text": "El acceso remoto por red lo atiende Dropbear 2024.86 escuchando en el puerto 2224. Fue compilado explícitamente con la macro DROPBEAR_SVR_PASSWORD_AUTH=0 en tiempo de construcción, lo que suprime del binario el código de autenticación por contraseña. El demonio únicamente acepta llaves públicas SSH autorizadas, bloqueando por diseño cualquier intento de acceso por fuerza bruta o diccionario."
+          }
+        ]
+      },
+      {
+        "title": "Seis Crates Rust con opt-level=z y lto=fat",
+        "commands": [
+          "wos help",
+          "ls -lh /usr/local/bin/wos* 2>/dev/null || ls -lh /opt/wos/bin/"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Todo el plano de control propio está escrito en seis crates Rust compilados con opt-level=z y lto=fat para exprimir el tamaño del binario final: wos-init como PID 1, wos-hw para telemetría de kernel, wos-cli con los comandos wos fetch y wos help, wos-tui sobre ratatui 0.26.3 con cuatro pestañas, wos-pkg con verificación SHA-256 y wos-browser para consultas HTTP en consola."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "02_Lite_Ubuntu_Con_Vitaminas_Ep1.mp4",
+    "series": "wOS Lite: Aliases Ubuntu->wOS en Z",
+    "episode": "Ep. 1/2",
+    "title": "wOS Lite: Aliases Ubuntu->wOS en Zsh 5.9 Sin (Parte 1)",
+    "yt_title": "wOS Lite: Aliases Ubuntu->wOS en Zsh 5.9 Sin Romper #!/bin/sh | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "wOS Lite: Aliases Ubuntu->wOS en (Parte 2)",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Misma Memoria Muscular, Base de 75.40 MB",
+        "commands": [
+          "wos fetch",
+          "cat /etc/os-release"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Cuando migras cargas desde Ubuntu hacia una base FROM scratch de 268 MB en Docker o 75.40 MB de rootfs.cpio.gz, no quieres perder tiempo recordando comandos distintos. En wOS Lite v0.1.0 tu memoria muscular sigue intacta gracias a Zsh 5.9 estático compilado con --disable-dynamic y ncursesw 6.5. Al prescindir de capas heredadas, cada herramienta se enlaza estáticamente contra musl, evitando que una actualización del host rompa dependencias dinámicas en tu flujo diario."
+          }
+        ]
+      },
+      {
+        "title": "ls, ll y tree Redirigidos a eza",
+        "commands": [
+          "eza -la --icons /opt/wos",
+          "eza --tree --level=2 /opt/wos"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Al teclear ls, ll o tree dentro de Zsh, el alias transparente invoca eza compilado contra musl-gcc con opt-level=z y lto=fat. Ves permisos octales, tamaños humanos, iconos de tipo de archivo y árboles acotados por nivel al instante, sin que exista ni un solo binario libc.so* de glibc en el sistema."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "02_Lite_Ubuntu_Con_Vitaminas_Ep2.mp4",
+    "series": "wOS Lite: Aliases Ubuntu->wOS en Z",
+    "episode": "Ep. 2/2",
+    "title": "wOS Lite: Aliases Ubuntu->wOS en Zsh 5.9 Sin (Parte 2)",
+    "yt_title": "wOS Lite: Aliases Ubuntu->wOS en Zsh 5.9 Sin Romper #!/bin/sh | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "top/htop hacia btm y ping hacia gping",
+        "commands": [
+          "btm --version",
+          "gping --version"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "En la parte uno vimos la base de wOS Lite: Aliases Ubuntu->wOS en Zsh 5.9 Sin . Hoy vamos directo a top/htop hacia btm y ping hacia gping."
+          },
+          {
+            "speaker": "B",
+            "text": "El monitoreo de recursos mantiene los mismos nombres: tanto top como htop ejecutan btm, un monitor en Rust de bajo consumo con gráficas de CPU, memoria y red. Y el comando ping se redirige a gping para trazar latencia en tiempo real desde la propia terminal SSH."
+          }
+        ]
+      },
+      {
+        "title": "Ctrl+R, Ctrl+T con fzf y files con broot",
+        "commands": [
+          "printf 'wos fetch\nwos hw scan\nwos-tui\nwos-pkg\n' | fzf --filter='wos'",
+          "broot --version"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "La navegación interactiva en Zsh 5.9 también viene preconfigurada: Ctrl+R lanza búsqueda difusa en el historial de comandos con fzf y Ctrl+T inserta rutas filtradas en el prompt. Si necesitas explorar árboles profundos de directorios, el alias files abre broot de forma inmediata. Todo el historial de Zsh y la búsqueda por rutas funcionan desde el primer segundo por SSH sin necesidad de instalar plugins manuales ni gestores de paquetes de terceros."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "03_Lite_wos_tui_y_Herramientas_Ep1.mp4",
+    "series": "Los 6 Crates Rust de wOS Lite: wos",
+    "episode": "Ep. 1/2",
+    "title": "Los 6 Crates Rust de wOS Lite: wos-init, wos (Parte 1)",
+    "yt_title": "Los 6 Crates Rust de wOS Lite: wos-init, wos-hw, wos-cli, wos-tui, | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Los 6 Crates Rust de wOS Lite: w (Parte 2)",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Stack Rust Puro con opt-level=z y lto=fat",
+        "commands": [
+          "wos fetch",
+          "ls -la /lib/ld-musl*"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "wOS Lite v0.1.0 no es un simple contenedor con BusyBox 1.37.0. Su arquitectura propia está implementada en seis crates Rust compilados estáticamente contra musl-gcc usando opt-level=z y lto=fat, logrando cero libc.so*, cero por ciento glibc y cero por ciento Python en una imagen FROM scratch de 268 MB en Docker."
+          }
+        ]
+      },
+      {
+        "title": "wos-init: PID 1 Sin systemd",
+        "commands": [
+          "ps -ef | head -n 10",
+          "cat /etc/os-release"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "El primer crate es wos-init y ocupa el PID 1 del sistema. Reemplaza por completo a systemd encargándose de montar /proc, /sys y /dev, inicializar interfaces de red y supervisar Dropbear 2024.86 en el puerto 2224 con DROPBEAR_SVR_PASSWORD_AUTH=0 para exigir autenticación exclusiva por llave pública. Al eliminar systemd y sus cientos de unidades, el arranque completo desde el kernel hasta el prompt de Dropbear ocurre en una fracción de segundo con consumo mínimo de RAM."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "03_Lite_wos_tui_y_Herramientas_Ep2.mp4",
+    "series": "Los 6 Crates Rust de wOS Lite: wos",
+    "episode": "Ep. 2/2",
+    "title": "Los 6 Crates Rust de wOS Lite: wos-init, wos (Parte 2)",
+    "yt_title": "Los 6 Crates Rust de wOS Lite: wos-init, wos-hw, wos-cli, wos-tui, | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "wos-pkg: Verificación Criptográfica SHA-256",
+        "commands": [
+          "wos-pkg --help | head -n 12",
+          "dust -d 2 /opt/wos"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "En la parte uno vimos la base de Los 6 Crates Rust de wOS Lite: wos-init, wos-. Hoy vamos directo a wos-pkg: Verificación Criptográfica SHA-256."
+          },
+          {
+            "speaker": "A",
+            "text": "El quinto crate es wos-pkg, el gestor de paquetes minimalista de wOS Lite. Cada paquete descargado se somete a verificación estricta de integridad mediante digest SHA-256 antes de descomprimir o escribir archivos en disco, evitando instalaciones corruptas o manipuladas en nodos remotos. Si el digest SHA-256 no coincide exactamente con el manifiesto esperado, wos-pkg aborta la operación antes de tocar el sistema de archivos raíz."
+          }
+        ]
+      },
+      {
+        "title": "wos-browser: Navegación Textual Ligera",
+        "commands": [
+          "wos-browser --help | head -n 10 || which wos-browser"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "El sexto crate es wos-browser, un navegador ligero orientado a terminal. Permite consultar documentación técnica, paneles HTTP locales o respuestas de servicios internos directamente por SSH sin necesidad de instalar Chromium, Electron ni servidores X11 dentro del sistema de 75.40 MB."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "04_Lite_Dialogo_Sysadmin_vs_Arquitecta_Ep1.mp4",
+    "series": "Arquitecto vs Seguridad: Por Qué F",
+    "episode": "Ep. 1/2",
+    "title": "Arquitecto vs Seguridad: Por Qué FROM scratc (Parte 1)",
+    "yt_title": "Arquitecto vs Seguridad: Por Qué FROM scratch + musl Vencen a 2 GB | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Arquitecto vs Seguridad: Por Qué (Parte 2)",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "268 MB Docker y ~92.40 MB ISO Frente a 2 GB",
+        "commands": [
+          "wos fetch",
+          "duf"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "William, revisé los artefactos de wisrovi/wos:v0.1.0-lite: 268 MB en Docker FROM scratch, 75.40 MB de rootfs.cpio.gz y ~92.40 MB en la ISO contando el kernel de ~17 MB. ¿Cómo mantienen capacidad de diagnóstico real frente a imágenes de dos gigabytes?"
+          },
+          {
+            "speaker": "A",
+            "text": "Eliminando capas heredadas. Compilamos todo en estático con musl-gcc y cero por ciento glibc, aplicando opt-level=z y lto=fat en Rust para empaquetar herramientas completas sin inflar el disco. Además la compilación estática garantiza que el mismo binario funcione idéntico en un contenedor Docker local o en una máquina virtual arrancada desde ISO."
+          }
+        ]
+      },
+      {
+        "title": "Auditoría de Cero libc.so* y Cero Python",
+        "commands": [
+          "find /lib /usr/lib -name 'libc.so*' 2>/dev/null || echo '0 libc.so*'",
+          "which python3 || echo '0% Python'"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Lo confirmé dentro del contenedor: cero archivos libc.so* y cero por ciento Python en el sistema base. Desde seguridad eso recorta de raíz el inventario de CVEs."
+          },
+          {
+            "speaker": "A",
+            "text": "Exacto. Sin Python, sin pip y sin glibc no hay cargadores dinámicos que secuestrar ni árboles de librerías compartidas que parchear cada semana."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "04_Lite_Dialogo_Sysadmin_vs_Arquitecta_Ep2.mp4",
+    "series": "Arquitecto vs Seguridad: Por Qué F",
+    "episode": "Ep. 2/2",
+    "title": "Arquitecto vs Seguridad: Por Qué FROM scratc (Parte 2)",
+    "yt_title": "Arquitecto vs Seguridad: Por Qué FROM scratch + musl Vencen a 2 GB | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "wos-hw Leyendo /sys, /proc y /dev",
+        "commands": [
+          "wos hw scan --json | jaq '.cpu, .memory'"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "En la parte uno vimos la base de Arquitecto vs Seguridad: Por Qué FROM scratch. Hoy vamos directo a wos-hw Leyendo /sys, /proc y /dev."
+          },
+          {
+            "speaker": "B",
+            "text": "Para auditoría de hardware en vivo, wos-hw lee directamente /sys, /proc y /dev y entrega JSON limpio que filtramos con jaq."
+          }
+        ]
+      },
+      {
+        "title": "wos-tui (ratatui 0.26.3) y Aliases Ubuntu",
+        "commands": [
+          "wos-tui --help | head -n 8",
+          "eza --version"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Quien administra Ubuntu mantiene sus hábitos intactos: ls, ll y tree llaman a eza; cat a bat; top y htop a btm; df a duf; du a dust; grep a rg; jq a jaq; y ping a gping."
+          },
+          {
+            "speaker": "A",
+            "text": "Sumado a Ctrl+R y Ctrl+T con fzf, files con broot, split con zellij y el alias panel que lanza wos-tui sobre ratatui 0.26.3 con cuatro pestañas. Cada alias vive únicamente en la sesión interactiva de Zsh, dejando intacto el binario de BusyBox 1.37.0 para cualquier automatización POSIX."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "05_Lite_Dialogo_De_Cero_a_Produccion_Ep1.mp4",
+    "series": "De Cero a Producción en wOS Lite: ",
+    "episode": "Ep. 1/2",
+    "title": "De Cero a Producción en wOS Lite: Docker, SS (Parte 1)",
+    "yt_title": "De Cero a Producción en wOS Lite: Docker, SSH :2224 y Crates Rust | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "De Cero a Producción en wOS Lite (Parte 2)",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Pull e Inicio con Docker Compose",
+        "commands": [
+          "wos fetch",
+          "uname -a"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Vamos a llevar wOS Lite v0.1.0 de cero a producción paso a paso. Primero descargamos la imagen FROM scratch de 268 MB con docker pull wisrovi/wos:v0.1.0-lite y levantamos el entorno con docker compose -f docker-compose.lite.yml up -d."
+          },
+          {
+            "speaker": "B",
+            "text": "Y si el despliegue va a hardware físico o máquina virtual, el mismo rootfs.cpio.gz de 75.40 MB más el kernel de ~17 MB conforma una ISO booteable de ~92.40 MB. Al arrancar desde cero sin capas previas, cada despliegue en laboratorio o nube parte exactamente del mismo estado verificado y reproducible."
+          }
+        ]
+      },
+      {
+        "title": "Acceso por SSH :2224 con Dropbear 2024.86",
+        "commands": [
+          "dropbear -V 2>&1 || true",
+          "ss -tulpn || netstat -tuln"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Nos conectamos con ssh -p 2224 root@localhost. Dropbear 2024.86 responde al instante y wos-cli despliega el resumen inicial de wos fetch."
+          },
+          {
+            "speaker": "B",
+            "text": "Verificamos que DROPBEAR_SVR_PASSWORD_AUTH=0 esté compilado en el demonio: cero contraseñas, acceso exclusivo por llave SSH y cero archivos libc.so* en todo el sistema. La ausencia de contraseñas desde compilación impide que un despliegue apresurado quede expuesto por credenciales débiles o configuraciones por defecto."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "05_Lite_Dialogo_De_Cero_a_Produccion_Ep2.mp4",
+    "series": "De Cero a Producción en wOS Lite: ",
+    "episode": "Ep. 2/2",
+    "title": "De Cero a Producción en wOS Lite: Docker, SS (Parte 2)",
+    "yt_title": "De Cero a Producción en wOS Lite: Docker, SSH :2224 y Crates Rust | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Disco y Búsqueda con duf, dust y rg",
+        "commands": [
+          "duf",
+          "dust -d 2 /opt/wos"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "En la parte uno vimos la base de De Cero a Producción en wOS Lite: Docker, SSH. Hoy vamos directo a Disco y Búsqueda con duf, dust y rg."
+          },
+          {
+            "speaker": "A",
+            "text": "Auditamos almacenamiento con df mapeado a duf y du mapeado a dust, y buscamos claves de configuración con grep mapeado a ripgrep."
+          }
+        ]
+      },
+      {
+        "title": "Monitoreo con btm, gping y wos-tui",
+        "commands": [
+          "btm --version",
+          "gping --version"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Para observabilidad continua tenemos top y htop apuntando a btm, ping apuntando a gping y split abriendo zellij."
+          },
+          {
+            "speaker": "B",
+            "text": "Y con el alias panel abrimos wos-tui, desarrollado con ratatui 0.26.3 en cuatro pestañas para supervisar hardware, procesos, red y paquetes desde SSH."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "06_Server_Lite_Mas_Python315_Ep1.mp4",
+    "series": "wOS Python 3.15: Paridad con Lite ",
+    "episode": "Ep. 1/2",
+    "title": "wOS Python 3.15: Paridad con Lite + CPython  (Parte 1)",
+    "yt_title": "wOS Python 3.15: Paridad con Lite + CPython 3.15.3 en 123.05 MB | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "wOS Python 3.15: Paridad con Lit (Parte 2)",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Huella Exacta: 386 MB Docker, 106.05 MB Rootfs, 123.05 MB ISO",
+        "commands": [
+          "wos fetch",
+          "uname -a"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Estamos conectados por SSH en el puerto 2223 a wisrovi/wos:v0.1.0-python3.15. Si analizamos el empaquetado binario, esta edición ocupa exactamente 106.05 MB en rootfs.cpio.gz, unos 123.05 MB en imagen ISO booteable y 386 MB en contenedor Docker. Frente a imágenes MLOps de cuatro u ocho gigabytes, aquí eliminamos por completo capas heredadas de Debian, Ubuntu, systemd o gestores gráficos innecesarios."
+          }
+        ]
+      },
+      {
+        "title": "Paridad Absoluta con wOS Lite: Zsh, wos-tui y Rust/Go CLI",
+        "commands": [
+          "zsh --version && echo $SHELL",
+          "rg --version && jaq --version"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "La regla de diseño en wOS Python 3.15 es mantener paridad total de terminal con wOS Lite. Comparten el mismo proceso init PID 1 escrito en Rust, Dropbear para SSH ligero, Zsh 5.9 compilado desde origen con tema Jonatan, wos-tui y toda la batería CLI en Rust y Go: ripgrep, jaq, eza, bat, fd, zoxide, dust, duf y wos-pkg."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "06_Server_Lite_Mas_Python315_Ep2.mp4",
+    "series": "wOS Python 3.15: Paridad con Lite ",
+    "episode": "Ep. 2/2",
+    "title": "wOS Python 3.15: Paridad con Lite + CPython  (Parte 2)",
+    "yt_title": "wOS Python 3.15: Paridad con Lite + CPython 3.15.3 en 123.05 MB | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Puente Nativo PyO3 en crates/wos-sys vía Maturin",
+        "commands": [
+          "python3 -c \"import wos_sys, json; print(wos_sys.__version__, json.dumps(wos_sys.get_readiness()))\""
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "En la parte uno vimos la base de wOS Python 3.15: Paridad con Lite + CPython 3. Hoy vamos directo a Puente Nativo PyO3 en crates/wos-sys vía Maturin."
+          },
+          {
+            "speaker": "M",
+            "text": "Para evitar que Python lance subprocesos externos o parsee texto de consola, compilamos el crate Rust crates/wos-sys mediante maturin y PyO3. Al importar wos_sys en Python 3.15.3 accedemos en memoria compartida a sysfs y procfs en microsegundos, obteniendo al instante las cuatro banderas de get_readiness(): mlops_gpu_ready, audio_dsp_ready, iot_serial_ready y network_ready."
+          }
+        ]
+      },
+      {
+        "title": "Detección de Silicio Real: GTX 1650 Ti, 24 Drivers y 7 ESP32",
+        "commands": [
+          "wos hw check",
+          "python3 -c \"import wos_sys; print('GPUs:', len(wos_sys.get_gpus()), 'Drivers:', len(wos_sys.get_active_drivers()), 'Serial:', len(wos_sys.get_serial_devices()), 'Audio:', len(wos_sys.get_audio_devices()), 'NICs:', len(wos_sys.get_network_interfaces()))\""
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Observa la telemetría real sobre este host: wos_sys.get_gpus() detecta la NVIDIA GeForce GTX 1650 Ti con 4096 MB de VRAM y CUDA listo junto a la controladora Intel. También reporta 24 drivers activos del kernel, 7 puertos serie para microcontroladores ESP32, 2 tarjetas de audio ALSA y 22 interfaces de red físicas y virtuales sin datos simulados."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "07_Server_PyO3_Hardware_y_MCP_Ep1.mp4",
+    "series": "Puente PyO3 (crates/wos-sys) y Ser",
+    "episode": "Ep. 1/2",
+    "title": "Puente PyO3 (crates/wos-sys) y Servidor JSON (Parte 1)",
+    "yt_title": "Puente PyO3 (crates/wos-sys) y Servidor JSON-RPC wos-mcp | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Puente PyO3 (crates/wos-sys) y S (Parte 2)",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Por Qué Eliminamos Subprocess y Regex sobre sysfs",
+        "commands": [
+          "wos fetch"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "En sistemas MLOps y plataformas IoT, depender de subprocesos como lspci, lsusb o ip addr y parsear su salida con expresiones regulares es lento y frágil ante cambios de formato. En wisrovi/wos:v0.1.0-python3.15 sobre SSH 2223 resolvemos esa brecha compilando crates/wos-sys con Rust, maturin y PyO3 directamente dentro de Python 3.15.3."
+          }
+        ]
+      },
+      {
+        "title": "Introspección del Módulo Nativo wos_sys",
+        "commands": [
+          "python3 -c \"import wos_sys; print(wos_sys.__version__); print([a for a in dir(wos_sys) if not a.startswith('_')])\""
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Al inspeccionar wos_sys observamos sus siete funciones nativas exportadas sin envoltorios intermedios: scan_hardware, get_gpus, get_active_drivers, get_readiness, get_audio_devices, get_serial_devices y get_network_interfaces. Todas leen estructuras reales de sysfs y procfs desde Rust en memoria compartida, con latencia de microsegundos y tipado seguro garantizado en compilación. Además, al correr sobre glibc con Python 3.15.3 y python315.zip, la importación inicial es instantánea."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "07_Server_PyO3_Hardware_y_MCP_Ep2.mp4",
+    "series": "Puente PyO3 (crates/wos-sys) y Ser",
+    "episode": "Ep. 2/2",
+    "title": "Puente PyO3 (crates/wos-sys) y Servidor JSON (Parte 2)",
+    "yt_title": "Puente PyO3 (crates/wos-sys) y Servidor JSON-RPC wos-mcp | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "7 Puertos ESP32, 2 Tarjetas ALSA y 22 NICs",
+        "commands": [
+          "python3 -c \"import wos_sys; print('serial:', len(wos_sys.get_serial_devices()), 'audio:', len(wos_sys.get_audio_devices()), 'net:', len(wos_sys.get_network_interfaces()))\""
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "En la parte uno vimos la base de Puente PyO3 (crates/wos-sys) y Servidor JSON-. Hoy vamos directo a 7 Puertos ESP32, 2 Tarjetas ALSA y 22 NICs."
+          },
+          {
+            "speaker": "F",
+            "text": "Las tres funciones especializadas completan la matriz de entrada y salida: get_serial_devices() localiza 7 puertos serie USB utilizados por placas ESP32, get_audio_devices() enumera 2 tarjetas ALSA para extracción de espectrogramas en ProcessAudio y get_network_interfaces() inventaría 22 interfaces de red físicas y virtuales para data-fabric."
+          }
+        ]
+      },
+      {
+        "title": "Puertas Booleanas Deterministas con get_readiness()",
+        "commands": [
+          "python3 -c \"import wos_sys, json; print(json.dumps(wos_sys.get_readiness(), indent=2))\""
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Toda esa telemetría converge en get_readiness(): cuatro booleanos deterministas —mlops_gpu_ready, audio_dsp_ready, iot_serial_ready y network_ready— acompañados del conteo y lista de drivers activos. Un pipeline de wpipe evalúa estas puertas en menos de un milisegundo antes de activar cualquiera de las 23 librerías PyPI de la Suite Wisrovi."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "08_Server_wprotect_IA_Segura_Ep1.mp4",
+    "series": "Arquitectura wisrovi/wprotect: Nui",
+    "episode": "Ep. 1/2",
+    "title": "Arquitectura wisrovi/wprotect: Nuitka .so, A (Parte 1)",
+    "yt_title": "Arquitectura wisrovi/wprotect: Nuitka .so, AES-256-GCM y memfd_cre | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Arquitectura wisrovi/wprotect: N (Parte 2)",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "El Riesgo Real de Desplegar Python y Pesos en Disco",
+        "commands": [
+          "wos fetch"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Desplegar microservicios de inteligencia artificial en nodos edge o infraestructura de terceros expone dos activos críticos: la lógica de negocio escrita en Python y los pesos entrenados del modelo. Dejar scripts .py en texto plano o archivos de pesos sin cifrar en el sistema de archivos permite copiar meses de ingeniería con una simple lectura de disco o un volcado de almacenamiento."
+          }
+        ]
+      },
+      {
+        "title": "Por Qué Nuitka --module (.so) Supera a --onefile",
+        "commands": [
+          "python3 --version && ls -lh /usr/local/lib/python315.zip"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Aquí es donde wisrovi/wprotect se integra de forma orgánica con wOS Python 3.15. Muchas soluciones empaquetan binarios --onefile que duplican todo el intérprete en cada servicio y se descomprimen en /tmp al arrancar. En contraste, wprotect compila con Nuitka --module generando librerías compartidas .so nativas libres de bytecode legible."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "08_Server_wprotect_IA_Segura_Ep2.mp4",
+    "series": "Arquitectura wisrovi/wprotect: Nui",
+    "episode": "Ep. 2/2",
+    "title": "Arquitectura wisrovi/wprotect: Nuitka .so, A (Parte 2)",
+    "yt_title": "Arquitectura wisrovi/wprotect: Nuitka .so, AES-256-GCM y memfd_cre | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Endurecimiento de Proceso: RLIMIT_CORE=0 y PR_SET_DUMPABLE",
+        "commands": [
+          "python3 -c \"import resource; print('RLIMIT_CORE:', resource.getrlimit(resource.RLIMIT_CORE))\""
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "En la parte uno vimos la base de Arquitectura wisrovi/wprotect: Nuitka .so, AE. Hoy vamos directo a Endurecimiento de Proceso: RLIMIT_CORE=0 y PR_SET_DUMPABLE."
+          },
+          {
+            "speaker": "M",
+            "text": "Para cerrar vectores de extracción en memoria caliente, el runtime endurece el proceso Linux desde el arranque: fija RLIMIT_CORE en cero impidiendo volcados core tras una señal e invoca prctl(PR_SET_DUMPABLE, 0), bloqueando la conexión de depuradores ptrace y el acceso a /proc/<pid>/mem por procesos no privilegiados."
+          }
+        ]
+      },
+      {
+        "title": "Verificación Criptográfica de Manifiestos con Ed25519",
+        "commands": [
+          "cat /opt/wos/profiles/neuralforge-mlops.toml"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Antes de cargar un módulo .so o abrir cualquier descriptor memfd, wprotect valida la firma asimétrica Ed25519 del manifiesto de despliegue junto con los hashes SHA-256 de cada artefacto declarado. Si la firma criptográfica no corresponde a la clave pública autorizada, la ejecución se aborta antes de descifrar un solo byte."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "09_Server_Dialogo_MLOps_y_Edge_Ep1.mp4",
+    "series": "Diálogo Técnico: 123.05 MB vs Imág",
+    "episode": "Ep. 1/2",
+    "title": "Diálogo Técnico: 123.05 MB vs Imágenes MLOps (Parte 1)",
+    "yt_title": "Diálogo Técnico: 123.05 MB vs Imágenes MLOps Gigantes en GPU y Edg | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Diálogo Técnico: 123.05 MB vs Im (Parte 2)",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Comparativa Real por SSH :2223",
+        "commands": [
+          "wos fetch"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Sofía, estamos conectados por SSH en el puerto 2223 a wisrovi/wos:v0.1.0-python3.15. Si comparas esta base con una imagen clásica de Ubuntu con CUDA y Python, ¿dónde notas el mayor cambio en clústeres GPU o nodos edge?"
+          },
+          {
+            "speaker": "F",
+            "text": "En la densidad y la superficie de ataque: 106.05 MB en rootfs.cpio.gz, 123.05 MB en ISO y 386 MB en Docker, sin systemd ni servicios heredados consumiendo memoria ni abriendo puertos innecesarios."
+          }
+        ]
+      },
+      {
+        "title": "CPython 3.15.3 Compilado desde Origen y python315.zip",
+        "commands": [
+          "python3 --version && ls -lh /usr/local/lib/python315.zip",
+          "pip --version && pytest --version"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Además es CPython 3.15.3 compilado desde python.org sobre glibc, con la biblioteca estándar compactada en /usr/local/lib/python315.zip de 2.7 MB, acompañado de pip y pytest listos para producción sin conflictos de paquetería."
+          },
+          {
+            "speaker": "M",
+            "text": "Y mantiene paridad exacta de terminal con wOS Lite: el mismo PID 1 en Rust, Zsh 5.9 con tema Jonatan, wos-tui y las mismas herramientas CLI en Rust y Go como ripgrep, jaq y eza."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "09_Server_Dialogo_MLOps_y_Edge_Ep2.mp4",
+    "series": "Diálogo Técnico: 123.05 MB vs Imág",
+    "episode": "Ep. 2/2",
+    "title": "Diálogo Técnico: 123.05 MB vs Imágenes MLOps (Parte 2)",
+    "yt_title": "Diálogo Técnico: 123.05 MB vs Imágenes MLOps Gigantes en GPU y Edg | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Orquestación con wpipe, wkafka, wredis y wyolo",
+        "commands": [
+          "cat /opt/wos/profiles/data-fabric.toml"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "En la parte uno vimos la base de Diálogo Técnico: 123.05 MB vs Imágenes MLOps . Hoy vamos directo a Orquestación con wpipe, wkafka, wredis y wyolo."
+          },
+          {
+            "speaker": "F",
+            "text": "Por ejemplo, data-fabric integra wkafka, wredis, wsqlite y wpostgresql sobre pipelines wpipe; neuralforge-mlops valida wyolo sobre GPU y process-audio explota las 2 tarjetas ALSA."
+          }
+        ]
+      },
+      {
+        "title": "Microservicios Protegidos con wisrovi/wprotect",
+        "commands": [
+          "python3 -c \"import resource; print('RLIMIT_CORE:', resource.getrlimit(resource.RLIMIT_CORE))\""
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Cuando desplegamos modelos en borde no confiable, wisrovi/wprotect compila con Nuitka --module a extensiones .so compartiendo el único Python 3.15.3 en lugar de inflar binarios --onefile."
+          },
+          {
+            "speaker": "F",
+            "text": "Luego cifra pesos con AES-256-GCM WENC\\x02, los carga solo en RAM vía os.memfd_create en /proc/self/fd, fija RLIMIT_CORE=0, prctl(PR_SET_DUMPABLE, 0) y verifica firmas Ed25519."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "10_Server_Dialogo_QA_y_Productividad_Ep1.mp4",
+    "series": "Diálogo QA en Vivo: verify_wos.sh,",
+    "episode": "Ep. 1/2",
+    "title": "Diálogo QA en Vivo: verify_wos.sh, wos-pkg,  (Parte 1)",
+    "yt_title": "Diálogo QA en Vivo: verify_wos.sh, wos-pkg, MCP y CLI Rust/Go | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Diálogo QA en Vivo: verify_wos.s (Parte 2)",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Auditoría QA en Directo por SSH :2223",
+        "commands": [
+          "wos fetch"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Mateo, estamos en la sesión SSH 2223 de wisrovi/wos:v0.1.0-python3.15 para ejecutar una auditoría QA completa antes de pasar este nodo a producción MLOps y Edge."
+          },
+          {
+            "speaker": "M",
+            "text": "Empecemos inspeccionando /opt/wos/scripts/verify_wos.sh, la versión de CPython 3.15.3 compilada desde python.org y el estado de memoria con free -m."
+          }
+        ]
+      },
+      {
+        "title": "Anatomía de /opt/wos/scripts/verify_wos.sh",
+        "commands": [
+          "cat /opt/wos/scripts/verify_wos.sh",
+          "free -m"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "El script sigue cuatro compuertas estrictas sin tolerar fallos: valida Python 3.15.3, ejecuta wos hw check y wos hw scan sobre crates/wos-sys compilado con maturin y PyO3, consulta wos status y dispara la suite completa de pytest."
+          },
+          {
+            "speaker": "F",
+            "text": "Ejecutémoslo ahora mismo para observar cada verificación contra el hardware real del servidor en directo."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "10_Server_Dialogo_QA_y_Productividad_Ep2.mp4",
+    "series": "Diálogo QA en Vivo: verify_wos.sh,",
+    "episode": "Ep. 2/2",
+    "title": "Diálogo QA en Vivo: verify_wos.sh, wos-pkg,  (Parte 2)",
+    "yt_title": "Diálogo QA en Vivo: verify_wos.sh, wos-pkg, MCP y CLI Rust/Go | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Auditoría de Almacenamiento con duf y dust",
+        "commands": [
+          "duf",
+          "dust -d 2 /opt/wos"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "En la parte uno vimos la base de Diálogo QA en Vivo: verify_wos.sh, wos-pkg, M. Hoy vamos directo a Auditoría de Almacenamiento con duf y dust."
+          },
+          {
+            "speaker": "F",
+            "text": "Para vigilar particiones y peso de artefactos en disco, duf y dust reemplazan a df y du con tablas limpias, colores semánticos y barras proporcionales al instante."
+          }
+        ]
+      },
+      {
+        "title": "Verificación de python315.zip y pip list",
+        "commands": [
+          "ls -lh /usr/local/lib/python315.zip && pip list"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Con ls -lh y pip list auditamos la stdlib compactada en python315.zip de 2.7 MB y los paquetes instalados sobre Python 3.15.3."
+          },
+          {
+            "speaker": "F",
+            "text": "Si desplegamos microservicios con wisrovi/wprotect, los módulos Nuitka --module .so comparten este mismo intérprete sin duplicar peso."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "11_Desktop_Universo_Binario_y_Start_Ep1.mp4",
+    "series": "wOS Desktop v0.1.0: Arquitectura R",
+    "episode": "Ep. 1/2",
+    "title": "wOS Desktop v0.1.0: Arquitectura Rust wos-de (Parte 1)",
+    "yt_title": "wOS Desktop v0.1.0: Arquitectura Rust wos-desktop, X-WOS-Token y T | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "wOS Desktop v0.1.0: Arquitectura (Parte 2)",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Arranque de wos-desktop en :8899 con docker pull",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Lo que estás viendo en el puerto 8899 es wOS Desktop v0.1.0-desktop corriendo tras ejecutar docker pull wisrovi/wos:v0.1.0-desktop. Detrás de esta interfaz no hay Electron ni un servidor Node pesado: corre wos-desktop, un servidor HTTP/1.1 multihilo escrito en Rust que embebe python/wos_runtime/static/index.html en tiempo de compilación en una ISO de 415.66 MB."
+          }
+        ]
+      },
+      {
+        "title": "Protección CSRF con X-WOS-Token por Arranque",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Antes de abrir ventanas, revisemos el modelo de seguridad de la sesión. En cada arranque, wos-desktop genera un token criptográfico X-WOS-Token único por boot. Todas las peticiones POST a /api/terminal, /api/calc, /api/notes, /api/file/save, /api/browse, /api/packages/* y /api/run exigen esa cabecera exacta, bloqueando ataques CSRF desde pestañas externas."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "11_Desktop_Universo_Binario_y_Start_Ep2.mp4",
+    "series": "wOS Desktop v0.1.0: Arquitectura R",
+    "episode": "Ep. 2/2",
+    "title": "wOS Desktop v0.1.0: Arquitectura Rust wos-de (Parte 2)",
+    "yt_title": "wOS Desktop v0.1.0: Arquitectura Rust wos-desktop, X-WOS-Token y T | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Telemetría en Tiempo Real con wos-hw",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "En la parte uno vimos la base de wOS Desktop v0.1.0: Arquitectura Rust wos-des. Hoy vamos directo a Telemetría en Tiempo Real con wos-hw."
+          },
+          {
+            "speaker": "M",
+            "text": "Pasamos a wos-hw, integrado junto a About wOS para mostrar telemetría real de hardware sin cifras simuladas. Observa cómo se actualizan en vivo la carga de CPU, la memoria RAM asignada y disponible, el uso de almacenamiento y el estado de las interfaces leyendo directamente las métricas del kernel Linux."
+          }
+        ]
+      },
+      {
+        "title": "Huella de Memoria en la ISO de 415.66 MB",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Al mirar wos-hw entiendes la ventaja de embeber python/wos_runtime/static/index.html dentro del binario Rust. No hay navegador headless ni servidor Xorg devorando memoria base. La imagen completa ocupa 415.66 MB en disco y deja prácticamente toda la RAM libre para tus cargas Python, contenedores o agentes."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "12_Desktop_Dolphin_y_Terminator_Ep1.mp4",
+    "series": "Ingeniería de Archivos y Shell: wO",
+    "episode": "Ep. 1/2",
+    "title": "Ingeniería de Archivos y Shell: wOS Navigato (Parte 1)",
+    "yt_title": "Ingeniería de Archivos y Shell: wOS Navigator (Dolphin) y wOS Term | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Ingeniería de Archivos y Shell:  (Parte 2)",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Arquitectura de wOS Navigator y wOS Terminal",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "En este episodio analizamos dos herramientas centrales de wisrovi/wos:v0.1.0-desktop en el puerto 8899: wOS Navigator, modelada sobre KDE Dolphin, y wOS Terminal, modelada sobre GNOME Terminator. Vamos a ver cómo combinan productividad de escritorio dentro de nuestra ISO de 415.66 MB con seguridad estricta en el servidor HTTP/1.1 multihilo wos-desktop escrito en Rust, que embebe python/wos_runtime/static/index.html en compilación."
+          }
+        ]
+      },
+      {
+        "title": "Canonicalización Estricta en /opt/wos, /etc/wos y /run/wos",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Abrimos wOS Navigator. Un detalle crítico de ingeniería en el servidor Rust wos-desktop es la canonicalización estricta de rutas: cada petición a /api/browse —protegida por el token criptográfico X-WOS-Token generado por arranque— resuelve enlaces simbólicos y secuencias punto-punto para confinar el explorador exclusivamente a /opt/wos, /etc/wos y /run/wos, impidiendo cualquier intento de path traversal fuera de ese perímetro autorizado."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "12_Desktop_Dolphin_y_Terminator_Ep2.mp4",
+    "series": "Ingeniería de Archivos y Shell: wO",
+    "episode": "Ep. 2/2",
+    "title": "Ingeniería de Archivos y Shell: wOS Navigato (Parte 2)",
+    "yt_title": "Ingeniería de Archivos y Shell: wOS Navigator (Dolphin) y wOS Term | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Lectura de Configuración en /etc/wos con cat",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "En la parte uno vimos la base de Ingeniería de Archivos y Shell: wOS Navigator. Hoy vamos directo a Lectura de Configuración en /etc/wos con cat."
+          },
+          {
+            "speaker": "F",
+            "text": "Ahora lanzamos cat /etc/os-release en el panel activo para confirmar la base del sistema y sus variables de entorno. Mientras tanto, en un panel dividido puedes vigilar /run/wos o editar parámetros en /etc/wos sin alternar ventanas."
+          }
+        ]
+      },
+      {
+        "title": "Auditoría de Almacenamiento con df -h",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Comprobamos los puntos de montaje con df -h. Al correr sobre una ISO de 415.66 MB, el sistema de archivos base mantiene una huella mínima y predecible frente a distribuciones pesadas, algo clave cuando despliegas contenedores con docker pull wisrovi/wos:v0.1.0-desktop o instancias baremetal generadas con baremetal/build_iso.sh y validadas con baremetal/test_qemu.sh."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "13_Desktop_Brave_Store_y_Productividad_Ep1.mp4",
+    "series": "wOS Browser (Brave), wOS Store (wo",
+    "episode": "Ep. 1/2",
+    "title": "wOS Browser (Brave), wOS Store (wos-pkg SHA- (Parte 1)",
+    "yt_title": "wOS Browser (Brave), wOS Store (wos-pkg SHA-256) y Productividad D | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "wOS Browser (Brave), wOS Store ( (Parte 2)",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Ecosistema de Navegación, Paquetes y Oficina en :8899",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "En este tercer episodio recorremos las aplicaciones orientadas a navegación, gestión de software y productividad dentro de wisrovi/wos:v0.1.0-desktop en el puerto 8899: wOS Browser, wOS Store con wos-pkg, wOS Calculator, wOS Notes y wOS Office, todas servidas por el servidor HTTP/1.1 multihilo wos-desktop en Rust con python/wos_runtime/static/index.html embebido en tiempo de compilación sobre una ISO de 415.66 MB."
+          }
+        ]
+      },
+      {
+        "title": "wOS Browser: Backend Rust wos-browser y Scheme Guard",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Abrimos wOS Browser, diseñada con la línea REA de Brave. Por debajo no usa un iframe inseguro sin control: opera el backend puro en Rust wos-browser a través de POST /api/browse con cabecera CSRF X-WOS-Token única por arranque. Implementa un scheme guard estricto que solo permite http:// y https://, bloqueando file://, javascript: y data: antes de procesar cualquier URL."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "13_Desktop_Brave_Store_y_Productividad_Ep2.mp4",
+    "series": "wOS Browser (Brave), wOS Store (wo",
+    "episode": "Ep. 2/2",
+    "title": "wOS Browser (Brave), wOS Store (wos-pkg SHA- (Parte 2)",
+    "yt_title": "wOS Browser (Brave), wOS Store (wos-pkg SHA-256) y Productividad D | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "wOS Notes (REA Notepad++) vía /api/notes",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "En la parte uno vimos la base de wOS Browser (Brave), wOS Store (wos-pkg SHA-2. Hoy vamos directo a wOS Notes (REA Notepad++) vía /api/notes."
+          },
+          {
+            "speaker": "M",
+            "text": "A su lado lanzamos wOS Notes, basada en Notepad++. Sirve para editar snippets, payloads JSON o listas técnicas con persistencia directa mediante POST /api/notes. Al compartir el mismo mecanismo de sesión que wOS Calculator y wOS Navigator, tus apuntes quedan respaldados sin levantar editores pesados."
+          }
+        ]
+      },
+      {
+        "title": "wOS Office (REA LibreOffice)",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Para documentación estructurada abrimos wOS Office, nuestra aplicación REA inspirada en LibreOffice, ampliable con libreoffice-full desde wOS Store cuando requieres la suite extendida. Permite redactar informes técnicos, tablas y documentos sin salir del entorno web en :8899, guardando artefactos en /opt/wos accesibles también por SSH en el puerto 2222."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "14_Desktop_Dialogo_Experiencia_Usuario_Ep1.mp4",
+    "series": "Diálogo Frontend vs Rust: 10 Apps ",
+    "episode": "Ep. 1/2",
+    "title": "Diálogo Frontend vs Rust: 10 Apps REA, CSRF  (Parte 1)",
+    "yt_title": "Diálogo Frontend vs Rust: 10 Apps REA, CSRF y SSH :2222 Sin Fricci | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Diálogo Frontend vs Rust: 10 App (Parte 2)",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Reto Técnico: De Usuario Básico a Sysadmin en :8899",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Como ingeniero frontend quiero poner a prueba si wOS Desktop v0.1.0-desktop en :8899 realmente sirve tanto a un usuario sin experiencia en Linux como a un sysadmin exigente, sin sacrificar seguridad."
+          },
+          {
+            "speaker": "F",
+            "text": "Aceptado. Como ingeniera de sistemas Rust te muestro cómo wos-desktop, el servidor HTTP/1.1 multihilo con index.html embebido en compilación, sostiene las diez apps REA y el acceso SSH :2222 bajo la misma base."
+          }
+        ]
+      },
+      {
+        "title": "Super-Key Launcher wOS Start para Primerizos",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Si alguien abre :8899 por primera vez, el punto de entrada es wOS Start con la tecla Super. Diez aplicaciones reconocibles al instante, sin exponer rutas de sistema ni comandos de entrada."
+          },
+          {
+            "speaker": "F",
+            "text": "Y debajo, desde el segundo cero, el backend ya emitió el X-WOS-Token único por arranque que protege cada petición POST posterior sin que el usuario tenga que configurar nada."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "14_Desktop_Dialogo_Experiencia_Usuario_Ep2.mp4",
+    "series": "Diálogo Frontend vs Rust: 10 Apps ",
+    "episode": "Ep. 2/2",
+    "title": "Diálogo Frontend vs Rust: 10 Apps REA, CSRF  (Parte 2)",
+    "yt_title": "Diálogo Frontend vs Rust: 10 Apps REA, CSRF y SSH :2222 Sin Fricci | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Productividad Real: Calculator, Notes y Office",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "En la parte uno vimos la base de Diálogo Frontend vs Rust: 10 Apps REA, CSRF y. Hoy vamos directo a Productividad Real: Calculator, Notes y Office."
+          },
+          {
+            "speaker": "M",
+            "text": "wOS Calculator estilo Windows 11, wOS Notes estilo Notepad++ y wOS Office estilo LibreOffice cubren el trabajo diario con endpoints dedicados como /api/calc y /api/notes."
+          }
+        ]
+      },
+      {
+        "title": "wOS Terminal: Split Panes y Zsh jonathan",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Ahora el sysadmin abre wOS Terminal, basada en GNOME Terminator: divide vertical con Ctrl+Shift+E, horizontal con Ctrl+Shift+O, hace zoom con Ctrl+Shift+X y ejecuta wos fetch en Zsh tema jonathan."
+          },
+          {
+            "speaker": "F",
+            "text": "Con aliases de Ubuntu listos y POST /api/terminal protegido por el mismo token por boot."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "15_Desktop_Dialogo_Futuro_Agentes_IA_Ep1.mp4",
+    "series": "Arquitectura 3-Tier (92.40 / 123.0",
+    "episode": "Ep. 1/2",
+    "title": "Arquitectura 3-Tier (92.40 / 123.05 / 415.66 (Parte 1)",
+    "yt_title": "Arquitectura 3-Tier (92.40 / 123.05 / 415.66 MB), 20 Skills y Bare | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Arquitectura 3-Tier (92.40 / 123 (Parte 2)",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Visión de Sistemas: Contenedor, APIs y Baremetal",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "Cerramos la serie analizando cómo wisrovi/wos:v0.1.0-desktop en el puerto 8899 encaja dentro de la arquitectura completa de tres niveles, sus 20 skills agénticas y la compilación baremetal."
+          },
+          {
+            "speaker": "M",
+            "text": "Exacto. Todo arranca con un simple docker pull wisrovi/wos:v0.1.0-desktop, pero comparte exactamente la misma base modular que puedes llevar hasta hardware físico e ISO arrancable."
+          }
+        ]
+      },
+      {
+        "title": "Escalera de 3 Niveles: Lite (92.40 MB) y Python 3.15 (123.05 MB)",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Veamos la escalera oficial de ediciones. La base es wOS Lite en apenas 92.40 MB ISO para nodos mínimos y servicios esenciales. Encima vive wOS Python 3.15 en 123.05 MB ISO, incorporando el runtime Python moderno para automatización y microservicios."
+          },
+          {
+            "speaker": "F",
+            "text": "Y en la cúspide está wOS Desktop con 415.66 MB ISO: suma el servidor Rust multihilo wos-desktop en :8899, index.html embebido en compilación, las diez aplicaciones REA y SSH en :2222."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "15_Desktop_Dialogo_Futuro_Agentes_IA_Ep2.mp4",
+    "series": "Arquitectura 3-Tier (92.40 / 123.0",
+    "episode": "Ep. 2/2",
+    "title": "Arquitectura 3-Tier (92.40 / 123.05 / 415.66 (Parte 2)",
+    "yt_title": "Arquitectura 3-Tier (92.40 / 123.05 / 415.66 MB), 20 Skills y Bare | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Portal https://wisrovi.dev y Suite wagents-toolkit",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "F",
+            "text": "En la parte uno vimos la base de Arquitectura 3-Tier (92.40 / 123.05 / 415.66 . Hoy vamos directo a Portal https://wisrovi.dev y Suite wagents-toolkit."
+          },
+          {
+            "speaker": "F",
+            "text": "Desde wOS Browser cargamos https://wisrovi.dev, donde se documenta la suite de 23 librerías PyPI y su integración con wOS."
+          }
+        ]
+      },
+      {
+        "title": "Compilación Baremetal: build_iso.sh y test_qemu.sh",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "M",
+            "text": "Hablemos del salto fuera del contenedor: el directorio baremetal/ incluye baremetal/build_iso.sh para empaquetar las ediciones en imágenes ISO arrancables y baremetal/test_qemu.sh para validar el arranque en QEMU."
+          },
+          {
+            "speaker": "F",
+            "text": "Probar la ISO en QEMU con test_qemu.sh antes de grabarla en hardware físico garantiza que el kernel, wos-desktop en :8899 y el servidor SSH :2222 levanten sin regresiones."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "16_Lite_Mesa_Redonda_92MB_vs_Gigantes_Ep1.mp4",
+    "series": "Mesa Redonda: 92.40 MB de wOS Lite",
+    "episode": "Ep. 1/2",
+    "title": "Mesa Redonda: 92.40 MB de wOS Lite vs Distro (Parte 1)",
+    "yt_title": "Mesa Redonda: 92.40 MB de wOS Lite vs Distros de 3 GB | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Mesa Redonda: 92.40 MB de wOS Li (Parte 2)",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "92.40 MB ISO y 268 MB Docker FROM scratch",
+        "commands": [
+          "wos fetch",
+          "duf"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "En nuestros pipelines de CI/CD seguimos descargando imágenes base de dos o tres gigabytes cuando wOS Lite v0.1.0 parte de FROM scratch con apenas 268 MB en Docker."
+          },
+          {
+            "speaker": "E",
+            "text": "Ya, Jorge, pero una imagen tan reducida suele quedarse en un shell mínimo sin herramientas de diagnóstico para incidentes reales."
+          }
+        ]
+      },
+      {
+        "title": "Cero libc.so*, Cero glibc y Cero Python",
+        "commands": [
+          "find /lib /usr/lib -name 'libc.so*' 2>/dev/null || echo '0 libc.so*'",
+          "which python3 || echo '0% Python'"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "La clave técnica está en compilar estáticamente con musl-gcc: tenemos cero libc.so*, cero por ciento glibc y cero por ciento Python en el sistema base."
+          },
+          {
+            "speaker": "E",
+            "text": "¿Ni siquiera un intérprete mínimo de Python para scripts de configuración?"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "16_Lite_Mesa_Redonda_92MB_vs_Gigantes_Ep2.mp4",
+    "series": "Mesa Redonda: 92.40 MB de wOS Lite",
+    "episode": "Ep. 2/2",
+    "title": "Mesa Redonda: 92.40 MB de wOS Lite vs Distro (Parte 2)",
+    "yt_title": "Mesa Redonda: 92.40 MB de wOS Lite vs Distros de 3 GB | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "wos-tui (ratatui 0.26.3) y Herramientas Modernas",
+        "commands": [
+          "wos-tui --help | head -n 8",
+          "btm --version"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "En la parte uno vimos la base de Mesa Redonda: 92.40 MB de wOS Lite vs Distros. Hoy vamos directo a wos-tui (ratatui 0.26.3) y Herramientas Modernas."
+          },
+          {
+            "speaker": "A",
+            "text": "Si tecleas panel abres wos-tui sobre ratatui 0.26.3 con cuatro pestañas; top y htop abren btm; ping abre gping; y split abre zellij."
+          }
+        ]
+      },
+      {
+        "title": "Dropbear 2024.86 en :2224 y wos-pkg SHA-256",
+        "commands": [
+          "dropbear -V 2>&1 || true",
+          "wos-pkg --help | head -n 8"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "El acceso SSH corre sobre Dropbear 2024.86 en el puerto 2224 con DROPBEAR_SVR_PASSWORD_AUTH=0: autenticación exclusiva por llave pública."
+          },
+          {
+            "speaker": "A",
+            "text": "Y si necesitas paquetes adicionales, wos-pkg exige verificación SHA-256 antes de instalar, completando los seis crates junto a wos-cli y wos-browser. La combinación de Dropbear key-only y verificación SHA-256 en wos-pkg cubre tanto el perímetro de acceso como la cadena de suministro."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "17_Lite_Panel_Ubuntu_Sin_Curva_Aprendizaje_Ep1.mp4",
+    "series": "Panel Técnico: De Ubuntu a wOS Lit",
+    "episode": "Ep. 1/2",
+    "title": "Panel Técnico: De Ubuntu a wOS Lite en Zsh 5 (Parte 1)",
+    "yt_title": "Panel Técnico: De Ubuntu a wOS Lite en Zsh 5.9 Sin Curva de Aprend | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Panel Técnico: De Ubuntu a wOS L (Parte 2)",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Misma Sintaxis Sobre Base FROM scratch",
+        "commands": [
+          "wos fetch",
+          "uname -a"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Como sysadmin acostumbrado a Ubuntu, mi mayor freno con sistemas minimalistas es perder velocidad recordando flags distintos en medio de una incidencia."
+          },
+          {
+            "speaker": "D",
+            "text": "En wOS Lite v0.1.0 entras con ssh -p 2224 root@localhost a Zsh 5.9 estático compilado con --disable-dynamic y ncursesw 6.5 y todo responde como esperas."
+          }
+        ]
+      },
+      {
+        "title": "eza, bat y rg en Lugar de ls, cat y grep",
+        "commands": [
+          "eza --tree --level=2 /opt/wos",
+          "bat --style=numbers /etc/os-release"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Escribes ls, ll o tree y Zsh ejecuta eza; escribes cat y ves bat con números de línea; escribes grep y corre ripgrep."
+          },
+          {
+            "speaker": "E",
+            "text": "Lo valioso es no tener que subir dotfiles propios cada vez que despliegas un nodo nuevo."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "17_Lite_Panel_Ubuntu_Sin_Curva_Aprendizaje_Ep2.mp4",
+    "series": "Panel Técnico: De Ubuntu a wOS Lit",
+    "episode": "Ep. 2/2",
+    "title": "Panel Técnico: De Ubuntu a wOS Lite en Zsh 5 (Parte 2)",
+    "yt_title": "Panel Técnico: De Ubuntu a wOS Lite en Zsh 5.9 Sin Curva de Aprend | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "wos-tui (ratatui 0.26.3) y zellij",
+        "commands": [
+          "wos-tui --help | head -n 8",
+          "zellij --version"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "En la parte uno vimos la base de Panel Técnico: De Ubuntu a wOS Lite en Zsh 5.. Hoy vamos directo a wos-tui (ratatui 0.26.3) y zellij."
+          },
+          {
+            "speaker": "D",
+            "text": "Con panel lanzas wos-tui sobre ratatui 0.26.3 en cuatro pestañas, y con split divides la terminal usando zellij."
+          }
+        ]
+      },
+      {
+        "title": "POSIX #!/bin/sh Aislado en BusyBox 1.37.0",
+        "commands": [
+          "ls -la /bin/sh",
+          "busybox | head -n 3"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "¿Y mis scripts heredados de Ubuntu con cabecera #!/bin/sh? ¿No fallan con los aliases?"
+          },
+          {
+            "speaker": "A",
+            "text": "En absoluto: #!/bin/sh ejecuta BusyBox 1.37.0 puro sin cargar aliases de Zsh, conservando la salida POSIX exacta de grep, cat y ls. Mantener BusyBox 1.37.0 limpio para #!/bin/sh asegura cero regresiones al migrar scripts de respaldo, monitoreo o arranque desde otras distros."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "18_Lite_Debate_Seguridad_Musl_Cero_Glibc_Ep1.mp4",
+    "series": "Debate de Seguridad: 0 libc.so*, D",
+    "episode": "Ep. 1/2",
+    "title": "Debate de Seguridad: 0 libc.so*, Dropbear Ke (Parte 1)",
+    "yt_title": "Debate de Seguridad: 0 libc.so*, Dropbear Key-Only y SHA-256 en wO | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Debate de Seguridad: 0 libc.so*, (Parte 2)",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Superficie de Ataque Mínima FROM scratch",
+        "commands": [
+          "wos fetch",
+          "find /lib /usr/lib -name 'libc.so*' 2>/dev/null || echo '0 libc.so* (0% glibc)'"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "En auditoría de seguridad importa lo que existe en disco. En wOS Lite FROM scratch contamos cero archivos libc.so* y cero por ciento glibc."
+          },
+          {
+            "speaker": "A",
+            "text": "Todo el espacio de usuario se compila contra musl-gcc en estático, dejando el rootfs.cpio.gz en 75.40 MB y la imagen Docker en 268 MB. Cada binario ausente en disco es una vulnerabilidad que jamás tendrás que parchear de urgencia en tu flota de servidores."
+          }
+        ]
+      },
+      {
+        "title": "Cero Python en el Sistema Base",
+        "commands": [
+          "which python3 || echo '0% Python'",
+          "ls -la /lib/ld-musl*"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Al eliminar Python —cero por ciento Python en el sistema base— desaparecen de golpe los riesgos de pip y módulos interpretados."
+          },
+          {
+            "speaker": "C",
+            "text": "Y en nuestros escaneos de contenedores en CI/CD eso reduce casi a cero las alertas de vulnerabilidades heredadas. En entornos regulados o de alta criticidad, eliminar intérpretes completos del sistema base simplifica enormemente las auditorías de cumplimiento."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "18_Lite_Debate_Seguridad_Musl_Cero_Glibc_Ep2.mp4",
+    "series": "Debate de Seguridad: 0 libc.so*, D",
+    "episode": "Ep. 2/2",
+    "title": "Debate de Seguridad: 0 libc.so*, Dropbear Ke (Parte 2)",
+    "yt_title": "Debate de Seguridad: 0 libc.so*, Dropbear Key-Only y SHA-256 en wO | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "wos-pkg con Verificación SHA-256",
+        "commands": [
+          "wos-pkg --help | head -n 10",
+          "dust -d 2 /opt/wos"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "En la parte uno vimos la base de Debate de Seguridad: 0 libc.so*, Dropbear Key. Hoy vamos directo a wos-pkg con Verificación SHA-256."
+          },
+          {
+            "speaker": "B",
+            "text": "Cuando hace falta instalar un complemento, wos-pkg verifica estrictamente el hash SHA-256 antes de descomprimir nada en disco."
+          }
+        ]
+      },
+      {
+        "title": "wos-hw Directo a /sys, /proc y /dev",
+        "commands": [
+          "wos hw scan --json | jaq '.cpu, .memory'"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Para telemetría segura, wos-hw lee /sys, /proc y /dev en Rust sin lanzar shells intermedios y jaq filtra la salida JSON."
+          },
+          {
+            "speaker": "B",
+            "text": "Eliminamos vectores clásicos de inyección de comandos en scripts de inventario. Exponer datos de /sys, /proc y /dev mediante wos-hw y filtrarlos con jaq reemplaza cadenas frágiles de awk y sed en scripts de auditoría. Exponer datos de /sys, /proc y /dev mediante wos-hw y filtrarlos con jaq reemplaza cadenas frágiles de awk y sed en scripts de auditoría."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "19_Lite_Reto_IoT_Edge_En_Vivo_SSH_Ep1.mp4",
+    "series": "Reto Edge en Vivo por SSH :2224: D",
+    "episode": "Ep. 1/2",
+    "title": "Reto Edge en Vivo por SSH :2224: Dominando w (Parte 1)",
+    "yt_title": "Reto Edge en Vivo por SSH :2224: Dominando wOS Lite en 92.40 MB | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Reto Edge en Vivo por SSH :2224: (Parte 2)",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Pull y Arranque del Nodo Edge",
+        "commands": [
+          "wos fetch",
+          "uname -a"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Arrancamos el reto en vivo: ejecutamos docker pull wisrovi/wos:v0.1.0-lite, levantamos docker compose -f docker-compose.lite.yml up -d y entramos por ssh -p 2224 root@localhost."
+          },
+          {
+            "speaker": "A",
+            "text": "Es una imagen FROM scratch de 268 MB en Docker, 75.40 MB de rootfs.cpio.gz y ~92.40 MB en ISO con el kernel de ~17 MB, perfecta para enlaces edge. En ubicaciones remotas con enlaces intermitentes, poder descargar 268 MB en Docker o ~92.40 MB en ISO marca la diferencia operativa. Al partir de FROM scratch, el contenedor arranca sin servicios superfluos y deja el puerto 2224 escuchando en cuanto termina el levantamiento."
+          }
+        ]
+      },
+      {
+        "title": "Handshake Key-Only con Dropbear 2024.86",
+        "commands": [
+          "dropbear -V 2>&1 || true",
+          "ip -br addr"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Dropbear 2024.86 en el puerto 2224 valida nuestra llave pública porque DROPBEAR_SVR_PASSWORD_AUTH=0 deshabilita contraseñas."
+          },
+          {
+            "speaker": "A",
+            "text": "Y al entrar, wos-cli ejecuta wos fetch mostrándonos estado de red y versión al instante. La respuesta inmediata de wos fetch tras el handshake SSH te da visibilidad completa del nodo antes de escribir el segundo comando."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "19_Lite_Reto_IoT_Edge_En_Vivo_SSH_Ep2.mp4",
+    "series": "Reto Edge en Vivo por SSH :2224: D",
+    "episode": "Ep. 2/2",
+    "title": "Reto Edge en Vivo por SSH :2224: Dominando w (Parte 2)",
+    "yt_title": "Reto Edge en Vivo por SSH :2224: Dominando wOS Lite en 92.40 MB | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Inspección de Archivos con eza, bat y rg",
+        "commands": [
+          "eza -la --icons /opt/wos",
+          "bat --style=numbers /etc/os-release"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "En la parte uno vimos la base de Reto Edge en Vivo por SSH :2224: Dominando wO. Hoy vamos directo a Inspección de Archivos con eza, bat y rg."
+          },
+          {
+            "speaker": "D",
+            "text": "Cuarto paso: ls, ll y tree llaman a eza; cat llama a bat; y grep llama a ripgrep."
+          }
+        ]
+      },
+      {
+        "title": "Búsqueda Interactiva con fzf y broot",
+        "commands": [
+          "printf 'wos fetch\nwos hw scan\nwos-tui\n' | fzf --filter='wos'",
+          "broot --version"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Quinto paso: Ctrl+R y Ctrl+T activan fzf para historial y archivos, y files abre broot para navegar carpetas."
+          },
+          {
+            "speaker": "E",
+            "text": "Velocidad de respuesta inmediata incluso en hardware modesto. Navegar configuraciones con broot y recuperar comandos anteriores con fzf reduce errores de tipeo cuando trabajas sobre consolas remotas con latencia. Navegar configuraciones con broot y recuperar comandos anteriores con fzf reduce errores de tipeo cuando trabajas sobre consolas remotas con latencia."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "20_Lite_Veredicto_Arquitectos_wOS_Lite_Ep1.mp4",
+    "series": "Veredicto Final: Cinco Especialist",
+    "episode": "Ep. 1/2",
+    "title": "Veredicto Final: Cinco Especialistas Evalúan (Parte 1)",
+    "yt_title": "Veredicto Final: Cinco Especialistas Evalúan wOS Lite v0.1.0 | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Veredicto Final: Cinco Especiali (Parte 2)",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Resumen de Huella Real",
+        "commands": [
+          "wos fetch",
+          "uname -a"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Cerramos la serie evaluando wOS Lite v0.1.0 con cifras verificadas: imagen Docker FROM scratch de 268 MB, rootfs.cpio.gz de 75.40 MB e ISO booteable de ~92.40 MB contando el kernel de ~17 MB."
+          },
+          {
+            "speaker": "C",
+            "text": "Para CI/CD y nodos edge, pasar de gigabytes a 268 MB en Docker reduce tiempos de pull y arranque de forma medible. Estos números confirman que no hace falta sacrificar herramientas modernas para lograr una huella mínima en disco y memoria. Tener un único rootfs.cpio.gz de 75.40 MB validado permite replicar exactamente el mismo entorno en contenedores locales, máquinas virtuales y hardware físico. Tener un único rootfs.cpio.gz de 75.40 MB validado permite replicar exactamente el mismo entorno en contenedores locales, máquinas virtuales y hardware físico."
+          }
+        ]
+      },
+      {
+        "title": "Evaluación de Seguridad y musl-gcc",
+        "commands": [
+          "find /lib /usr/lib -name 'libc.so*' 2>/dev/null || echo '0 libc.so*'",
+          "which python3 || echo '0% Python'"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Desde seguridad: cero libc.so*, cero por ciento glibc, cero por ciento Python y compilación estática con musl-gcc."
+          },
+          {
+            "speaker": "E",
+            "text": "Eso elimina de raíz conflictos de librerías dinámicas y vulnerabilidades de intérpretes ocultos. La ausencia total de glibc y Python convierte a wOS Lite en una base limpia para cargas sensibles y entornos aislados."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "20_Lite_Veredicto_Arquitectos_wOS_Lite_Ep2.mp4",
+    "series": "Veredicto Final: Cinco Especialist",
+    "episode": "Ep. 2/2",
+    "title": "Veredicto Final: Cinco Especialistas Evalúan (Parte 2)",
+    "yt_title": "Veredicto Final: Cinco Especialistas Evalúan wOS Lite v0.1.0 | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "lite",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "wos-tui (ratatui 0.26.3), wos-pkg y wos-browser",
+        "commands": [
+          "wos-tui --help | head -n 8",
+          "wos-pkg --help | head -n 8"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "En la parte uno vimos la base de Veredicto Final: Cinco Especialistas Evalúan . Hoy vamos directo a wos-tui (ratatui 0.26.3), wos-pkg y wos-browser."
+          },
+          {
+            "speaker": "D",
+            "text": "En operación diaria destacan wos-tui sobre ratatui 0.26.3 con cuatro pestañas, wos-pkg con verificación SHA-256 y wos-browser en terminal."
+          }
+        ]
+      },
+      {
+        "title": "Zsh 5.9 Estático + ncursesw 6.5",
+        "commands": [
+          "zsh --version",
+          "eza -la --icons /opt/wos"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "La consola interactiva corre en Zsh 5.9 compilado con --disable-dynamic junto a ncursesw 6.5 estática."
+          },
+          {
+            "speaker": "D",
+            "text": "Y traduce de forma transparente ls, ll y tree a eza, cat a bat, top y htop a btm, df a duf y du a dust. La compilación estática de Zsh 5.9 con --disable-dynamic y ncursesw 6.5 ofrece una terminal moderna sin dependencias dinámicas."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "21_Python_Mesa_Redonda_123MB_MLOps_Ep1.mp4",
+    "series": "Mesa Redonda: wOS Python 3.15 (123",
+    "episode": "Ep. 1/2",
+    "title": "Mesa Redonda: wOS Python 3.15 (123.05 MB ISO (Parte 1)",
+    "yt_title": "Mesa Redonda: wOS Python 3.15 (123.05 MB ISO / 386 MB Docker) para | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Mesa Redonda: wOS Python 3.15 (1 (Parte 2)",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Conectados a wisrovi/wos:v0.1.0-python3.15 por SSH :2223",
+        "commands": [
+          "wos fetch"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Estamos en vivo por SSH en el puerto 2223 sobre wisrovi/wos:v0.1.0-python3.15. Hoy auditamos por qué 123.05 MB de ISO y 386 MB de imagen Docker bastan para cargas MLOps reales sin sacrificar herramientas."
+          },
+          {
+            "speaker": "B",
+            "text": "Y con un rootfs.cpio.gz de apenas 106.05 MB, eliminando capas heredadas de Ubuntu y demonios de systemd que consumen memoria en reposo."
+          }
+        ]
+      },
+      {
+        "title": "Paridad CLI con wOS Lite: Zsh, wos-tui y Rust/Go",
+        "commands": [
+          "zsh --version && rg --version && jaq --version"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Lo más valioso para sysadmins es la paridad exacta con wOS Lite: mismo PID 1 en Rust, Dropbear SSH, Zsh 5.9 con tema Jonatan, wos-tui y binarios CLI compilados en Rust y Go."
+          },
+          {
+            "speaker": "D",
+            "text": "Tienes ripgrep, jaq, eza, bat, duf y dust listos desde el primer login sin instalar paquetes adicionales."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "21_Python_Mesa_Redonda_123MB_MLOps_Ep2.mp4",
+    "series": "Mesa Redonda: wOS Python 3.15 (123",
+    "episode": "Ep. 2/2",
+    "title": "Mesa Redonda: wOS Python 3.15 (123.05 MB ISO (Parte 2)",
+    "yt_title": "Mesa Redonda: wOS Python 3.15 (123.05 MB ISO / 386 MB Docker) para | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Por Qué wprotect Usa Nuitka .so en Lugar de --onefile",
+        "commands": [
+          "pip --version && pytest --version"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "En la parte uno vimos la base de Mesa Redonda: wOS Python 3.15 (123.05 MB ISO . Hoy vamos directo a Por Qué wprotect Usa Nuitka .so en Lugar de --onefile."
+          },
+          {
+            "speaker": "B",
+            "text": "Cuando desplegamos microservicios de IA propietarios, wisrovi/wprotect compila módulos con Nuitka --module a librerías .so que comparten el único Python 3.15.3 del sistema."
+          }
+        ]
+      },
+      {
+        "title": "Pesos AES-256-GCM en RAM vía os.memfd_create",
+        "commands": [
+          "python3 -c \"import resource; print('RLIMIT_CORE:', resource.getrlimit(resource.RLIMIT_CORE))\""
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Además, wprotect cifra pesos neuronales con AES-256-GCM bajo cabecera WENC\\x02 y los descifra únicamente en RAM usando os.memfd_create sobre /proc/self/fd."
+          },
+          {
+            "speaker": "B",
+            "text": "Junto con RLIMIT_CORE=0, prctl(PR_SET_DUMPABLE, 0) y verificación Ed25519 del manifiesto, ningún secreto toca el disco."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "22_Python_Panel_PyO3_Hardware_Real_Ep1.mp4",
+    "series": "Panel Técnico: crates/wos-sys (PyO",
+    "episode": "Ep. 1/2",
+    "title": "Panel Técnico: crates/wos-sys (PyO3 + Maturi (Parte 1)",
+    "yt_title": "Panel Técnico: crates/wos-sys (PyO3 + Maturin) Leyendo Silicio Rea | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Panel Técnico: crates/wos-sys (P (Parte 2)",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Por Qué Python No Debe Parsear Consola para Leer Hardware",
+        "commands": [
+          "wos fetch"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "En este panel técnico sobre SSH 2223 vamos a diseccionar crates/wos-sys, el puente Rust hacia Python 3.15.3 compilado con maturin y PyO3 sobre wisrovi/wos:v0.1.0-python3.15."
+          },
+          {
+            "speaker": "D",
+            "text": "El antipatrón habitual en MLOps es lanzar subprocesos con lspci, lsusb o ip addr y aplicar regex frágiles que fallan en producción ante cambios de formato."
+          }
+        ]
+      },
+      {
+        "title": "Las 7 Primitivas Exportadas por wos_sys",
+        "commands": [
+          "python3 -c \"import wos_sys; print(wos_sys.__version__, [x for x in dir(wos_sys) if not x.startswith('_')])\""
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Al listar el módulo vemos exactamente siete primitivas exportadas: scan_hardware, get_gpus, get_active_drivers, get_readiness, get_audio_devices, get_serial_devices y get_network_interfaces."
+          },
+          {
+            "speaker": "E",
+            "text": "Todas consultan sysfs y procfs directamente desde Rust con latencia de microsegundos y tipado seguro."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "22_Python_Panel_PyO3_Hardware_Real_Ep2.mp4",
+    "series": "Panel Técnico: crates/wos-sys (PyO",
+    "episode": "Ep. 2/2",
+    "title": "Panel Técnico: crates/wos-sys (PyO3 + Maturi (Parte 2)",
+    "yt_title": "Panel Técnico: crates/wos-sys (PyO3 + Maturin) Leyendo Silicio Rea | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Puertas Booleanas con wos_sys.get_readiness()",
+        "commands": [
+          "python3 -c \"import wos_sys, json; print(json.dumps(wos_sys.get_readiness(), indent=2))\""
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "En la parte uno vimos la base de Panel Técnico: crates/wos-sys (PyO3 + Maturin. Hoy vamos directo a Puertas Booleanas con wos_sys.get_readiness()."
+          },
+          {
+            "speaker": "B",
+            "text": "get_readiness() sintetiza toda esa matriz en cuatro puertas booleanas: mlops_gpu_ready, audio_dsp_ready, iot_serial_ready y network_ready."
+          }
+        ]
+      },
+      {
+        "title": "Escaneo Completo con wos_sys.scan_hardware()",
+        "commands": [
+          "python3 -c \"import wos_sys, json; print(json.dumps(list(wos_sys.scan_hardware().keys()), indent=2))\""
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Y si necesitas la foto completa del nodo en un solo diccionario tipado de Python, scan_hardware() unifica todos los subsistemas para exportación JSON o auditoría automatizada."
+          },
+          {
+            "speaker": "C",
+            "text": "Es exactamente el mismo backend nativo en Rust que alimenta tanto a la CLI wos hw scan como al servidor JSON-RPC wos-mcp por entrada y salida estándar."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "23_Python_Debate_wprotect_IA_En_RAM_Ep1.mp4",
+    "series": "Debate DevSecOps: wisrovi/wprotect",
+    "episode": "Ep. 1/2",
+    "title": "Debate DevSecOps: wisrovi/wprotect, Nuitka . (Parte 1)",
+    "yt_title": "Debate DevSecOps: wisrovi/wprotect, Nuitka .so, AES-256-GCM y memf | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Debate DevSecOps: wisrovi/wprote (Parte 2)",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "La Superficie de Ataque en Microservicios Python de IA",
+        "commands": [
+          "wos fetch"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Hoy debatimos por SSH 2223 cómo proteger código Python y pesos neuronales en producción usando wisrovi/wprotect sobre wisrovi/wos:v0.1.0-python3.15."
+          },
+          {
+            "speaker": "E",
+            "text": "Subir archivos .py y pesos en claro a un servidor edge o nube compartida deja expuesta toda la propiedad intelectual al primer acceso de lectura."
+          }
+        ]
+      },
+      {
+        "title": "Nuitka --module (.so) vs Binarios Monolíticos --onefile",
+        "commands": [
+          "python3 --version && ls -lh /usr/local/lib/python315.zip"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Muchos equipos recurren a --onefile y terminan con binarios gigantes que duplican CPython en cada servicio y se descomprimen lento en /tmp."
+          },
+          {
+            "speaker": "A",
+            "text": "wprotect compila con Nuitka --module generando extensiones nativas .so que comparten el único intérprete Python 3.15.3 compilado desde python.org y su python315.zip de 2.7 MB."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "23_Python_Debate_wprotect_IA_En_RAM_Ep2.mp4",
+    "series": "Debate DevSecOps: wisrovi/wprotect",
+    "episode": "Ep. 2/2",
+    "title": "Debate DevSecOps: wisrovi/wprotect, Nuitka . (Parte 2)",
+    "yt_title": "Debate DevSecOps: wisrovi/wprotect, Nuitka .so, AES-256-GCM y memf | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Verificación Previa de GPU con wos_sys.get_gpus()",
+        "commands": [
+          "python3 -c \"import wos_sys; print(wos_sys.get_gpus()[1]); print('drivers:', len(wos_sys.get_active_drivers()))\""
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "En la parte uno vimos la base de Debate DevSecOps: wisrovi/wprotect, Nuitka .s. Hoy vamos directo a Verificación Previa de GPU con wos_sys.get_gpus()."
+          },
+          {
+            "speaker": "C",
+            "text": "En neuralforge-mlops, antes de descifrar pesos en RAM, el puente PyO3 crates/wos-sys confirma la GTX 1650 Ti de 4096 MB con cuda_ready en true y los 24 drivers activos."
+          }
+        ]
+      },
+      {
+        "title": "Integración con la Suite Wisrovi de 23 Paquetes",
+        "commands": [
+          "wos projects"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Este esquema protege pipelines construidos con las 23 librerías PyPI de la Suite Wisrovi: wpipe, wkafka, wredis, wsqlite, wpostgresql, wyolo y ProcessAudio en tiempo real."
+          },
+          {
+            "speaker": "E",
+            "text": "Todo sobre cinco perfiles declarativos en /opt/wos/profiles y con la misma ergonomía Zsh, wos-tui y CLI Rust/Go de wOS Lite."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "24_Python_Reto_MCP_Agentes_Autonomos_Ep1.mp4",
+    "series": "El Reto wos-mcp: JSON-RPC Stdio, P",
+    "episode": "Ep. 1/2",
+    "title": "El Reto wos-mcp: JSON-RPC Stdio, Perfiles TO (Parte 1)",
+    "yt_title": "El Reto wos-mcp: JSON-RPC Stdio, Perfiles TOML y 23 Paquetes PyPI | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "El Reto wos-mcp: JSON-RPC Stdio, (Parte 2)",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "El Reto: Operar un Servidor Linux sin Dar Bash a un LLM",
+        "commands": [
+          "wos fetch"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "El reto técnico de hoy por SSH 2223: permitir que un agente autónomo inspeccione hardware, runtime y perfiles en wOS Python 3.15 sin darle acceso libre a bash."
+          },
+          {
+            "speaker": "B",
+            "text": "Darle shell arbitrario a un LLM en producción es abrir la puerta a alucinaciones destructivas o inyección de comandos."
+          }
+        ]
+      },
+      {
+        "title": "Handshake JSON-RPC 2.0 con initialize",
+        "commands": [
+          "printf '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\"}\\n' | python3 -m wos_runtime.mcp_server | jaq ."
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Al enviar initialize por stdio a python3 -m wos_runtime.mcp_server, el servidor negocia la versión del protocolo y declara capacidades en milisegundos."
+          },
+          {
+            "speaker": "E",
+            "text": "Y canalizamos la salida por jaq —compilado en Rust con paridad wOS Lite— para validar cada campo JSON al instante."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "24_Python_Reto_MCP_Agentes_Autonomos_Ep2.mp4",
+    "series": "El Reto wos-mcp: JSON-RPC Stdio, P",
+    "episode": "Ep. 2/2",
+    "title": "El Reto wos-mcp: JSON-RPC Stdio, Perfiles TO (Parte 2)",
+    "yt_title": "El Reto wos-mcp: JSON-RPC Stdio, Perfiles TOML y 23 Paquetes PyPI | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Defensa Contra Path Traversal (Error -32602)",
+        "commands": [
+          "printf '{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"tools/call\",\"params\":{\"name\":\"wos_check_project\",\"arguments\":{\"profile\":\"../../etc/passwd\"}}}\\n' | python3 -m wos_runtime.mcp_server | jaq ."
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "En la parte uno vimos la base de El Reto wos-mcp: JSON-RPC Stdio, Perfiles TOM. Hoy vamos directo a Defensa Contra Path Traversal (Error -32602)."
+          },
+          {
+            "speaker": "E",
+            "text": "Probemos un intento de path traversal pasando ../../etc/passwd como nombre de perfil."
+          }
+        ]
+      },
+      {
+        "title": "Sinergia con Suite Wisrovi y wprotect",
+        "commands": [
+          "wos projects"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Esta misma arquitectura encaja con la constelación FastMCP de la Suite Wisrovi: wpipe, wkafka, wredis, wsqlite, wpostgresql, wyolo y ProcessAudio."
+          },
+          {
+            "speaker": "A",
+            "text": "Y si el agente dispara microservicios blindados con wisrovi/wprotect, corren como módulos Nuitka --module .so compartiendo Python 3.15.3 con pesos AES-256-GCM en os.memfd_create."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "25_Python_Veredicto_Produccion_Python315_Ep1.mp4",
+    "series": "Veredicto Técnico Final: wisrovi/w",
+    "episode": "Ep. 1/2",
+    "title": "Veredicto Técnico Final: wisrovi/wos:v0.1.0- (Parte 1)",
+    "yt_title": "Veredicto Técnico Final: wisrovi/wos:v0.1.0-python3.15 en Producci | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Veredicto Técnico Final: wisrovi (Parte 2)",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Veredicto Final sobre SSH :2223",
+        "commands": [
+          "wos fetch"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Cerramos la serie evaluando si wisrovi/wos:v0.1.0-python3.15 cumple los requisitos reales de producción en MLOps, Edge IoT y DevSecOps."
+          },
+          {
+            "speaker": "B",
+            "text": "Revisemos exclusivamente hechos medibles por SSH 2223, sin adjetivos vacíos ni promesas."
+          }
+        ]
+      },
+      {
+        "title": "Huella Verificada y Paridad con wOS Lite",
+        "commands": [
+          "duf",
+          "free -m"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "En almacenamiento y memoria cumple con margen técnico: 106.05 MB de rootfs.cpio.gz, 123.05 MB de ISO booteable y 386 MB en contenedor Docker listo para clústeres."
+          },
+          {
+            "speaker": "D",
+            "text": "Mantiene paridad exacta con wOS Lite en PID 1 Rust, Zsh 5.9, wos-tui y herramientas Rust/Go como ripgrep, jaq, eza, duf, dust y wos-pkg."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "25_Python_Veredicto_Produccion_Python315_Ep2.mp4",
+    "series": "Veredicto Técnico Final: wisrovi/w",
+    "episode": "Ep. 2/2",
+    "title": "Veredicto Técnico Final: wisrovi/wos:v0.1.0- (Parte 2)",
+    "yt_title": "Veredicto Técnico Final: wisrovi/wos:v0.1.0-python3.15 en Producci | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "python",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Cifrado AES-256-GCM en RAM y Endurecimiento Linux",
+        "commands": [
+          "python3 -c \"import resource; print('RLIMIT_CORE:', resource.getrlimit(resource.RLIMIT_CORE))\""
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "En la parte uno vimos la base de Veredicto Técnico Final: wisrovi/wos:v0.1.0-p. Hoy vamos directo a Cifrado AES-256-GCM en RAM y Endurecimiento Linux."
+          },
+          {
+            "speaker": "E",
+            "text": "Los modelos viajan cifrados con AES-256-GCM bajo cabecera binaria WENC\\x02 y se descifran únicamente en RAM volátil vía os.memfd_create sobre /proc/self/fd."
+          }
+        ]
+      },
+      {
+        "title": "Operación Agéntica Auditada con wos-mcp",
+        "commands": [
+          "printf '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}\\n' | python3 -m wos_runtime.mcp_server | jaq ."
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Para agentes LLM, wos-mcp provee JSON-RPC stdio tipado con wos_system_status, wos_scan_hardware y wos_check_project más bloqueo estricto de path traversal."
+          },
+          {
+            "speaker": "D",
+            "text": "Cada consulta al nodo queda acotada a contratos formales sin exponer bash."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "26_Desktop_Mesa_Redonda_415MB_Sin_Bloat_Ep1.mp4",
+    "series": "Mesa Redonda: Ingeniería de wos-de",
+    "episode": "Ep. 1/2",
+    "title": "Mesa Redonda: Ingeniería de wos-desktop y 10 (Parte 1)",
+    "yt_title": "Mesa Redonda: Ingeniería de wos-desktop y 10 Apps REA en 415.66 MB | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Mesa Redonda: Ingeniería de wos- (Parte 2)",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Gancho: 415.66 MB ISO Sin Electron ni Xorg Pesado",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "¿Cómo metes un escritorio completo de diez apps REA en una ISO de 415.66 MB sin bloat?"
+          },
+          {
+            "speaker": "B",
+            "text": "Con docker pull wisrovi/wos:v0.1.0-desktop arrancas wos-desktop, servidor HTTP/1.1 multihilo en Rust escuchando en :8899."
+          }
+        ]
+      },
+      {
+        "title": "Seguridad CSRF: X-WOS-Token por Arranque",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Al servir un escritorio por HTTP/1.1 en :8899, ¿cómo proteges los endpoints de mutación?"
+          },
+          {
+            "speaker": "B",
+            "text": "En cada boot wos-desktop genera un X-WOS-Token criptográfico único exigido en todos los POST."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "26_Desktop_Mesa_Redonda_415MB_Sin_Bloat_Ep2.mp4",
+    "series": "Mesa Redonda: Ingeniería de wos-de",
+    "episode": "Ep. 2/2",
+    "title": "Mesa Redonda: Ingeniería de wos-desktop y 10 (Parte 2)",
+    "yt_title": "Mesa Redonda: Ingeniería de wos-desktop y 10 Apps REA en 415.66 MB | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Verificación CLI con wos fetch en Zsh",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "En la parte uno vimos la base de Mesa Redonda: Ingeniería de wos-desktop y 10 . Hoy vamos directo a Verificación CLI con wos fetch en Zsh."
+          },
+          {
+            "speaker": "A",
+            "text": "Saltamos a wOS Terminal y lanzamos wos fetch. ¿Cómo procesa el shell las órdenes?"
+          }
+        ]
+      },
+      {
+        "title": "wOS Navigator y Canonicalización Estricta",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Abrimos wOS Navigator, modelada sobre KDE Dolphin. ¿Cómo evita accesos indebidos al filesystem?"
+          },
+          {
+            "speaker": "D",
+            "text": "El backend aplica canonicalización estricta de rutas confinando Navigator a /opt/wos, /etc/wos y /run/wos."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "27_Desktop_Panel_Dolphin_Terminator_Brave_Ep1.mp4",
+    "series": "Panel Pro: Dolphin, Terminator y B",
+    "episode": "Ep. 1/2",
+    "title": "Panel Pro: Dolphin, Terminator y Brave bajo  (Parte 1)",
+    "yt_title": "Panel Pro: Dolphin, Terminator y Brave bajo Rust wos-desktop | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Panel Pro: Dolphin, Terminator y (Parte 2)",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Gancho: Tres Apps Clave de Ingeniería en :8899",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Hoy diseccionamos las tres apps más exigidas por ingenieros en wisrovi/wos:v0.1.0-desktop en el puerto 8899: wOS Navigator, wOS Terminal y wOS Browser, dentro de una ISO de 415.66 MB lista con docker pull."
+          },
+          {
+            "speaker": "D",
+            "text": "Modeladas con ingeniería REA sobre KDE Dolphin, GNOME Terminator y Brave, servidas por wos-desktop, el servidor HTTP/1.1 multihilo en Rust en :8899."
+          }
+        ]
+      },
+      {
+        "title": "wOS Navigator: Canonicalización y Perímetro",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Empezamos por wOS Navigator. ¿Qué hace exactamente el backend cuando navegas directorios?"
+          },
+          {
+            "speaker": "C",
+            "text": "Cada llamada a /api/browse canonicaliza la ruta y confina el acceso exclusivamente a /opt/wos, /etc/wos y /run/wos, validando la cabecera CSRF X-WOS-Token."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "27_Desktop_Panel_Dolphin_Terminator_Brave_Ep2.mp4",
+    "series": "Panel Pro: Dolphin, Terminator y B",
+    "episode": "Ep. 2/2",
+    "title": "Panel Pro: Dolphin, Terminator y Brave bajo  (Parte 2)",
+    "yt_title": "Panel Pro: Dolphin, Terminator y Brave bajo Rust wos-desktop | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Inspección de Sistema con uname -a",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "En la parte uno vimos la base de Panel Pro: Dolphin, Terminator y Brave bajo R. Hoy vamos directo a Inspección de Sistema con uname -a."
+          },
+          {
+            "speaker": "A",
+            "text": "Tiramos uname -a para verificar el kernel dentro de esta ISO de 415.66 MB, parte de la escalera Lite 92.40 MB y Python 3.15 123.05 MB."
+          }
+        ]
+      },
+      {
+        "title": "wOS Browser: Motor Rust wos-browser y Scheme Guard",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Abrimos wOS Browser apuntando a https://wisrovi.dev. ¿Cómo funciona su arquitectura?"
+          },
+          {
+            "speaker": "C",
+            "text": "Usa el backend puro en Rust wos-browser mediante POST /api/browse, siguiendo la línea REA de Brave."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "28_Desktop_Debate_UX_Nino_a_Experto_Ep1.mp4",
+    "series": "Debate UX: Las 10 Apps REA y Segur",
+    "episode": "Ep. 1/2",
+    "title": "Debate UX: Las 10 Apps REA y Seguridad Trans (Parte 1)",
+    "yt_title": "Debate UX: Las 10 Apps REA y Seguridad Transparente de Principiant | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Debate UX: Las 10 Apps REA y Seg (Parte 2)",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Gancho: Curva Progresiva en 415.66 MB",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "¿Puede una misma interfaz en :8899 servir a un principiante y a un ingeniero Rust?"
+          },
+          {
+            "speaker": "C",
+            "text": "Sí, gracias a las diez apps REA embebidas en python/wos_runtime/static/index.html dentro del binario Rust wos-desktop."
+          }
+        ]
+      },
+      {
+        "title": "Entrada Simple: wOS Start con Tecla Super",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Usuario inicial: pulsa la tecla Super y abre wOS Start para acceder al catálogo completo."
+          },
+          {
+            "speaker": "C",
+            "text": "Ve nombres claros: Browser, Store, Calculator, Notes, Office, Navigator, Terminal, Quick Settings y About wOS."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "28_Desktop_Debate_UX_Nino_a_Experto_Ep2.mp4",
+    "series": "Debate UX: Las 10 Apps REA y Segur",
+    "episode": "Ep. 2/2",
+    "title": "Debate UX: Las 10 Apps REA y Seguridad Trans (Parte 2)",
+    "yt_title": "Debate UX: Las 10 Apps REA y Seguridad Transparente de Principiant | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "wOS Office con Opción libreoffice-full",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "En la parte uno vimos la base de Debate UX: Las 10 Apps REA y Seguridad Transp. Hoy vamos directo a wOS Office con Opción libreoffice-full."
+          },
+          {
+            "speaker": "A",
+            "text": "Tercer perfil: redacción en wOS Office estilo LibreOffice."
+          }
+        ]
+      },
+      {
+        "title": "Usuario Avanzado: Navigator y Browser",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Nivel avanzado: wOS Navigator y wOS Browser."
+          },
+          {
+            "speaker": "D",
+            "text": "Navigator da Split View, draggable=true, editor inline y Open Terminal Here."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "29_Desktop_Reto_Productividad_Store_Office_Ep1.mp4",
+    "series": "Reto Productividad: Office, wos-pk",
+    "episode": "Ep. 1/2",
+    "title": "Reto Productividad: Office, wos-pkg SHA-256  (Parte 1)",
+    "yt_title": "Reto Productividad: Office, wos-pkg SHA-256 y Endpoints Rust en Vi | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Reto Productividad: Office, wos- (Parte 2)",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Gancho: Despliegue de Oficina en :8899",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Reto en vivo: levantar un flujo completo de oficina sobre wisrovi/wos:v0.1.0-desktop en :8899 tras ejecutar docker pull."
+          },
+          {
+            "speaker": "C",
+            "text": "Arrancamos con 415.66 MB ISO y las diez apps REA ya embebidas en python/wos_runtime/static/index.html dentro del binario Rust wos-desktop."
+          }
+        ]
+      },
+      {
+        "title": "Lanzamiento desde wOS Start",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Tecla Super para abrir wOS Start. Todas las utilidades productivas a la vista."
+          },
+          {
+            "speaker": "B",
+            "text": "Como index.html va embebido en compilación dentro del binario Rust, no hay esperas de carga."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "29_Desktop_Reto_Productividad_Store_Office_Ep2.mp4",
+    "series": "Reto Productividad: Office, wos-pk",
+    "episode": "Ep. 2/2",
+    "title": "Reto Productividad: Office, wos-pkg SHA-256  (Parte 2)",
+    "yt_title": "Reto Productividad: Office, wos-pkg SHA-256 y Endpoints Rust en Vi | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Catálogo wos-pkg en wOS Store",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "En la parte uno vimos la base de Reto Productividad: Office, wos-pkg SHA-256 y. Hoy vamos directo a Catálogo wos-pkg en wOS Store."
+          },
+          {
+            "speaker": "C",
+            "text": "Entramos en wOS Store, diseñada sobre Ubuntu App Center, para ampliar herramientas vía wos-pkg y POST /api/packages/*."
+          }
+        ]
+      },
+      {
+        "title": "Instalación Bajo Demanda: wpokemon-kids",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Disparamos la instalación de wpokemon-kids desde wOS Store en un clic."
+          },
+          {
+            "speaker": "E",
+            "text": "Demuestra que tanto apps educativas como wagents-toolkit o brave-full siguen el mismo flujo seguro."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "30_Desktop_Gran_Final_Ecosistema_wOS_Ep1.mp4",
+    "series": "Gran Final: Ecosistema 3-Tier, 10 ",
+    "episode": "Ep. 1/2",
+    "title": "Gran Final: Ecosistema 3-Tier, 10 Apps REA,  (Parte 1)",
+    "yt_title": "Gran Final: Ecosistema 3-Tier, 10 Apps REA, 20 Skills y Baremetal  | Parte 1/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Gran Final: Ecosistema 3-Tier, 1 (Parte 2)",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Gancho: De Lite 92.40 MB a Desktop 415.66 MB",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Gran final: repasamos el ecosistema completo alrededor de wisrovi/wos:v0.1.0-desktop en :8899."
+          },
+          {
+            "speaker": "B",
+            "text": "Tres niveles modulares: Lite en 92.40 MB ISO, Python 3.15 en 123.05 MB ISO y Desktop en 415.66 MB ISO."
+          }
+        ]
+      },
+      {
+        "title": "Super-Key Launcher wOS Start y Quick Settings",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Base de navegación diaria: wOS Start con tecla Super y Quick Settings."
+          },
+          {
+            "speaker": "C",
+            "text": "Desde Start abres las diez apps REA embebidas sin latencia de red."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "30_Desktop_Gran_Final_Ecosistema_wOS_Ep2.mp4",
+    "series": "Gran Final: Ecosistema 3-Tier, 10 ",
+    "episode": "Ep. 2/2",
+    "title": "Gran Final: Ecosistema 3-Tier, 10 Apps REA,  (Parte 2)",
+    "yt_title": "Gran Final: Ecosistema 3-Tier, 10 Apps REA, 20 Skills y Baremetal  | Parte 2/2 #Shorts",
+    "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+    "doi": "https://wos.wisrovi.dev",
+    "next_ep": "Siguiente serie en wos.wisrovi.dev",
+    "tags": [
+      "wOS",
+      "desktop",
+      "Rust",
+      "Linux",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "wOS Browser: wos-browser y Guard http/https",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "En la parte uno vimos la base de Gran Final: Ecosistema 3-Tier, 10 Apps REA, 2. Hoy vamos directo a wOS Browser: wos-browser y Guard http/https."
+          },
+          {
+            "speaker": "A",
+            "text": "wOS Browser renderiza https://wisrovi.dev con diseño REA de Brave."
+          }
+        ]
+      },
+      {
+        "title": "wOS Store: wos-pkg y SHA-256",
+        "commands": [
+          "wos status"
+        ],
+        "outputs": [
+          "wOS v0.1.0 verified live output"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "En wOS Store instalamos bajo demanda vía wos-pkg y /api/packages/*."
+          },
+          {
+            "speaker": "C",
+            "text": "Catálogo con wpokemon-kids, wagents-toolkit, brave-full y libreoffice-full."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "99_Lo_Que_Viene_Despues_wOS_v0_2.mp4",
+    "series": "Roadmap wOS v0.2",
+    "episode": "Final / Teaser",
+    "title": "Lo que viene después: wOS v0.2 y Más Allá",
+    "yt_title": "Lo que viene después en wOS v0.2: Bare-Metal Live, Netlink <5ms y MCP Socket #Shorts",
+    "docker_run": "git clone https://github.com/wisrovi/wOS.git",
+    "doi": "https://orcid.org/0009-0005-0710-1861",
+    "next_ep": "Suscríbete para ver el lanzamiento de wOS v0.2",
+    "tags": [
+      "wOS",
+      "Roadmap",
+      "Rust",
+      "AI",
+      "BareMetal",
+      "Shorts"
+    ],
+    "scenes": [
+      {
+        "title": "Hoja de Ruta Técnica wOS v0.2",
+        "commands": [
+          "cat ROADMAP_v0_2.txt",
+          "echo '53 Papers + 34+ Packages -> wisrovi.dev'"
+        ],
+        "outputs": [
+          "1. Bare-Metal ISO UEFI/QEMU + Wayland nativo",
+          "2. Netlink nl80211 (<5ms) + MCP Unix Socket + wprotect Nuitka"
+        ],
+        "chart": {
+          "title": "Ecosistema Actual Verificado",
+          "labels": [
+            "Papers IEEE wOS",
+            "Total DOIs ORCID",
+            "Ediciones OCI",
+            "Skills Agénticas"
+          ],
+          "values": [
+            14,
+            53,
+            3,
+            21
+          ],
+          "unit": ""
+        },
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Ya cerramos catorce papers IEEE y cincuenta y tres DOIs en Zenodo y ORCID. Pero esto apenas empieza: en wOS cero punto dos llegamos a ISO bare-metal UEFI con Wayland nativo."
+          },
+          {
+            "speaker": "B",
+            "text": "Sustituiremos nmcli por sockets Netlink directos bajo cinco milisegundos, añadiremos bus MCP por Unix socket y compilación Nuitka integrada con wprotect."
+          },
+          {
+            "speaker": "A",
+            "text": "Suscríbete al canal y guarda wos punto wisrovi punto dev para probar cada lanzamiento en diez segundos."
+          }
+        ]
+      }
+    ]
+  }
+]

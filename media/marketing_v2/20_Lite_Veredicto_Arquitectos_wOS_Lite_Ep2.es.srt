@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:13,736
+En la parte uno vimos la base de Veredicto Final: Cinco Especialistas Evalúan . Hoy vamos directo a wos-tui (ratatui 0.26.3), wos-pkg y wos-browser.
+
+2
+00:00:14,086 --> 00:00:25,222
+En operación diaria destacan wos-tui sobre ratatui 0.26.3 con cuatro pestañas, wos-pkg con verificación SHA-256 y wos-browser en terminal.
+
+3
+00:00:25,572 --> 00:00:33,228
+La consola interactiva corre en Zsh 5.9 compilado con --disable-dynamic junto a ncursesw 6.5 estática.
+
+4
+00:00:33,578 --> 00:00:51,074
+Y traduce de forma transparente ls, ll y tree a eza, cat a bat, top y htop a btm, df a duf y du a dust. La compilación estática de Zsh 5.9 con --disable-dynamic y ncursesw 6.5 ofrece una terminal moderna sin dependencias dinámicas.

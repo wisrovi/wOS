@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:13,376
+En la parte uno vimos la base de Diálogo QA en Vivo: verify_wos.sh, wos-pkg, M. Hoy vamos directo a Auditoría de Almacenamiento con duf y dust.
+
+2
+00:00:13,726 --> 00:00:23,590
+Para vigilar particiones y peso de artefactos en disco, duf y dust reemplazan a df y du con tablas limpias, colores semánticos y barras proporcionales al instante.
+
+3
+00:00:23,940 --> 00:00:33,372
+Con ls -lh y pip list auditamos la stdlib compactada en python315.zip de 2.7 MB y los paquetes instalados sobre Python 3.15.3.
+
+4
+00:00:33,722 --> 00:00:43,178
+Si desplegamos microservicios con wisrovi/wprotect, los módulos Nuitka --module .so comparten este mismo intérprete sin duplicar peso.

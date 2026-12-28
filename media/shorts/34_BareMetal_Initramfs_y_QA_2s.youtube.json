@@ -1,0 +1,25 @@
+{
+  "title": "De Docker a Initramfs Bare-Metal (70.99 MB) + QA completo en 1.8 s #Shorts",
+  "series": "Bare-Metal & QA",
+  "episode": "Ep. 1/1",
+  "duration_s": 28.25,
+  "resolution": "1080x1920",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "Bare-Metal Initramfs y QA en 2 Segundos"
+    }
+  ],
+  "docker_run": "docker run --rm wisrovi/wos:v0.1.0-python3.15 /opt/wos/scripts/verify_wos.sh",
+  "doi": "https://doi.org/10.5281/zenodo.25715421",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm wisrovi/wos:v0.1.0-python3.15 /opt/wos/scripts/verify_wos.sh\n\nPaper IEEE & DOI Zenodo: https://doi.org/10.5281/zenodo.25715421\nSiguiente episodio: 35: Calculadora Rust 125x más rápida que Python",
+  "tags": [
+    "BareMetal",
+    "Initramfs",
+    "Pytest",
+    "Cargo",
+    "wOS",
+    "Shorts"
+  ]
+}

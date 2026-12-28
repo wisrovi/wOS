@@ -1,0 +1,28 @@
+{
+  "title": "Puente PyO3 (crates/wos-sys) y Servidor JSON-RPC wos-mcp | Parte 1/2 #Shorts",
+  "series": "Puente PyO3 (crates/wos-sys) y Ser",
+  "episode": "Ep. 1/2",
+  "duration_s": 74.16,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "Puente PyO3 (crates/wos-sys) y Servidor JSON (Parte 1)"
+    },
+    {
+      "time": "00:30",
+      "title": "Introspección del Módulo Nativo wos_sys"
+    }
+  ],
+  "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+  "doi": "https://wos.wisrovi.dev",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -it wisrovi/wos:v0.1.0-python3.15\n\nPaper IEEE & DOI Zenodo: https://wos.wisrovi.dev\nSiguiente episodio: Puente PyO3 (crates/wos-sys) y S (Parte 2)",
+  "tags": [
+    "wOS",
+    "python",
+    "Rust",
+    "Linux",
+    "Shorts"
+  ]
+}

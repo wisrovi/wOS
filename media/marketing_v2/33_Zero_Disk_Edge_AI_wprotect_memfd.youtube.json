@@ -1,0 +1,25 @@
+{
+  "title": "Cargar modelos IA en RAM sin tocar disco: memfd_create gana a /tmp en p99 #Shorts",
+  "series": "Seguridad Edge AI",
+  "episode": "Ep. 1/1",
+  "duration_s": 36.4,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "Zero-Disk Edge AI: AES-256-GCM en memfd"
+    }
+  ],
+  "docker_run": "docker run --rm wisrovi/wos:v0.1.0-python3.15 python3 -c 'import os; print(hasattr(os,\"memfd_create\"))'",
+  "doi": "https://doi.org/10.5281/zenodo.25716646",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm wisrovi/wos:v0.1.0-python3.15 python3 -c 'import os; print(hasattr(os,\"memfd_create\"))'\n\nPaper IEEE & DOI Zenodo: https://doi.org/10.5281/zenodo.25716646\nSiguiente episodio: 34: Bare-Metal initramfs y QA en 2 segundos",
+  "tags": [
+    "EdgeAI",
+    "Security",
+    "AES256",
+    "Linux",
+    "memfd",
+    "Shorts"
+  ]
+}

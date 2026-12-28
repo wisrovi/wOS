@@ -1,0 +1,11 @@
+1
+00:00:02,000 --> 00:00:14,360
+En la parte uno vimos la base de wOS Lite: Aliases Ubuntu->wOS en Zsh 5.9 Sin . Hoy vamos directo a top/htop hacia btm y ping hacia gping.
+
+2
+00:00:14,710 --> 00:00:31,294
+El monitoreo de recursos mantiene los mismos nombres: tanto top como htop ejecutan btm, un monitor en Rust de bajo consumo con gráficas de CPU, memoria y red. Y el comando ping se redirige a gping para trazar latencia en tiempo real desde la propia terminal SSH.
+
+3
+00:00:31,644 --> 00:01:01,284
+La navegación interactiva en Zsh 5.9 también viene preconfigurada: Ctrl+R lanza búsqueda difusa en el historial de comandos con fzf y Ctrl+T inserta rutas filtradas en el prompt. Si necesitas explorar árboles profundos de directorios, el alias files abre broot de forma inmediata. Todo el historial de Zsh y la búsqueda por rutas funcionan desde el primer segundo por SSH sin necesidad de instalar plugins manuales ni gestores de paquetes de terceros.

@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:10,544
+Gran final: repasamos el ecosistema completo alrededor de wisrovi/wos:v0.1.0-desktop en :8899.
+
+2
+00:00:10,684 --> 00:00:22,996
+Tres niveles modulares: Lite en 92.40 MB ISO, Python 3.15 en 123.05 MB ISO y Desktop en 415.66 MB ISO.
+
+3
+00:00:23,346 --> 00:00:28,314
+Base de navegación diaria: wOS Start con tecla Super y Quick Settings.
+
+4
+00:00:28,454 --> 00:00:32,630
+Desde Start abres las diez apps REA embebidas sin latencia de red.

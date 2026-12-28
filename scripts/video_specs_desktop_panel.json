@@ -1,0 +1,1187 @@
+[
+  {
+    "filename": "26_Desktop_Mesa_Redonda_415MB_Sin_Bloat.mp4",
+    "edition": "desktop",
+    "url": "http://localhost:8899/",
+    "title": "Mesa Redonda: ¿Un Escritorio Completo en 415.66 MB Sin Bloat?",
+    "is_dialogue": true,
+    "scenes": [
+      {
+        "title": "Gancho: 415.66 MB Frente a Gigabytes de Bloat",
+        "actions": ["desktop"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "¿Un escritorio completo en 415.66 megabytes? Suena imposible cuando otros devoran gigas."
+          },
+          {
+            "speaker": "B",
+            "text": "Míralo vivo en :8899. Cero bloatware, arranque instantáneo y memoria libre."
+          },
+          {
+            "speaker": "D",
+            "text": "Tienes web gráfica y SSH en el 2222 sin sacrificar nada."
+          },
+          {
+            "speaker": "E",
+            "text": "v0.1.0-desktop entrega diez apps REA listas sin procesos parásitos."
+          }
+        ]
+      },
+      {
+        "title": "Universo Binario y Limpieza Visual",
+        "actions": ["desktop"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Fijaos en el Universo Binario. ¿Cómo cabe esta fluidez en tan poco espacio?"
+          },
+          {
+            "speaker": "B",
+            "text": "Eliminamos capas redundantes. Cada megabyte de la ISO cumple una función exacta."
+          },
+          {
+            "speaker": "E",
+            "text": "Cero instaladores basura en segundo plano. La interfaz respira al instante."
+          },
+          {
+            "speaker": "D",
+            "text": "En máquinas modestas vuela. Abres ventanas sin un solo microtirón."
+          }
+        ]
+      },
+      {
+        "title": "Menú wOS Start al Instante",
+        "actions": ["start"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Pulso wOS Start y todo aparece ordenado. ¿Dónde está la trampa?"
+          },
+          {
+            "speaker": "B",
+            "text": "No hay trampa, hay arquitectura modular. Solo cargamos lo que usas."
+          },
+          {
+            "speaker": "D",
+            "text": "Lanzas terminal, archivos, navegador o tienda en un clic."
+          },
+          {
+            "speaker": "E",
+            "text": "Las diez apps REA viven integradas con consumo mínimo."
+          }
+        ]
+      },
+      {
+        "title": "Quick Settings Sin Paneles Pesados",
+        "actions": ["quicksettings"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Vamos a Quick Settings abajo a la derecha. ¿Wi-Fi, Bluetooth y energía sin abrir diez menús?"
+          },
+          {
+            "speaker": "B",
+            "text": "Todo en un panel ligero que responde al milisegundo. Sin servicios gigantes consumiendo RAM en reposo."
+          },
+          {
+            "speaker": "E",
+            "text": "Es la filosofía minimalista aplicada al control diario: ajustas red o audio y sigues produciendo."
+          },
+          {
+            "speaker": "D",
+            "text": "Y si prefieres automatizarlo por consola, el sistema subyacente sigue siendo cien por cien accesible."
+          }
+        ]
+      },
+      {
+        "title": "Identidad Real en About wOS",
+        "actions": ["open:about"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Abro About wOS para comprobar la ficha técnica. Ahí está: v0.1.0-desktop oficial, nada de maquetas."
+          },
+          {
+            "speaker": "B",
+            "text": "Exacto, ves la versión exacta y la arquitectura sin adornos. Transparencia total para cualquier administrador."
+          },
+          {
+            "speaker": "D",
+            "text": "Me encanta poder auditar en dos segundos qué compilación corre en el nodo antes de desplegar."
+          },
+          {
+            "speaker": "E",
+            "text": "Es un estándar profesional empaquetado en una ISO de 415.66 MB lista para cualquier hardware."
+          }
+        ]
+      },
+      {
+        "title": "Verificación CLI con wos fetch",
+        "actions": ["open:term", "term:wos fetch"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Pasemos a la terminal y tiremos un wos fetch. ¿Aguanta el escrutinio técnico en vivo?"
+          },
+          {
+            "speaker": "B",
+            "text": "Mira esos números en pantalla: memoria contenida, procesos mínimos y respuesta inmediata del shell."
+          },
+          {
+            "speaker": "D",
+            "text": "Y recuerda que puedes entrar igual por SSH en el puerto 2222 cuando estés en remoto."
+          },
+          {
+            "speaker": "E",
+            "text": "Gráfico en :8899 y consola en :2222 compartiendo exactamente el mismo núcleo ligero."
+          }
+        ]
+      },
+      {
+        "title": "Explorador de Archivos Sin Grasa",
+        "actions": ["open:files"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Abro wOS Navigator para ver archivos. ¿Tan ligero significa tener un explorador básico?"
+          },
+          {
+            "speaker": "D",
+            "text": "Para nada, tiene vista dividida estilo Dolphin, rutas claras y drag and drop fluido."
+          },
+          {
+            "speaker": "B",
+            "text": "Es la prueba de que eficiencia no es escasez. Tienes potencia real sin cargar librerías mastodónticas."
+          },
+          {
+            "speaker": "E",
+            "text": "Organizas proyectos enteros en segundos sin que el ventilador del equipo empiece a rugir."
+          }
+        ]
+      },
+      {
+        "title": "Navegador Web Ligero en Acción",
+        "actions": ["open:browser", "browse:https://wisrovi.dev"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Cargamos wisrovi.dev en wOS Browser. ¿Qué tal rinde la navegación cuando todo pesa 415 megas?"
+          },
+          {
+            "speaker": "D",
+            "text": "Carga limpia y directa, sin extensiones basura ni rastreadores frenando la pestaña."
+          },
+          {
+            "speaker": "B",
+            "text": "Como el sistema base apenas ocupa memoria, el navegador tiene vía libre para rendir al máximo."
+          },
+          {
+            "speaker": "E",
+            "text": "Y mantienes la estética del Universo Binario incluso mientras consultas documentación técnica en línea."
+          }
+        ]
+      },
+      {
+        "title": "Herramientas Diarias: Notas y Calculadora",
+        "actions": ["open:notes", "open:calc"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Abrimos Notes y Calculator a la vez. ¿Sigue sin despeinarse el escritorio?"
+          },
+          {
+            "speaker": "B",
+            "text": "Ni se entera. Cambiar entre ventanas es instantáneo porque no hay animaciones pesadas bloqueando el hilo."
+          },
+          {
+            "speaker": "D",
+            "text": "Anotas un snippet, calculas un rango de red y vuelves a la terminal sin perder ritmo."
+          },
+          {
+            "speaker": "E",
+            "text": "Utilidades precisas que arrancan en frío sin esperar diez segundos a que cargue un framework gigante."
+          }
+        ]
+      },
+      {
+        "title": "Veredicto Final de la Mesa",
+        "actions": ["desktop", "open:about"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Cerramos la mesa redonda: ¿queda demostrado que 415.66 MB bastan y sobran sin bloat?"
+          },
+          {
+            "speaker": "B",
+            "text": "Totalmente. Menos ruido, más velocidad y control absoluto sobre cada recurso de tu máquina."
+          },
+          {
+            "speaker": "D",
+            "text": "Para trabajar en :8899 o automatizar por :2222, no vuelves a echar de menos escritorios pesados."
+          },
+          {
+            "speaker": "E",
+            "text": "Prueba wOS Desktop v0.1.0-desktop hoy mismo y siente lo que es un sistema operativo sin lastre."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "27_Desktop_Panel_Dolphin_Terminator_Brave.mp4",
+    "edition": "desktop",
+    "url": "http://localhost:8899/",
+    "title": "Panel Pro: El Trío Imbatible Dolphin, Terminator y Brave en wOS",
+    "is_dialogue": true,
+    "scenes": [
+      {
+        "title": "Gancho: Tres Clásicos Que Definen Tu Flujo",
+        "actions": ["desktop"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Si te quitan el explorador, la terminal dividida y el navegador rápido, ¿puedes trabajar en serio?"
+          },
+          {
+            "speaker": "D",
+            "text": "Imposible. Por eso wOS Desktop v0.1.0-desktop junta inspiración Dolphin, Terminator y Brave en el puerto 8899."
+          },
+          {
+            "speaker": "C",
+            "text": "Y lo mejor es que no parecen tres parches distintos; todo comparte la estética del Universo Binario."
+          }
+        ]
+      },
+      {
+        "title": "wOS Navigator: La Herencia de KDE Dolphin",
+        "actions": ["open:files"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Arrancamos con wOS Navigator. ¿Qué lo hace tan cómodo frente a un gestor genérico?"
+          },
+          {
+            "speaker": "C",
+            "text": "La claridad visual de su barra lateral y las rutas breadcrumb. Nunca te pierdes entre carpetas."
+          },
+          {
+            "speaker": "D",
+            "text": "Y cuando activas el Split View con doble panel, mover artefactos entre directorios cuesta la mitad."
+          }
+        ]
+      },
+      {
+        "title": "Split View y Drag and Drop en Directo",
+        "actions": ["open:files"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "¿De verdad sustituye abrir dos ventanas separadas y andar ajustándolas a mano?"
+          },
+          {
+            "speaker": "D",
+            "text": "Totalmente. Origen a la izquierda, destino a la derecha, arrastras y listo en un segundo."
+          },
+          {
+            "speaker": "C",
+            "text": "Para alguien menos técnico también es súper intuitivo porque ve ambos lados al mismo tiempo."
+          }
+        ]
+      },
+      {
+        "title": "Salto a wOS Terminal Estilo Terminator",
+        "actions": ["open:term"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Pasamos al plato fuerte de los ingenieros: wOS Terminal. ¿Por qué tanta obsesión con Terminator?"
+          },
+          {
+            "speaker": "D",
+            "text": "Porque una sola consola se queda corta al depurar. Aquí divides paneles vertical y horizontalmente al vuelo."
+          },
+          {
+            "speaker": "C",
+            "text": "Además, la tipografía y el contraste cian sobre fondo oscuro evitan la fatiga tras horas leyendo logs."
+          }
+        ]
+      },
+      {
+        "title": "Comandos Reales en Consola Viva",
+        "actions": ["open:term", "term:ls -la"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Ejecutamos ls -la en vivo. ¿Qué diferencias notas frente a emuladores web lentos?"
+          },
+          {
+            "speaker": "D",
+            "text": "La respuesta es inmediata y puedes seguir la sesión por SSH en el 2222 sin fricciones."
+          },
+          {
+            "speaker": "C",
+            "text": "Me gusta que cualquiera pueda copiar rutas desde Navigator y pegarlas aquí sin pelearse con la interfaz."
+          }
+        ]
+      },
+      {
+        "title": "Inspección Rápida del Sistema",
+        "actions": ["open:term", "term:uname -a"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Tiramos un uname -a para verificar el entorno. Todo corriendo dentro de esa ISO de 415.66 MB."
+          },
+          {
+            "speaker": "D",
+            "text": "En un panel vigilas procesos, en otro editas configuración y en el tercero lanzas pruebas."
+          },
+          {
+            "speaker": "C",
+            "text": "Es poder de centro de mando sin sacrificar la limpieza visual del escritorio."
+          }
+        ]
+      },
+      {
+        "title": "wOS Browser con Alma de Brave",
+        "actions": ["open:browser", "browse:https://wisrovi.dev"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Ahora abrimos wOS Browser apuntando a wisrovi.dev. ¿Qué aporta esta experiencia inspirada en Brave?"
+          },
+          {
+            "speaker": "C",
+            "text": "Privacidad y foco. Entras a consultar documentación o servicios sin distracciones ni rastreadores invasivos."
+          },
+          {
+            "speaker": "D",
+            "text": "Como desarrollador agradezco probar mis apps web locales y externas en la misma pantalla del sistema."
+          }
+        ]
+      },
+      {
+        "title": "Sinergia Navegador, Archivos y Terminal",
+        "actions": ["open:browser", "open:files", "open:term"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Tenemos las tres herramientas abiertas a la vez. ¿Cómo conviven en el flujo diario?"
+          },
+          {
+            "speaker": "D",
+            "text": "Investigación en Browser, organización en Navigator y ejecución en Terminal. Es el triángulo perfecto."
+          },
+          {
+            "speaker": "C",
+            "text": "Y saltar entre ellas desde la barra inferior es tan fluido que no rompe tu concentración."
+          }
+        ]
+      },
+      {
+        "title": "Complemento Rápido con Notes",
+        "actions": ["open:notes"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Si aparece un hallazgo importante, abrimos Notes en paralelo y lo dejamos guardado al vuelo."
+          },
+          {
+            "speaker": "C",
+            "text": "Pequeños detalles como este hacen que el trío principal brille todavía más en el día a día."
+          },
+          {
+            "speaker": "D",
+            "text": "Cero cambios de contexto innecesarios; todo vive dentro de tu sesión en :8899."
+          }
+        ]
+      },
+      {
+        "title": "Conclusión del Panel Pro",
+        "actions": ["desktop", "start"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Dolphin, Terminator y Brave reinterpretados en 415.66 MB. ¿Cuál es vuestro veredicto final?"
+          },
+          {
+            "speaker": "D",
+            "text": "Que wOS Desktop entiende cómo trabajamos de verdad los técnicos sin obligarnos a configurar nada."
+          },
+          {
+            "speaker": "C",
+            "text": "Y lo envuelve en una experiencia tan pulida que cualquiera disfruta usarla desde el primer clic."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "28_Desktop_Debate_UX_Nino_a_Experto.mp4",
+    "edition": "desktop",
+    "url": "http://localhost:8899/",
+    "title": "Debate UX Total: ¿Sirve wOS Desktop Desde un Niño Hasta un Experto?",
+    "is_dialogue": true,
+    "scenes": [
+      {
+        "title": "Gancho: La Prueba Más Difícil del Diseño UX",
+        "actions": ["desktop"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Diseñar para un niño y un sysadmin suele acabar mal. ¿Lo logra wOS?"
+          },
+          {
+            "speaker": "C",
+            "text": "Sí. En :8899 la curva empieza en cero y sube contigo."
+          },
+          {
+            "speaker": "B",
+            "text": "Todo en 415.66 MB con diez aplicaciones REA reales."
+          },
+          {
+            "speaker": "D",
+            "text": "Me convence si no esconde la consola ni el SSH :2222."
+          },
+          {
+            "speaker": "E",
+            "text": "Probemos los cinco perfiles en vivo ahora mismo."
+          }
+        ]
+      },
+      {
+        "title": "Nivel 1: Un Niño Explorando wOS Start",
+        "actions": ["start"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Primer reto: un niño abre wOS Start. ¿Se orienta solo?"
+          },
+          {
+            "speaker": "C",
+            "text": "Claro. Iconos limpios para juegos, notas, calculadora o navegador."
+          },
+          {
+            "speaker": "E",
+            "text": "Cero términos crípticos en la puerta de entrada."
+          },
+          {
+            "speaker": "B",
+            "text": "Aunque haga diez clics seguidos, el sistema no se bloquea."
+          },
+          {
+            "speaker": "D",
+            "text": "Y no necesita comandos ni permisos raros para empezar."
+          }
+        ]
+      },
+      {
+        "title": "Nivel 1: Aprendiendo con wpokemon-kids en wOS Store",
+        "actions": ["open:pkg", "pkg:wpokemon-kids"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Abrimos wOS Store con wpokemon-kids. ¿Así de fácil instala?"
+          },
+          {
+            "speaker": "C",
+            "text": "Un clic y wos-pkg resuelve todo sin frustraciones."
+          },
+          {
+            "speaker": "E",
+            "text": "Tecnología amigable antes de pasar a herramientas complejas."
+          },
+          {
+            "speaker": "B",
+            "text": "Limpio y seguro, sin ejecutables de sitios aleatorios."
+          },
+          {
+            "speaker": "D",
+            "text": "Hasta a mí me ahorra tiempo cuando voy con prisa."
+          }
+        ]
+      },
+      {
+        "title": "Nivel 2: Usuario Diario con Calculadora y Notas",
+        "actions": ["open:calc", "open:notes"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Usuario cotidiano: ¿qué ofrece para casa o estudio?"
+          },
+          {
+            "speaker": "C",
+            "text": "Calculator y Notes a un toque, con tipografía nítida."
+          },
+          {
+            "speaker": "E",
+            "text": "Haces cuentas y apuntas ideas sin esperar suites gigantes."
+          },
+          {
+            "speaker": "B",
+            "text": "Consumen una fracción mínima de RAM en v0.1.0-desktop."
+          },
+          {
+            "speaker": "D",
+            "text": "Funcionan justo como esperas desde el primer segundo."
+          }
+        ]
+      },
+      {
+        "title": "Nivel 2: Quick Settings Universales",
+        "actions": ["quicksettings"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Quick Settings: ¿cualquiera domina Wi-Fi, Bluetooth y audio?"
+          },
+          {
+            "speaker": "C",
+            "text": "Sí, usa los mismos patrones visuales de tu móvil."
+          },
+          {
+            "speaker": "B",
+            "text": "Y debajo gestiona interfaces reales sin ocultar la red."
+          },
+          {
+            "speaker": "E",
+            "text": "Esa coherencia reduce la curva de aprendizaje a cero."
+          },
+          {
+            "speaker": "D",
+            "text": "Hasta un experto agradece silenciar o revisar red al vuelo."
+          }
+        ]
+      },
+      {
+        "title": "Nivel 3: Estudiante o Creador en wOS Office",
+        "actions": ["open:office"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Tercer perfil: estudiantes y redactores en wOS Office. ¿Da la talla para documentos reales?"
+          },
+          {
+            "speaker": "C",
+            "text": "La interfaz es limpia, sin barras llenas de botones que nadie usa nunca."
+          },
+          {
+            "speaker": "E",
+            "text": "Te concentras en escribir, estructurar ideas y exportar tu trabajo sin distracciones."
+          },
+          {
+            "speaker": "B",
+            "text": "Todo integrado en el mismo entorno de 415.66 MB sin suscripciones externas."
+          },
+          {
+            "speaker": "D",
+            "text": "Y guardas tus archivos directo en el sistema para versionarlos luego si quieres."
+          }
+        ]
+      },
+      {
+        "title": "Nivel 4: Usuario Avanzado en wOS Navigator y Browser",
+        "actions": ["open:files", "open:browser"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Cuarto nivel: usuario avanzado moviendo carpetas en Navigator y consultando la web en Browser."
+          },
+          {
+            "speaker": "D",
+            "text": "Aquí ya brilla el Split View de Navigator para comparar directorios sin perder el hilo."
+          },
+          {
+            "speaker": "C",
+            "text": "Y Browser mantiene la privacidad y velocidad mientras investigas en múltiples pestañas."
+          },
+          {
+            "speaker": "B",
+            "text": "Multitarea real sin que la memoria se dispare ni el navegador ahogue el escritorio."
+          },
+          {
+            "speaker": "E",
+            "text": "El usuario empieza a descubrir atajos y flujos rápidos de forma completamente natural."
+          }
+        ]
+      },
+      {
+        "title": "Nivel 5: Experto en wOS Terminal y CLI",
+        "actions": ["open:term", "term:wos fetch"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Última prueba: el experto entra a wOS Terminal y lanza wos fetch. ¿Le falta algo?"
+          },
+          {
+            "speaker": "D",
+            "text": "Para nada. Paneles divididos estilo Terminator, comandos Linux reales y acceso SSH en el 2222."
+          },
+          {
+            "speaker": "B",
+            "text": "Puede inspeccionar hardware, red y paquetes con precisión quirúrgica cuando lo necesite."
+          },
+          {
+            "speaker": "E",
+            "text": "Lo genial es que el experto y el principiante usan el mismo sistema sin estorbarse."
+          },
+          {
+            "speaker": "C",
+            "text": "Nadie siente que el sistema le quede pequeño ni demasiado complicado."
+          }
+        ]
+      },
+      {
+        "title": "Auditoría Rápida en About wOS",
+        "actions": ["open:about"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Echamos un vistazo a About wOS antes de cerrar el debate. Identidad clara para todos."
+          },
+          {
+            "speaker": "B",
+            "text": "v0.1.0-desktop verificable en un clic, tanto para soporte familiar como para entornos técnicos."
+          },
+          {
+            "speaker": "C",
+            "text": "Estética cuidada hasta en la ventana de información del sistema."
+          },
+          {
+            "speaker": "D",
+            "text": "Y si quiero automatizar, salto de aquí al puerto 2222 sin cambiar de máquina."
+          },
+          {
+            "speaker": "E",
+            "text": "Diez aplicaciones REA que cubren todo el espectro humano de uso."
+          }
+        ]
+      },
+      {
+        "title": "Veredicto Unánime del Debate UX",
+        "actions": ["desktop"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Entonces, ¿supera wOS Desktop la prueba de ir de un niño a un experto?"
+          },
+          {
+            "speaker": "C",
+            "text": "Con matrícula. Amigable desde el segundo uno y profundo cuando creces con él."
+          },
+          {
+            "speaker": "D",
+            "text": "Mantiene potencia real de consola y archivos sin sacrificar la simplicidad gráfica."
+          },
+          {
+            "speaker": "B",
+            "text": "Todo en 415.66 MB veloces y limpios en :8899."
+          },
+          {
+            "speaker": "E",
+            "text": "Un diseño inclusivo de verdad para toda la casa y para cualquier laboratorio."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "29_Desktop_Reto_Productividad_Store_Office.mp4",
+    "edition": "desktop",
+    "url": "http://localhost:8899/",
+    "title": "Reto Productividad: De Cero a Oficina Completa con wOS Store y Office",
+    "is_dialogue": true,
+    "scenes": [
+      {
+        "title": "Gancho: ¿Cuánto Tarda Tu Oficina en Arrancar?",
+        "actions": ["desktop"],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Te lanzo un reto: monta una oficina digital completa en menos de dos minutos sin instalar gigabytes."
+          },
+          {
+            "speaker": "C",
+            "text": "Acepto. En wOS Desktop :8899 ya tengo las diez apps REA listas desde el arranque."
+          },
+          {
+            "speaker": "D",
+            "text": "Y si nos falta algo concreto, tiramos de wOS Store y terminamos por terminal si hace falta."
+          },
+          {
+            "speaker": "E",
+            "text": "Arrancamos el cronómetro sobre v0.1.0-desktop. ¡Veamos qué tan productivo es en vivo!"
+          }
+        ]
+      },
+      {
+        "title": "Punto de Partida: Lanzador wOS Start",
+        "actions": ["start"],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Primer clic en wOS Start. Todo el bloque de productividad está a la vista sin buscar en carpetas."
+          },
+          {
+            "speaker": "B",
+            "text": "Fíjate en la latencia cero al abrir el menú dentro de esta imagen de 415.66 MB."
+          },
+          {
+            "speaker": "D",
+            "text": "Tienes Office, Notes, Calculator, Navigator y Store listos para trabajar en paralelo."
+          },
+          {
+            "speaker": "E",
+            "text": "Cuando la herramienta no te frena al empezar, ya ganaste la mitad de la mañana."
+          }
+        ]
+      },
+      {
+        "title": "Redacción y Foco en wOS Office",
+        "actions": ["open:office"],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Abrimos wOS Office. Mira qué espacio de trabajo tan limpio para redactar propuestas o informes."
+          },
+          {
+            "speaker": "E",
+            "text": "Sin ventanas emergentes pidiendo licencias ni barras saturadas que distraen la vista."
+          },
+          {
+            "speaker": "B",
+            "text": "Y el consumo de memoria sigue plano mientras escribes y das formato al documento."
+          },
+          {
+            "speaker": "D",
+            "text": "Perfecto para tenerlo abierto todo el día junto a tus herramientas técnicas."
+          }
+        ]
+      },
+      {
+        "title": "Apoyo Rápido con Notes y Calculator",
+        "actions": ["open:notes", "open:calc"],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Mientras redactas en Office, abro Notes y Calculator para cuadrar presupuestos y apuntes."
+          },
+          {
+            "speaker": "C",
+            "text": "Cambiar entre las tres ventanas es fluido y visualmente muy descansado gracias al modo oscuro."
+          },
+          {
+            "speaker": "B",
+            "text": "Nada de esperar pantallas de carga; cada utilidad abre al instante."
+          },
+          {
+            "speaker": "E",
+            "text": "Es productividad sin fricción: piensas un dato, lo calculas y lo dejas documentado."
+          }
+        ]
+      },
+      {
+        "title": "Investigación en Línea con wOS Browser",
+        "actions": ["open:browser", "browse:https://wisrovi.dev"],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Necesito validar una referencia externa. Abro wOS Browser en wisrovi.dev sin salir del escritorio."
+          },
+          {
+            "speaker": "C",
+            "text": "Navegación limpia estilo Brave para consultar fuentes sin ruido publicitario."
+          },
+          {
+            "speaker": "D",
+            "text": "Copias el dato, vuelves a Office o Notes y sigues avanzando en segundos."
+          },
+          {
+            "speaker": "B",
+            "text": "Incluso con el navegador activo, el sistema mantiene margen de sobra en RAM."
+          }
+        ]
+      },
+      {
+        "title": "Ampliando Capacidades en wOS Store",
+        "actions": ["open:pkg"],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Ahora toca ampliar el equipo con wOS Store. Aquí tienes el catálogo visual de paquetes."
+          },
+          {
+            "speaker": "B",
+            "text": "Por debajo trabaja wos-pkg gestionando dependencias de forma limpia y reproducible."
+          },
+          {
+            "speaker": "E",
+            "text": "No importa si equipas un puesto educativo o una estación de trabajo: instalas en un clic."
+          },
+          {
+            "speaker": "D",
+            "text": "Me encanta que no rompa el sistema base; todo queda bien empaquetado."
+          }
+        ]
+      },
+      {
+        "title": "Instalando Paquete Visual: wpokemon-kids",
+        "actions": ["open:pkg", "pkg:wpokemon-kids"],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Probamos con wpokemon-kids para demostrar que hasta apps interactivas se instalan sin consola."
+          },
+          {
+            "speaker": "E",
+            "text": "Un clic y listo. La misma tienda sirve para utilidades serias o software educativo."
+          },
+          {
+            "speaker": "B",
+            "text": "Cero descargas opacas ni conflictos de versiones contaminando la ISO ligera."
+          },
+          {
+            "speaker": "D",
+            "text": "Y si quieres auditar qué se instaló exactamente, la terminal te lo confirma al instante."
+          }
+        ]
+      },
+      {
+        "title": "Organizando Entregables en wOS Navigator",
+        "actions": ["open:files"],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Toca ordenar los documentos generados. Abro wOS Navigator con su vista dividida."
+          },
+          {
+            "speaker": "C",
+            "text": "Arrastras tus borradores a la carpeta final de entrega en dos movimientos."
+          },
+          {
+            "speaker": "E",
+            "text": "Tener claridad en tus carpetas evita errores de última hora antes de enviar un proyecto."
+          },
+          {
+            "speaker": "B",
+            "text": "Rápido, determinista y sin indexadores devorando disco en segundo plano."
+          }
+        ]
+      },
+      {
+        "title": "Automatización Extra en wOS Terminal",
+        "actions": ["open:term", "term:ls -la"],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Rematamos el reto en wOS Terminal listando los artefactos y preparando el respaldo."
+          },
+          {
+            "speaker": "B",
+            "text": "Y recuerda que cualquier compañero puede conectarse por SSH al 2222 para revisar la carpeta."
+          },
+          {
+            "speaker": "E",
+            "text": "Trabajo visual en :8899 y automatización remota en :2222 bajo el mismo techo."
+          },
+          {
+            "speaker": "C",
+            "text": "El reto queda superado con tiempo de sobra y cero estrés."
+          }
+        ]
+      },
+      {
+        "title": "Cierre del Reto de Productividad",
+        "actions": ["desktop", "open:office"],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Tiempo cumplido: oficina montada, navegador, tienda y archivos funcionando en 415.66 MB."
+          },
+          {
+            "speaker": "C",
+            "text": "wOS Office y wOS Store demuestran que ser ligero no significa renunciar a producir en serio."
+          },
+          {
+            "speaker": "D",
+            "text": "Y con terminal y Navigator al lado, no hay tarea que se te resista."
+          },
+          {
+            "speaker": "E",
+            "text": "Pruébalo en tu propia red y descubre lo rápido que fluye tu jornada en wOS Desktop."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "30_Desktop_Gran_Final_Ecosistema_wOS.mp4",
+    "edition": "desktop",
+    "url": "http://localhost:8899/",
+    "title": "Gran Final: Todo el Ecosistema wOS Desktop v0.1.0 en Acción",
+    "is_dialogue": true,
+    "scenes": [
+      {
+        "title": "Gancho: Un Sistema Operativo Completo en Tu Navegador",
+        "actions": ["desktop"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Gran final: ¿una ISO de 415.66 MB une web, consola y diez apps?"
+          },
+          {
+            "speaker": "B",
+            "text": "Es wOS Desktop v0.1.0-desktop corriendo vivo en :8899."
+          },
+          {
+            "speaker": "C",
+            "text": "Con estética del Universo Binario en cada ventana."
+          },
+          {
+            "speaker": "D",
+            "text": "Y SSH real en el puerto 2222 para línea de comandos."
+          },
+          {
+            "speaker": "E",
+            "text": "Recorramos todo el ecosistema latiendo completo en directo."
+          }
+        ]
+      },
+      {
+        "title": "Puerta de Entrada: wOS Start y Quick Settings",
+        "actions": ["start", "quicksettings"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Cimientos: wOS Start a la izquierda y Quick Settings a la derecha."
+          },
+          {
+            "speaker": "C",
+            "text": "Lanzas cualquiera de las diez apps REA en un segundo."
+          },
+          {
+            "speaker": "B",
+            "text": "Wi-Fi, Bluetooth, audio y energía sin procesos pesados."
+          },
+          {
+            "speaker": "E",
+            "text": "Desde el primer clic sabes que es un sistema serio."
+          },
+          {
+            "speaker": "D",
+            "text": "Ordenado para novatos y veloz para quienes usan atajos."
+          }
+        ]
+      },
+      {
+        "title": "Identidad Verificable en About wOS",
+        "actions": ["open:about"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Abrimos About wOS para firmar la ficha oficial del ecosistema."
+          },
+          {
+            "speaker": "B",
+            "text": "Versión v0.1.0-desktop confirmada, arquitectura transparente y cero humo de marketing."
+          },
+          {
+            "speaker": "E",
+            "text": "Forma parte de la suite wisrovi, diseñada con rigor desde el kernel hasta la capa visual."
+          },
+          {
+            "speaker": "C",
+            "text": "Todo coherente, limpio y sin pantallas confusas."
+          },
+          {
+            "speaker": "D",
+            "text": "Listo para desplegar en portátiles, laboratorios o servidores con interfaz web."
+          }
+        ]
+      },
+      {
+        "title": "Gestión Pro con wOS Navigator",
+        "actions": ["open:files"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Siguiente parada: wOS Navigator con su Split View inspirado en Dolphin."
+          },
+          {
+            "speaker": "D",
+            "text": "Doble panel, rutas claras y drag and drop para mover proyectos enteros sin tropiezos."
+          },
+          {
+            "speaker": "C",
+            "text": "Visualmente impecable y tan fácil de entender como potente para organizar archivos."
+          },
+          {
+            "speaker": "B",
+            "text": "Responde al instante porque no arrastra dependencias pesadas innecesarias."
+          },
+          {
+            "speaker": "E",
+            "text": "El corazón de tus datos siempre ordenado y accesible."
+          }
+        ]
+      },
+      {
+        "title": "Potencia Multipanel en wOS Terminal",
+        "actions": ["open:term", "term:wos fetch"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Damos el salto a wOS Terminal ejecutando wos fetch en vivo."
+          },
+          {
+            "speaker": "D",
+            "text": "División multipanel estilo Terminator, comandos reales y puente directo con el puerto 2222."
+          },
+          {
+            "speaker": "B",
+            "text": "Mira la huella mínima de recursos mientras el escritorio gráfico sigue intacto."
+          },
+          {
+            "speaker": "E",
+            "text": "Aquí es donde el mundo visual y la ingeniería CLI se dan la mano."
+          },
+          {
+            "speaker": "C",
+            "text": "Y con un contraste tan limpio que da gusto leerla."
+          }
+        ]
+      },
+      {
+        "title": "Conexión Global con wOS Browser",
+        "actions": ["open:browser", "browse:https://wisrovi.dev"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Abrimos wOS Browser rumbo a wisrovi.dev para conectar con el ecosistema externo."
+          },
+          {
+            "speaker": "C",
+            "text": "Inspiración Brave: rápido, enfocado en privacidad y sin distracciones."
+          },
+          {
+            "speaker": "E",
+            "text": "Desde aquí accedes a documentación, repositorios y servicios de toda la suite wisrovi."
+          },
+          {
+            "speaker": "D",
+            "text": "Ideal para validar despliegues web en la misma pantalla donde estás programando."
+          },
+          {
+            "speaker": "B",
+            "text": "Navegación fluida aprovechando cada mega libre de RAM."
+          }
+        ]
+      },
+      {
+        "title": "Catálogo Vivo en wOS Store",
+        "actions": ["open:pkg", "pkg:wpokemon-kids"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Entramos en wOS Store y vemos paquetes como wpokemon-kids listos para instalar."
+          },
+          {
+            "speaker": "C",
+            "text": "Un clic y wos-pkg se encarga de todo sin intimidar a nadie."
+          },
+          {
+            "speaker": "E",
+            "text": "Un puente real entre educación, entretenimiento sano y herramientas profesionales."
+          },
+          {
+            "speaker": "B",
+            "text": "Instalaciones limpias que respetan la ligereza de los 415.66 MB."
+          },
+          {
+            "speaker": "D",
+            "text": "Comodidad visual respaldada por un gestor de paquetes sólido."
+          }
+        ]
+      },
+      {
+        "title": "Suite Creativa: wOS Office, Notes y Calculator",
+        "actions": ["open:office", "open:notes", "open:calc"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Desplegamos Office, Notes y Calculator al mismo tiempo. ¿Cómo aguanta la multitarea?"
+          },
+          {
+            "speaker": "B",
+            "text": "Ni un parpadeo. Todo el bloque productivo convive en memoria con soltura total."
+          },
+          {
+            "speaker": "C",
+            "text": "Redacción limpia en Office, apuntes rápidos en Notes y cálculos exactos en Calculator."
+          },
+          {
+            "speaker": "D",
+            "text": "Las diez aplicaciones REA trabajan como un solo organismo bien afinado."
+          },
+          {
+            "speaker": "E",
+            "text": "Tienes una estación completa para estudiar, crear o dirigir proyectos."
+          }
+        ]
+      },
+      {
+        "title": "Unificación Híbrida: :8899 y :2222",
+        "actions": ["desktop", "open:term", "term:uname -a"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Recapitulemos esa magia híbrida que hace único a wOS Desktop."
+          },
+          {
+            "speaker": "D",
+            "text": "Entras por el navegador al puerto 8899 cuando quieres visual, y por SSH al 2222 para automatizar."
+          },
+          {
+            "speaker": "B",
+            "text": "Mismo sistema, cero duplicidad y respuesta inmediata en ambos mundos."
+          },
+          {
+            "speaker": "E",
+            "text": "Preparado tanto para humanos como para futuros flujos con agentes autónomos."
+          },
+          {
+            "speaker": "C",
+            "text": "La tecnología se adapta a ti, no al revés."
+          }
+        ]
+      },
+      {
+        "title": "Despedida e Invitación al Universo wOS",
+        "actions": ["desktop", "start"],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Esto es wOS Desktop v0.1.0-desktop: 415.66 MB de ingeniería pura. ¿Con qué os quedáis?"
+          },
+          {
+            "speaker": "B",
+            "text": "Velocidad sin bloat y eficiencia real en cada megabyte."
+          },
+          {
+            "speaker": "C",
+            "text": "Una experiencia visual del Universo Binario que cualquiera disfruta desde el primer clic."
+          },
+          {
+            "speaker": "D",
+            "text": "Potencia Pro en Dolphin, Terminator, Brave y SSH :2222."
+          },
+          {
+            "speaker": "E",
+            "text": "Visita wisrovi.dev, arranca tu instancia en :8899 y únete hoy al ecosistema wOS."
+          }
+        ]
+      }
+    ]
+  }
+]

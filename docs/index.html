@@ -1397,119 +1397,222 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
             </div>
 
             <div class="tabs-bar" style="justify-content: center; border-bottom: none;">
-                <button class="tab-btn active" onclick="filterVideos('all', this)" data-i18n="vf_all">All (15)</button>
-                <button class="tab-btn" onclick="filterVideos('lite', this)" data-i18n="vf_lite">wOS Lite (5)</button>
-                <button class="tab-btn" onclick="filterVideos('server', this)" data-i18n="vf_server">wOS Python (5)</button>
-                <button class="tab-btn" onclick="filterVideos('desktop', this)" data-i18n="vf_desktop">wOS Desktop (5)</button>
+                <button class="tab-btn active" onclick="filterVideos('all', this)" data-i18n="vf_all">All (30)</button>
+                <button class="tab-btn" onclick="filterVideos('lite', this)" data-i18n="vf_lite">wOS Lite (10)</button>
+                <button class="tab-btn" onclick="filterVideos('python', this)" data-i18n="vf_server">wOS Python 3.15 (10)</button>
+                <button class="tab-btn" onclick="filterVideos('desktop', this)" data-i18n="vf_desktop">wOS Desktop (10)</button>
             </div>
 
             <div class="videos-grid" id="videosGrid">
                 <div class="video-card" data-series="lite">
                     <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/01_Lite_Arquitectura_Musl_92MB.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/01_Lite_Arquitectura_Musl_92MB.mp4', 'wOS Lite: Pure Static musl Architecture', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/01_Lite_Arquitectura_Musl_92MB.mp4')" aria-label="wOS Lite: Pure Static musl Architecture"><img src="assets/thumbs/01.jpg" alt="wOS Lite: Pure Static musl Architecture" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
-                    <div class="video-meta"><span>LITE · #01 · SOLO</span><span>5.62 m · 6.22 MB</span></div>
+                    <div class="video-meta"><span>LITE · #01 · SOLO</span><span>4.97 m · 8.85 MB</span></div>
                     <h3 data-i18n="v1_t">wOS Lite: Pure Static musl Architecture</h3>
                     <p data-i18n="v1_d">92.40 MB ISO with 0% glibc, 0% Python, Rust PID 1, and wos fetch MOTD.</p>
                     <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/01_Lite_Arquitectura_Musl_92MB.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/01_Lite_Arquitectura_Musl_92MB.mp4', 'wOS Lite: Pure Static musl Architecture', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/01_Lite_Arquitectura_Musl_92MB.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
                 </div>
                 <div class="video-card" data-series="lite">
                     <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/02_Lite_Ubuntu_Con_Vitaminas.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/02_Lite_Ubuntu_Con_Vitaminas.mp4', 'Ubuntu Commands With Superpowers', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/02_Lite_Ubuntu_Con_Vitaminas.mp4')" aria-label="Ubuntu Commands With Superpowers"><img src="assets/thumbs/02.jpg" alt="Ubuntu Commands With Superpowers" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
-                    <div class="video-meta"><span>LITE · #02 · SOLO</span><span>5.32 m · 5.12 MB</span></div>
+                    <div class="video-meta"><span>LITE · #02 · SOLO</span><span>5.34 m · 9.43 MB</span></div>
                     <h3 data-i18n="v2_t">Ubuntu Commands With Superpowers</h3>
                     <p data-i18n="v2_d">Zero learning curve: ls/ll (eza), cat (bat), top (btm), df (duf), du (dust), rg, jaq, fzf.</p>
                     <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/02_Lite_Ubuntu_Con_Vitaminas.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/02_Lite_Ubuntu_Con_Vitaminas.mp4', 'Ubuntu Commands With Superpowers', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/02_Lite_Ubuntu_Con_Vitaminas.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
                 </div>
                 <div class="video-card" data-series="lite">
-                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/03_Lite_wos_tui_y_Herramientas.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/03_Lite_wos_tui_y_Herramientas.mp4', 'wos-tui, broot, zellij &amp; wos-pkg', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/03_Lite_wos_tui_y_Herramientas.mp4')" aria-label="wos-tui, broot, zellij &amp; wos-pkg"><img src="assets/thumbs/03.jpg" alt="wos-tui, broot, zellij &amp; wos-pkg" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
-                    <div class="video-meta"><span>LITE · #03 · SOLO</span><span>5.48 m · 5.41 MB</span></div>
-                    <h3 data-i18n="v3_t">wos-tui, broot, zellij &amp; wos-pkg</h3>
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/03_Lite_wos_tui_y_Herramientas.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/03_Lite_wos_tui_y_Herramientas.mp4', 'wos-tui, broot, zellij & wos-pkg', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/03_Lite_wos_tui_y_Herramientas.mp4')" aria-label="wos-tui, broot, zellij & wos-pkg"><img src="assets/thumbs/03.jpg" alt="wos-tui, broot, zellij & wos-pkg" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>LITE · #03 · SOLO</span><span>4.86 m · 9.17 MB</span></div>
+                    <h3 data-i18n="v3_t">wos-tui, broot, zellij & wos-pkg</h3>
                     <p data-i18n="v3_d">Deep walkthrough of wos-tui, broot, zellij, gitui, xh, and static nano/edit.</p>
-                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/03_Lite_wos_tui_y_Herramientas.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/03_Lite_wos_tui_y_Herramientas.mp4', 'wos-tui, broot, zellij &amp; wos-pkg', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/03_Lite_wos_tui_y_Herramientas.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/03_Lite_wos_tui_y_Herramientas.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/03_Lite_wos_tui_y_Herramientas.mp4', 'wos-tui, broot, zellij & wos-pkg', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/03_Lite_wos_tui_y_Herramientas.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
                 </div>
                 <div class="video-card" data-series="lite">
                     <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/04_Lite_Dialogo_Sysadmin_vs_Arquitecta.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/04_Lite_Dialogo_Sysadmin_vs_Arquitecta.mp4', 'Sysadmin vs. Architect: Why 92 MB Wins', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/04_Lite_Dialogo_Sysadmin_vs_Arquitecta.mp4')" aria-label="Sysadmin vs. Architect: Why 92 MB Wins"><img src="assets/thumbs/04.jpg" alt="Sysadmin vs. Architect: Why 92 MB Wins" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
-                    <div class="video-meta"><span>LITE · #04 · M+F DIALOGUE</span><span>5.23 m · 5.52 MB</span></div>
+                    <div class="video-meta"><span>LITE · #04 · 2 SPEAKERS</span><span>5.01 m · 8.62 MB</span></div>
                     <h3 data-i18n="v4_t">Sysadmin vs. Architect: Why 92 MB Wins</h3>
-                    <p data-i18n="v4_d">Male &amp; female engineers debating wOS Lite vs bloated distros with live wos-hw JSON.</p>
+                    <p data-i18n="v4_d">2-speaker debate comparing wOS Lite vs bloated distros with live wos-hw JSON.</p>
                     <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/04_Lite_Dialogo_Sysadmin_vs_Arquitecta.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/04_Lite_Dialogo_Sysadmin_vs_Arquitecta.mp4', 'Sysadmin vs. Architect: Why 92 MB Wins', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/04_Lite_Dialogo_Sysadmin_vs_Arquitecta.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
                 </div>
                 <div class="video-card" data-series="lite">
                     <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/05_Lite_Dialogo_De_Cero_a_Produccion.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/05_Lite_Dialogo_De_Cero_a_Produccion.mp4', 'From Zero to Production Over SSH :2224', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/05_Lite_Dialogo_De_Cero_a_Produccion.mp4')" aria-label="From Zero to Production Over SSH :2224"><img src="assets/thumbs/05.jpg" alt="From Zero to Production Over SSH :2224" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
-                    <div class="video-meta"><span>LITE · #05 · M+F DIALOGUE</span><span>5.27 m · 5.58 MB</span></div>
+                    <div class="video-meta"><span>LITE · #05 · 2 SPEAKERS</span><span>5.03 m · 8.91 MB</span></div>
                     <h3 data-i18n="v5_t">From Zero to Production Over SSH :2224</h3>
-                    <p data-i18n="v5_d">Interactive dialogue running zoxide, fd + rg, duf + dust, and wos-browser.</p>
+                    <p data-i18n="v5_d">2-speaker interactive session running zoxide, fd + rg, duf + dust, and wos-browser.</p>
                     <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/05_Lite_Dialogo_De_Cero_a_Produccion.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/05_Lite_Dialogo_De_Cero_a_Produccion.mp4', 'From Zero to Production Over SSH :2224', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/05_Lite_Dialogo_De_Cero_a_Produccion.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
                 </div>
-
-                <div class="video-card" data-series="server">
+                <div class="video-card" data-series="python">
                     <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/06_Server_Lite_Mas_Python315.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/06_Server_Lite_Mas_Python315.mp4', 'wOS Python 3.15: Lite + Python 3.15.3', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/06_Server_Lite_Mas_Python315.mp4')" aria-label="wOS Python 3.15: Lite + Python 3.15.3"><img src="assets/thumbs/06.jpg" alt="wOS Python 3.15: Lite + Python 3.15.3" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
-                    <div class="video-meta"><span>SERVER · #06 · SOLO</span><span>5.63 m · 4.64 MB</span></div>
+                    <div class="video-meta"><span>PYTHON 3.15 · #06 · SOLO</span><span>4.92 m · 6.97 MB</span></div>
                     <h3 data-i18n="v6_t">wOS Python 3.15: Lite + Python 3.15.3</h3>
                     <p data-i18n="v6_d">123.05 MB ISO combining identical Zsh terminal parity with compiled Python 3.15.3.</p>
                     <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/06_Server_Lite_Mas_Python315.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/06_Server_Lite_Mas_Python315.mp4', 'wOS Python 3.15: Lite + Python 3.15.3', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/06_Server_Lite_Mas_Python315.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
                 </div>
-                <div class="video-card" data-series="server">
-                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/07_Server_PyO3_Hardware_y_MCP.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/07_Server_PyO3_Hardware_y_MCP.mp4', 'PyO3 Hardware Bridge &amp; wos-mcp', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/07_Server_PyO3_Hardware_y_MCP.mp4')" aria-label="PyO3 Hardware Bridge &amp; wos-mcp"><img src="assets/thumbs/07.jpg" alt="PyO3 Hardware Bridge &amp; wos-mcp" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
-                    <div class="video-meta"><span>SERVER · #07 · SOLO</span><span>5.59 m · 4.33 MB</span></div>
-                    <h3 data-i18n="v7_t">PyO3 Hardware Bridge &amp; wos-mcp</h3>
+                <div class="video-card" data-series="python">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/07_Server_PyO3_Hardware_y_MCP.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/07_Server_PyO3_Hardware_y_MCP.mp4', 'PyO3 Hardware Bridge & wos-mcp', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/07_Server_PyO3_Hardware_y_MCP.mp4')" aria-label="PyO3 Hardware Bridge & wos-mcp"><img src="assets/thumbs/07.jpg" alt="PyO3 Hardware Bridge & wos-mcp" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>PYTHON 3.15 · #07 · SOLO</span><span>5.71 m · 7.38 MB</span></div>
+                    <h3 data-i18n="v7_t">PyO3 Hardware Bridge & wos-mcp</h3>
                     <p data-i18n="v7_d">Exposing real GPU, ESP32, ALSA, and NIC telemetry via wos_sys and FastMCP.</p>
-                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/07_Server_PyO3_Hardware_y_MCP.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/07_Server_PyO3_Hardware_y_MCP.mp4', 'PyO3 Hardware Bridge &amp; wos-mcp', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/07_Server_PyO3_Hardware_y_MCP.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/07_Server_PyO3_Hardware_y_MCP.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/07_Server_PyO3_Hardware_y_MCP.mp4', 'PyO3 Hardware Bridge & wos-mcp', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/07_Server_PyO3_Hardware_y_MCP.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
                 </div>
-                <div class="video-card" data-series="server">
+                <div class="video-card" data-series="python">
                     <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/08_Server_wprotect_IA_Segura.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/08_Server_wprotect_IA_Segura.mp4', 'wprotect AI Hardening on wOS Python', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/08_Server_wprotect_IA_Segura.mp4')" aria-label="wprotect AI Hardening on wOS Python"><img src="assets/thumbs/08.jpg" alt="wprotect AI Hardening on wOS Python" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
-                    <div class="video-meta"><span>SERVER · #08 · SOLO</span><span>5.41 m · 4.16 MB</span></div>
+                    <div class="video-meta"><span>PYTHON 3.15 · #08 · SOLO</span><span>4.67 m · 6.33 MB</span></div>
                     <h3 data-i18n="v8_t">wprotect AI Hardening on wOS Python</h3>
                     <p data-i18n="v8_d">Nuitka .so compilation, AES-256-GCM weights, memfd_create, and Ed25519 verification.</p>
                     <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/08_Server_wprotect_IA_Segura.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/08_Server_wprotect_IA_Segura.mp4', 'wprotect AI Hardening on wOS Python', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/08_Server_wprotect_IA_Segura.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
                 </div>
-                <div class="video-card" data-series="server">
-                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/09_Server_Dialogo_MLOps_y_Edge.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/09_Server_Dialogo_MLOps_y_Edge.mp4', 'MLOps &amp; Edge Clusters Dialogue', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/09_Server_Dialogo_MLOps_y_Edge.mp4')" aria-label="MLOps &amp; Edge Clusters Dialogue"><img src="assets/thumbs/09.jpg" alt="MLOps &amp; Edge Clusters Dialogue" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
-                    <div class="video-meta"><span>SERVER · #09 · M+F DIALOGUE</span><span>5.28 m · 4.34 MB</span></div>
-                    <h3 data-i18n="v9_t">MLOps &amp; Edge Clusters Dialogue</h3>
-                    <p data-i18n="v9_d">Male MLOps engineer &amp; female security lead running live wos_sys and GPU checks.</p>
-                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/09_Server_Dialogo_MLOps_y_Edge.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/09_Server_Dialogo_MLOps_y_Edge.mp4', 'MLOps &amp; Edge Clusters Dialogue', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/09_Server_Dialogo_MLOps_y_Edge.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                <div class="video-card" data-series="python">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/09_Server_Dialogo_MLOps_y_Edge.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/09_Server_Dialogo_MLOps_y_Edge.mp4', 'MLOps & Edge Clusters Dialogue', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/09_Server_Dialogo_MLOps_y_Edge.mp4')" aria-label="MLOps & Edge Clusters Dialogue"><img src="assets/thumbs/09.jpg" alt="MLOps & Edge Clusters Dialogue" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>PYTHON 3.15 · #09 · 2 SPEAKERS</span><span>4.96 m · 6.89 MB</span></div>
+                    <h3 data-i18n="v9_t">MLOps & Edge Clusters Dialogue</h3>
+                    <p data-i18n="v9_d">2-speaker dialogue running live wos_sys and GPU checks over SSH :2223.</p>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/09_Server_Dialogo_MLOps_y_Edge.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/09_Server_Dialogo_MLOps_y_Edge.mp4', 'MLOps & Edge Clusters Dialogue', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/09_Server_Dialogo_MLOps_y_Edge.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
                 </div>
-                <div class="video-card" data-series="server">
-                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/10_Server_Dialogo_QA_y_Productividad.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/10_Server_Dialogo_QA_y_Productividad.mp4', 'QA Verification &amp; SSH Productivity', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/10_Server_Dialogo_QA_y_Productividad.mp4')" aria-label="QA Verification &amp; SSH Productivity"><img src="assets/thumbs/10.jpg" alt="QA Verification &amp; SSH Productivity" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
-                    <div class="video-meta"><span>SERVER · #10 · M+F DIALOGUE</span><span>5.22 m · 4.52 MB</span></div>
-                    <h3 data-i18n="v10_t">QA Verification &amp; SSH Productivity</h3>
+                <div class="video-card" data-series="python">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/10_Server_Dialogo_QA_y_Productividad.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/10_Server_Dialogo_QA_y_Productividad.mp4', 'QA Verification & SSH Productivity', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/10_Server_Dialogo_QA_y_Productividad.mp4')" aria-label="QA Verification & SSH Productivity"><img src="assets/thumbs/10.jpg" alt="QA Verification & SSH Productivity" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>PYTHON 3.15 · #10 · 2 SPEAKERS</span><span>4.99 m · 7.21 MB</span></div>
+                    <h3 data-i18n="v10_t">QA Verification & SSH Productivity</h3>
                     <p data-i18n="v10_d">Two engineers running verify_wos.sh, wos-pkg, eza, duf, dust, and wos help on :2223.</p>
-                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/10_Server_Dialogo_QA_y_Productividad.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/10_Server_Dialogo_QA_y_Productividad.mp4', 'QA Verification &amp; SSH Productivity', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/10_Server_Dialogo_QA_y_Productividad.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/10_Server_Dialogo_QA_y_Productividad.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/10_Server_Dialogo_QA_y_Productividad.mp4', 'QA Verification & SSH Productivity', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/10_Server_Dialogo_QA_y_Productividad.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
                 </div>
-
                 <div class="video-card" data-series="desktop">
-                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/11_Desktop_Universo_Binario_y_Start.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/11_Desktop_Universo_Binario_y_Start.mp4', 'Binary Universe Desktop &amp; wOS Start', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/11_Desktop_Universo_Binario_y_Start.mp4')" aria-label="Binary Universe Desktop &amp; wOS Start"><img src="assets/thumbs/11.jpg" alt="Binary Universe Desktop &amp; wOS Start" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
-                    <div class="video-meta"><span>DESKTOP · #11 · SOLO</span><span>5.59 m · 3.63 MB</span></div>
-                    <h3 data-i18n="v11_t">Binary Universe Desktop &amp; wOS Start</h3>
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/11_Desktop_Universo_Binario_y_Start.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/11_Desktop_Universo_Binario_y_Start.mp4', 'Binary Universe Desktop & wOS Start', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/11_Desktop_Universo_Binario_y_Start.mp4')" aria-label="Binary Universe Desktop & wOS Start"><img src="assets/thumbs/11.jpg" alt="Binary Universe Desktop & wOS Start" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>DESKTOP · #11 · SOLO</span><span>4.94 m · 5.43 MB</span></div>
+                    <h3 data-i18n="v11_t">Binary Universe Desktop & wOS Start</h3>
                     <p data-i18n="v11_d">Live walkthrough of :8899, wOS Start launcher, Quick Settings, Power Menu, and About.</p>
-                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/11_Desktop_Universo_Binario_y_Start.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/11_Desktop_Universo_Binario_y_Start.mp4', 'Binary Universe Desktop &amp; wOS Start', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/11_Desktop_Universo_Binario_y_Start.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/11_Desktop_Universo_Binario_y_Start.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/11_Desktop_Universo_Binario_y_Start.mp4', 'Binary Universe Desktop & wOS Start', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/11_Desktop_Universo_Binario_y_Start.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
                 </div>
                 <div class="video-card" data-series="desktop">
-                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/12_Desktop_Dolphin_y_Terminator.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/12_Desktop_Dolphin_y_Terminator.mp4', 'Dolphin Split View &amp; Terminator', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/12_Desktop_Dolphin_y_Terminator.mp4')" aria-label="Dolphin Split View &amp; Terminator"><img src="assets/thumbs/12.jpg" alt="Dolphin Split View &amp; Terminator" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
-                    <div class="video-meta"><span>DESKTOP · #12 · SOLO</span><span>5.53 m · 3.71 MB</span></div>
-                    <h3 data-i18n="v12_t">Dolphin Split View &amp; Terminator</h3>
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/12_Desktop_Dolphin_y_Terminator.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/12_Desktop_Dolphin_y_Terminator.mp4', 'Dolphin Split View & Terminator', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/12_Desktop_Dolphin_y_Terminator.mp4')" aria-label="Dolphin Split View & Terminator"><img src="assets/thumbs/12.jpg" alt="Dolphin Split View & Terminator" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>DESKTOP · #12 · SOLO</span><span>5.62 m · 6.31 MB</span></div>
+                    <h3 data-i18n="v12_t">Dolphin Split View & Terminator</h3>
                     <p data-i18n="v12_d">Live file operations in wOS Navigator (Dolphin) and split panes in wOS Terminal.</p>
-                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/12_Desktop_Dolphin_y_Terminator.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/12_Desktop_Dolphin_y_Terminator.mp4', 'Dolphin Split View &amp; Terminator', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/12_Desktop_Dolphin_y_Terminator.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/12_Desktop_Dolphin_y_Terminator.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/12_Desktop_Dolphin_y_Terminator.mp4', 'Dolphin Split View & Terminator', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/12_Desktop_Dolphin_y_Terminator.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
                 </div>
                 <div class="video-card" data-series="desktop">
-                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/13_Desktop_Brave_Store_y_Productividad.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/13_Desktop_Brave_Store_y_Productividad.mp4', 'Brave Browser, wOS Store &amp; Office', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/13_Desktop_Brave_Store_y_Productividad.mp4')" aria-label="Brave Browser, wOS Store &amp; Office"><img src="assets/thumbs/13.jpg" alt="Brave Browser, wOS Store &amp; Office" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
-                    <div class="video-meta"><span>DESKTOP · #13 · SOLO</span><span>5.60 m · 3.66 MB</span></div>
-                    <h3 data-i18n="v13_t">Brave Browser, wOS Store &amp; Office</h3>
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/13_Desktop_Brave_Store_y_Productividad.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/13_Desktop_Brave_Store_y_Productividad.mp4', 'Brave Browser, wOS Store & Office', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/13_Desktop_Brave_Store_y_Productividad.mp4')" aria-label="Brave Browser, wOS Store & Office"><img src="assets/thumbs/13.jpg" alt="Brave Browser, wOS Store & Office" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>DESKTOP · #13 · SOLO</span><span>5.02 m · 5.74 MB</span></div>
+                    <h3 data-i18n="v13_t">Brave Browser, wOS Store & Office</h3>
                     <p data-i18n="v13_d">Browsing wisrovi.dev, installing wpokemon-kids, Calculator, Notes, and wOS Office.</p>
-                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/13_Desktop_Brave_Store_y_Productividad.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/13_Desktop_Brave_Store_y_Productividad.mp4', 'Brave Browser, wOS Store &amp; Office', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/13_Desktop_Brave_Store_y_Productividad.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/13_Desktop_Brave_Store_y_Productividad.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/13_Desktop_Brave_Store_y_Productividad.mp4', 'Brave Browser, wOS Store & Office', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/13_Desktop_Brave_Store_y_Productividad.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
                 </div>
                 <div class="video-card" data-series="desktop">
                     <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/14_Desktop_Dialogo_Experiencia_Usuario.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/14_Desktop_Dialogo_Experiencia_Usuario.mp4', '3-Persona UX Validation Dialogue', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/14_Desktop_Dialogo_Experiencia_Usuario.mp4')" aria-label="3-Persona UX Validation Dialogue"><img src="assets/thumbs/14.jpg" alt="3-Persona UX Validation Dialogue" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
-                    <div class="video-meta"><span>DESKTOP · #14 · M+F DIALOGUE</span><span>5.57 m · 3.70 MB</span></div>
+                    <div class="video-meta"><span>DESKTOP · #14 · 2 SPEAKERS</span><span>5.30 m · 5.83 MB</span></div>
                     <h3 data-i18n="v14_t">3-Persona UX Validation Dialogue</h3>
-                    <p data-i18n="v14_d">UX designer &amp; developer testing beginner, advanced, and expert workflows on :8899.</p>
+                    <p data-i18n="v14_d">2-speaker dialogue testing beginner, advanced, and expert workflows on :8899.</p>
                     <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/14_Desktop_Dialogo_Experiencia_Usuario.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/14_Desktop_Dialogo_Experiencia_Usuario.mp4', '3-Persona UX Validation Dialogue', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/14_Desktop_Dialogo_Experiencia_Usuario.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
                 </div>
                 <div class="video-card" data-series="desktop">
                     <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/15_Desktop_Dialogo_Futuro_Agentes_IA.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/15_Desktop_Dialogo_Futuro_Agentes_IA.mp4', 'Future of AI-Native Operating Systems', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/15_Desktop_Dialogo_Futuro_Agentes_IA.mp4')" aria-label="Future of AI-Native Operating Systems"><img src="assets/thumbs/15.jpg" alt="Future of AI-Native Operating Systems" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
-                    <div class="video-meta"><span>DESKTOP · #15 · M+F DIALOGUE</span><span>5.82 m · 4.02 MB</span></div>
+                    <div class="video-meta"><span>DESKTOP · #15 · 2 SPEAKERS</span><span>5.64 m · 6.35 MB</span></div>
                     <h3 data-i18n="v15_t">Future of AI-Native Operating Systems</h3>
-                    <p data-i18n="v15_d">Full Lite -> Server -> Desktop ecosystem, 20 agentic skills, and bare-metal ISO roadmap.</p>
+                    <p data-i18n="v15_d">Full Lite -> Python 3.15 -> Desktop ecosystem, 20 skills, and bare-metal ISO roadmap.</p>
                     <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/15_Desktop_Dialogo_Futuro_Agentes_IA.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/15_Desktop_Dialogo_Futuro_Agentes_IA.mp4', 'Future of AI-Native Operating Systems', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/15_Desktop_Dialogo_Futuro_Agentes_IA.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                </div>
+                <div class="video-card" data-series="lite">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/16_Lite_Mesa_Redonda_92MB_vs_Gigantes.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/16_Lite_Mesa_Redonda_92MB_vs_Gigantes.mp4', 'Roundtable: 92 MB vs. 2 GB Distros', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/16_Lite_Mesa_Redonda_92MB_vs_Gigantes.mp4')" aria-label="Roundtable: 92 MB vs. 2 GB Distros"><img src="assets/thumbs/16.jpg" alt="Roundtable: 92 MB vs. 2 GB Distros" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>LITE · #16 · 4 SPEAKERS</span><span>3.35 m · 6.53 MB</span></div>
+                    <h3 data-i18n="v16_t">Roundtable: 92 MB vs. 2 GB Distros</h3>
+                    <p data-i18n="v16_d">4 engineers debating why static musl wOS Lite beats bloated server images.</p>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/16_Lite_Mesa_Redonda_92MB_vs_Gigantes.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/16_Lite_Mesa_Redonda_92MB_vs_Gigantes.mp4', 'Roundtable: 92 MB vs. 2 GB Distros', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/16_Lite_Mesa_Redonda_92MB_vs_Gigantes.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                </div>
+                <div class="video-card" data-series="lite">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/17_Lite_Panel_Ubuntu_Sin_Curva_Aprendizaje.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/17_Lite_Panel_Ubuntu_Sin_Curva_Aprendizaje.mp4', 'Panel: Ubuntu UX, Zero Learning Curve', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/17_Lite_Panel_Ubuntu_Sin_Curva_Aprendizaje.mp4')" aria-label="Panel: Ubuntu UX, Zero Learning Curve"><img src="assets/thumbs/17.jpg" alt="Panel: Ubuntu UX, Zero Learning Curve" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>LITE · #17 · 3 SPEAKERS</span><span>2.91 m · 5.85 MB</span></div>
+                    <h3 data-i18n="v17_t">Panel: Ubuntu UX, Zero Learning Curve</h3>
+                    <p data-i18n="v17_d">3 speakers testing transparent ls, cat, df, du, rg, and wos help live.</p>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/17_Lite_Panel_Ubuntu_Sin_Curva_Aprendizaje.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/17_Lite_Panel_Ubuntu_Sin_Curva_Aprendizaje.mp4', 'Panel: Ubuntu UX, Zero Learning Curve', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/17_Lite_Panel_Ubuntu_Sin_Curva_Aprendizaje.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                </div>
+                <div class="video-card" data-series="lite">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/18_Lite_Debate_Seguridad_Musl_Cero_Glibc.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/18_Lite_Debate_Seguridad_Musl_Cero_Glibc.mp4', '5-Speaker Debate: Zero-glibc Security', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/18_Lite_Debate_Seguridad_Musl_Cero_Glibc.mp4')" aria-label="5-Speaker Debate: Zero-glibc Security"><img src="assets/thumbs/18.jpg" alt="5-Speaker Debate: Zero-glibc Security" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>LITE · #18 · 5 SPEAKERS</span><span>3.23 m · 6.45 MB</span></div>
+                    <h3 data-i18n="v18_t">5-Speaker Debate: Zero-glibc Security</h3>
+                    <p data-i18n="v18_d">5 specialists auditing minimal attack surface and static Rust binaries.</p>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/18_Lite_Debate_Seguridad_Musl_Cero_Glibc.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/18_Lite_Debate_Seguridad_Musl_Cero_Glibc.mp4', '5-Speaker Debate: Zero-glibc Security', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/18_Lite_Debate_Seguridad_Musl_Cero_Glibc.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                </div>
+                <div class="video-card" data-series="lite">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/19_Lite_Reto_IoT_Edge_En_Vivo_SSH.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/19_Lite_Reto_IoT_Edge_En_Vivo_SSH.mp4', 'Live Edge/IoT Challenge Over SSH :2224', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/19_Lite_Reto_IoT_Edge_En_Vivo_SSH.mp4')" aria-label="Live Edge/IoT Challenge Over SSH :2224"><img src="assets/thumbs/19.jpg" alt="Live Edge/IoT Challenge Over SSH :2224" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>LITE · #19 · 4 SPEAKERS</span><span>3.17 m · 6.52 MB</span></div>
+                    <h3 data-i18n="v19_t">Live Edge/IoT Challenge Over SSH :2224</h3>
+                    <p data-i18n="v19_d">4 engineers running live hardware discovery and fleet diagnostics over SSH.</p>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/19_Lite_Reto_IoT_Edge_En_Vivo_SSH.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/19_Lite_Reto_IoT_Edge_En_Vivo_SSH.mp4', 'Live Edge/IoT Challenge Over SSH :2224', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/19_Lite_Reto_IoT_Edge_En_Vivo_SSH.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                </div>
+                <div class="video-card" data-series="lite">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/20_Lite_Veredicto_Arquitectos_wOS_Lite.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/20_Lite_Veredicto_Arquitectos_wOS_Lite.mp4', 'Architects\' Verdict on wOS Lite', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/20_Lite_Veredicto_Arquitectos_wOS_Lite.mp4')" aria-label="Architects' Verdict on wOS Lite"><img src="assets/thumbs/20.jpg" alt="Architects' Verdict on wOS Lite" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>LITE · #20 · 5 SPEAKERS</span><span>3.10 m · 6.33 MB</span></div>
+                    <h3 data-i18n="v20_t">Architects' Verdict on wOS Lite</h3>
+                    <p data-i18n="v20_d">5-speaker final verdict on deploying wOS Lite in production edge nodes.</p>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/20_Lite_Veredicto_Arquitectos_wOS_Lite.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/20_Lite_Veredicto_Arquitectos_wOS_Lite.mp4', 'Architects\' Verdict on wOS Lite', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/20_Lite_Veredicto_Arquitectos_wOS_Lite.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                </div>
+                <div class="video-card" data-series="python">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/21_Python_Mesa_Redonda_123MB_MLOps.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/21_Python_Mesa_Redonda_123MB_MLOps.mp4', 'Roundtable: 123 MB MLOps Engine', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/21_Python_Mesa_Redonda_123MB_MLOps.mp4')" aria-label="Roundtable: 123 MB MLOps Engine"><img src="assets/thumbs/21.jpg" alt="Roundtable: 123 MB MLOps Engine" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>PYTHON 3.15 · #21 · 4 SPEAKERS</span><span>3.20 m · 4.79 MB</span></div>
+                    <h3 data-i18n="v21_t">Roundtable: 123 MB MLOps Engine</h3>
+                    <p data-i18n="v21_d">4 engineers comparing wOS Python 3.15 vs multi-GB CUDA/Ubuntu containers.</p>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/21_Python_Mesa_Redonda_123MB_MLOps.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/21_Python_Mesa_Redonda_123MB_MLOps.mp4', 'Roundtable: 123 MB MLOps Engine', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/21_Python_Mesa_Redonda_123MB_MLOps.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                </div>
+                <div class="video-card" data-series="python">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/22_Python_Panel_PyO3_Hardware_Real.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/22_Python_Panel_PyO3_Hardware_Real.mp4', 'Panel: PyO3 Real Hardware Telemetry', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/22_Python_Panel_PyO3_Hardware_Real.mp4')" aria-label="Panel: PyO3 Real Hardware Telemetry"><img src="assets/thumbs/22.jpg" alt="Panel: PyO3 Real Hardware Telemetry" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>PYTHON 3.15 · #22 · 3 SPEAKERS</span><span>3.22 m · 4.91 MB</span></div>
+                    <h3 data-i18n="v22_t">Panel: PyO3 Real Hardware Telemetry</h3>
+                    <p data-i18n="v22_d">3 speakers calling wos_sys directly from Python 3.15.3 with zero mocks.</p>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/22_Python_Panel_PyO3_Hardware_Real.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/22_Python_Panel_PyO3_Hardware_Real.mp4', 'Panel: PyO3 Real Hardware Telemetry', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/22_Python_Panel_PyO3_Hardware_Real.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                </div>
+                <div class="video-card" data-series="python">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/23_Python_Debate_wprotect_IA_En_RAM.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/23_Python_Debate_wprotect_IA_En_RAM.mp4', '5-Speaker Debate: wprotect RAM-Only AI', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/23_Python_Debate_wprotect_IA_En_RAM.mp4')" aria-label="5-Speaker Debate: wprotect RAM-Only AI"><img src="assets/thumbs/23.jpg" alt="5-Speaker Debate: wprotect RAM-Only AI" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>PYTHON 3.15 · #23 · 5 SPEAKERS</span><span>3.23 m · 4.91 MB</span></div>
+                    <h3 data-i18n="v23_t">5-Speaker Debate: wprotect RAM-Only AI</h3>
+                    <p data-i18n="v23_d">5 specialists discussing Nuitka .so, AES-256-GCM, and memfd_create on wOS.</p>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/23_Python_Debate_wprotect_IA_En_RAM.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/23_Python_Debate_wprotect_IA_En_RAM.mp4', '5-Speaker Debate: wprotect RAM-Only AI', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/23_Python_Debate_wprotect_IA_En_RAM.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                </div>
+                <div class="video-card" data-series="python">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/24_Python_Reto_MCP_Agentes_Autonomos.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/24_Python_Reto_MCP_Agentes_Autonomos.mp4', 'Autonomous FastMCP Agents Challenge', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/24_Python_Reto_MCP_Agentes_Autonomos.mp4')" aria-label="Autonomous FastMCP Agents Challenge"><img src="assets/thumbs/24.jpg" alt="Autonomous FastMCP Agents Challenge" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>PYTHON 3.15 · #24 · 4 SPEAKERS</span><span>3.22 m · 4.77 MB</span></div>
+                    <h3 data-i18n="v24_t">Autonomous FastMCP Agents Challenge</h3>
+                    <p data-i18n="v24_d">4 engineers orchestrating wos-mcp tools and Wisrovi Suite profiles live.</p>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/24_Python_Reto_MCP_Agentes_Autonomos.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/24_Python_Reto_MCP_Agentes_Autonomos.mp4', 'Autonomous FastMCP Agents Challenge', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/24_Python_Reto_MCP_Agentes_Autonomos.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                </div>
+                <div class="video-card" data-series="python">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/25_Python_Veredicto_Produccion_Python315.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/25_Python_Veredicto_Produccion_Python315.mp4', 'Production Verdict: wOS Python 3.15', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/25_Python_Veredicto_Produccion_Python315.mp4')" aria-label="Production Verdict: wOS Python 3.15"><img src="assets/thumbs/25.jpg" alt="Production Verdict: wOS Python 3.15" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>PYTHON 3.15 · #25 · 5 SPEAKERS</span><span>3.36 m · 5.04 MB</span></div>
+                    <h3 data-i18n="v25_t">Production Verdict: wOS Python 3.15</h3>
+                    <p data-i18n="v25_d">5-speaker consensus on running verify_wos.sh and AI workloads in 123 MB.</p>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/25_Python_Veredicto_Produccion_Python315.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/25_Python_Veredicto_Produccion_Python315.mp4', 'Production Verdict: wOS Python 3.15', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/25_Python_Veredicto_Produccion_Python315.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                </div>
+                <div class="video-card" data-series="desktop">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/26_Desktop_Mesa_Redonda_415MB_Sin_Bloat.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/26_Desktop_Mesa_Redonda_415MB_Sin_Bloat.mp4', 'Roundtable: 415 MB Zero-Bloat Desktop', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/26_Desktop_Mesa_Redonda_415MB_Sin_Bloat.mp4')" aria-label="Roundtable: 415 MB Zero-Bloat Desktop"><img src="assets/thumbs/26.jpg" alt="Roundtable: 415 MB Zero-Bloat Desktop" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>DESKTOP · #26 · 4 SPEAKERS</span><span>4.39 m · 4.77 MB</span></div>
+                    <h3 data-i18n="v26_t">Roundtable: 415 MB Zero-Bloat Desktop</h3>
+                    <p data-i18n="v26_d">4 speakers exploring a full Rust+Python desktop without legacy OS overhead.</p>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/26_Desktop_Mesa_Redonda_415MB_Sin_Bloat.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/26_Desktop_Mesa_Redonda_415MB_Sin_Bloat.mp4', 'Roundtable: 415 MB Zero-Bloat Desktop', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/26_Desktop_Mesa_Redonda_415MB_Sin_Bloat.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                </div>
+                <div class="video-card" data-series="desktop">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/27_Desktop_Panel_Dolphin_Terminator_Brave.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/27_Desktop_Panel_Dolphin_Terminator_Brave.mp4', 'Panel: Dolphin, Terminator & Brave', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/27_Desktop_Panel_Dolphin_Terminator_Brave.mp4')" aria-label="Panel: Dolphin, Terminator & Brave"><img src="assets/thumbs/27.jpg" alt="Panel: Dolphin, Terminator & Brave" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>DESKTOP · #27 · 3 SPEAKERS</span><span>3.33 m · 3.82 MB</span></div>
+                    <h3 data-i18n="v27_t">Panel: Dolphin, Terminator & Brave</h3>
+                    <p data-i18n="v27_d">3 engineers driving split-view files, split-pane terminal, and Rust web browsing.</p>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/27_Desktop_Panel_Dolphin_Terminator_Brave.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/27_Desktop_Panel_Dolphin_Terminator_Brave.mp4', 'Panel: Dolphin, Terminator & Brave', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/27_Desktop_Panel_Dolphin_Terminator_Brave.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                </div>
+                <div class="video-card" data-series="desktop">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/28_Desktop_Debate_UX_Nino_a_Experto.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/28_Desktop_Debate_UX_Nino_a_Experto.mp4', '5-Speaker UX Debate: Kid to Expert', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/28_Desktop_Debate_UX_Nino_a_Experto.mp4')" aria-label="5-Speaker UX Debate: Kid to Expert"><img src="assets/thumbs/28.jpg" alt="5-Speaker UX Debate: Kid to Expert" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>DESKTOP · #28 · 5 SPEAKERS</span><span>4.36 m · 4.78 MB</span></div>
+                    <h3 data-i18n="v28_t">5-Speaker UX Debate: Kid to Expert</h3>
+                    <p data-i18n="v28_d">5 voices testing accessibility for beginners, power users, and kernel experts.</p>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/28_Desktop_Debate_UX_Nino_a_Experto.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/28_Desktop_Debate_UX_Nino_a_Experto.mp4', '5-Speaker UX Debate: Kid to Expert', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/28_Desktop_Debate_UX_Nino_a_Experto.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                </div>
+                <div class="video-card" data-series="desktop">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/29_Desktop_Reto_Productividad_Store_Office.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/29_Desktop_Reto_Productividad_Store_Office.mp4', 'Productivity Challenge: Store & Office', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/29_Desktop_Reto_Productividad_Store_Office.mp4')" aria-label="Productivity Challenge: Store & Office"><img src="assets/thumbs/29.jpg" alt="Productivity Challenge: Store & Office" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>DESKTOP · #29 · 4 SPEAKERS</span><span>4.05 m · 4.44 MB</span></div>
+                    <h3 data-i18n="v29_t">Productivity Challenge: Store & Office</h3>
+                    <p data-i18n="v29_d">4 speakers installing wpokemon-kids, crunching numbers, and editing docs.</p>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/29_Desktop_Reto_Productividad_Store_Office.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/29_Desktop_Reto_Productividad_Store_Office.mp4', 'Productivity Challenge: Store & Office', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/29_Desktop_Reto_Productividad_Store_Office.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
+                </div>
+                <div class="video-card" data-series="desktop">
+                    <a class="video-thumb" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/30_Desktop_Gran_Final_Ecosistema_wOS.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/30_Desktop_Gran_Final_Ecosistema_wOS.mp4', 'Grand Finale: The Complete wOS Ecosystem', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/30_Desktop_Gran_Final_Ecosistema_wOS.mp4')" aria-label="Grand Finale: The Complete wOS Ecosystem"><img src="assets/thumbs/30.jpg" alt="Grand Finale: The Complete wOS Ecosystem" loading="lazy" /><span class="video-play"><i class="fas fa-play"></i></span></a>
+                    <div class="video-meta"><span>DESKTOP · #30 · 5 SPEAKERS</span><span>4.47 m · 4.95 MB</span></div>
+                    <h3 data-i18n="v30_t">Grand Finale: The Complete wOS Ecosystem</h3>
+                    <p data-i18n="v30_d">All 5 speakers uniting Lite, Python 3.15, Desktop, 20 skills, and bare-metal vision.</p>
+                    <a class="video-link" href="https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/30_Desktop_Gran_Final_Ecosistema_wOS.mp4" onclick="return openVideoModal(event, 'https://raw.githubusercontent.com/wisrovi/wOS/main/media/marketing/30_Desktop_Gran_Final_Ecosistema_wOS.mp4', 'Grand Finale: The Complete wOS Ecosystem', 'https://github.com/wisrovi/wOS/blob/main/media/marketing/30_Desktop_Gran_Final_Ecosistema_wOS.mp4')"><i class="fas fa-play-circle"></i> <span data-i18n="watch_gh">Watch Video</span></a>
                 </div>
             </div>
         </div>
@@ -1711,11 +1814,11 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 vid_eyebrow: "Narrated Demos",
                 vid_title_1: "Marketing",
                 vid_title_2: "Video Showcase",
-                vid_subtitle: "15 live-recorded H.264/AAC demos (>5 min each) across wOS Lite, wOS Python 3.15, and wOS Desktop — including 6 Male+Female dialogues.",
-                vf_all: "All (15)",
-                vf_lite: "wOS Lite (5)",
-                vf_server: "wOS Python (5)",
-                vf_desktop: "wOS Desktop (5)",
+                vid_subtitle: "30 studio-grade 24fps H.264/AAC demos with 5 distinct neural voices and auto-ducking music — including 15 multi-speaker roundtables (3–5 voices) playable directly here.",
+                vf_all: "All (30)",
+                vf_lite: "wOS Lite (10)",
+                vf_server: "wOS Python 3.15 (10)",
+                vf_desktop: "wOS Desktop (10)",
                 watch_gh: "Watch Video",
                 v1_t: "wOS Lite: Pure Static musl Architecture",
                 v1_d: "92.40 MB ISO with 0% glibc, 0% Python, Rust PID 1, and wos fetch MOTD.",
@@ -1724,9 +1827,9 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 v3_t: "wos-tui, broot, zellij & wos-pkg",
                 v3_d: "Deep walkthrough of wos-tui, broot, zellij, gitui, xh, and static nano/edit.",
                 v4_t: "Sysadmin vs. Architect: Why 92 MB Wins",
-                v4_d: "Male & female engineers debating wOS Lite vs bloated distros with live wos-hw JSON.",
+                v4_d: "2-speaker debate comparing wOS Lite vs bloated distros with live wos-hw JSON.",
                 v5_t: "From Zero to Production Over SSH :2224",
-                v5_d: "Interactive dialogue running zoxide, fd + rg, duf + dust, and wos-browser.",
+                v5_d: "2-speaker interactive session running zoxide, fd + rg, duf + dust, and wos-browser.",
                 v6_t: "wOS Python 3.15: Lite + Python 3.15.3",
                 v6_d: "123.05 MB ISO combining identical Zsh terminal parity with compiled Python 3.15.3.",
                 v7_t: "PyO3 Hardware Bridge & wos-mcp",
@@ -1734,7 +1837,7 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 v8_t: "wprotect AI Hardening on wOS Python",
                 v8_d: "Nuitka .so compilation, AES-256-GCM weights, memfd_create, and Ed25519 verification.",
                 v9_t: "MLOps & Edge Clusters Dialogue",
-                v9_d: "Male MLOps engineer & female security lead running live wos_sys and GPU checks.",
+                v9_d: "2-speaker dialogue running live wos_sys and GPU checks over SSH :2223.",
                 v10_t: "QA Verification & SSH Productivity",
                 v10_d: "Two engineers running verify_wos.sh, wos-pkg, eza, duf, dust, and wos help on :2223.",
                 v11_t: "Binary Universe Desktop & wOS Start",
@@ -1744,9 +1847,39 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 v13_t: "Brave Browser, wOS Store & Office",
                 v13_d: "Browsing wisrovi.dev, installing wpokemon-kids, Calculator, Notes, and wOS Office.",
                 v14_t: "3-Persona UX Validation Dialogue",
-                v14_d: "UX designer & developer testing beginner, advanced, and expert workflows on :8899.",
+                v14_d: "2-speaker dialogue testing beginner, advanced, and expert workflows on :8899.",
                 v15_t: "Future of AI-Native Operating Systems",
-                v15_d: "Full Lite -> Server -> Desktop ecosystem, 20 agentic skills, and bare-metal ISO roadmap.",
+                v15_d: "Full Lite -> Python 3.15 -> Desktop ecosystem, 20 skills, and bare-metal ISO roadmap.",
+                v16_t: "Roundtable: 92 MB vs. 2 GB Distros",
+                v16_d: "4 engineers debating why static musl wOS Lite beats bloated server images.",
+                v17_t: "Panel: Ubuntu UX, Zero Learning Curve",
+                v17_d: "3 speakers testing transparent ls, cat, df, du, rg, and wos help live.",
+                v18_t: "5-Speaker Debate: Zero-glibc Security",
+                v18_d: "5 specialists auditing minimal attack surface and static Rust binaries.",
+                v19_t: "Live Edge/IoT Challenge Over SSH :2224",
+                v19_d: "4 engineers running live hardware discovery and fleet diagnostics over SSH.",
+                v20_t: "Architects' Verdict on wOS Lite",
+                v20_d: "5-speaker final verdict on deploying wOS Lite in production edge nodes.",
+                v21_t: "Roundtable: 123 MB MLOps Engine",
+                v21_d: "4 engineers comparing wOS Python 3.15 vs multi-GB CUDA/Ubuntu containers.",
+                v22_t: "Panel: PyO3 Real Hardware Telemetry",
+                v22_d: "3 speakers calling wos_sys directly from Python 3.15.3 with zero mocks.",
+                v23_t: "5-Speaker Debate: wprotect RAM-Only AI",
+                v23_d: "5 specialists discussing Nuitka .so, AES-256-GCM, and memfd_create on wOS.",
+                v24_t: "Autonomous FastMCP Agents Challenge",
+                v24_d: "4 engineers orchestrating wos-mcp tools and Wisrovi Suite profiles live.",
+                v25_t: "Production Verdict: wOS Python 3.15",
+                v25_d: "5-speaker consensus on running verify_wos.sh and AI workloads in 123 MB.",
+                v26_t: "Roundtable: 415 MB Zero-Bloat Desktop",
+                v26_d: "4 speakers exploring a full Rust+Python desktop without legacy OS overhead.",
+                v27_t: "Panel: Dolphin, Terminator & Brave",
+                v27_d: "3 engineers driving split-view files, split-pane terminal, and Rust web browsing.",
+                v28_t: "5-Speaker UX Debate: Kid to Expert",
+                v28_d: "5 voices testing accessibility for beginners, power users, and kernel experts.",
+                v29_t: "Productivity Challenge: Store & Office",
+                v29_d: "4 speakers installing wpokemon-kids, crunching numbers, and editing docs.",
+                v30_t: "Grand Finale: The Complete wOS Ecosystem",
+                v30_d: "All 5 speakers uniting Lite, Python 3.15, Desktop, 20 skills, and bare-metal vision.",
                 auth_eyebrow: "Architect & Maintainer",
                 auth_bio: "Principal Software Engineer & AI Solutions Architect | Ph.D. Fellowship Candidate in AI & Formal Verification. Creator of the 23-package Wisrovi Python Suite, NeuralForgeAI, and wOS.",
                 auth_cta: "Star wOS on GitHub",
@@ -1863,11 +1996,11 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 vid_eyebrow: "Demostraciones Narradas",
                 vid_title_1: "Galería de",
                 vid_title_2: "Vídeos Marketing",
-                vid_subtitle: "15 demos grabadas en vivo (>5 min c/u) en H.264/AAC entre wOS Lite, wOS Python 3.15 y wOS Desktop — incluyendo 6 diálogos Hombre+Mujer.",
-                vf_all: "Todos (15)",
-                vf_lite: "wOS Lite (5)",
-                vf_server: "wOS Python (5)",
-                vf_desktop: "wOS Desktop (5)",
+                vid_subtitle: "30 demos en calidad estudio 24fps con 5 voces neuronales y música con auto-ducking — incluyendo 15 mesas redondas (3–5 voces) reproducibles aquí mismo.",
+                vf_all: "Todos (30)",
+                vf_lite: "wOS Lite (10)",
+                vf_server: "wOS Python 3.15 (10)",
+                vf_desktop: "wOS Desktop (10)",
                 watch_gh: "Ver Vídeo",
                 v1_t: "wOS Lite: Arquitectura musl Estática Pura",
                 v1_d: "ISO de 92.40 MB con 0% glibc, 0% Python, Rust PID 1 y MOTD wos fetch.",
@@ -1876,9 +2009,9 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 v3_t: "wos-tui, broot, zellij y wos-pkg",
                 v3_d: "Recorrido por wos-tui, broot, zellij, gitui, xh y nano/edit estático.",
                 v4_t: "Sysadmin vs Arquitecta: Por qué Ganan 92 MB",
-                v4_d: "Debate entre ingenieros comparando wOS Lite frente a distros pesadas con wos-hw JSON.",
+                v4_d: "Debate a 2 voces comparando wOS Lite frente a distros pesadas con wos-hw JSON.",
                 v5_t: "De Cero a Producción por SSH :2224",
-                v5_d: "Diálogo interactivo ejecutando zoxide, fd + rg, duf + dust y wos-browser.",
+                v5_d: "Diálogo a 2 voces ejecutando zoxide, fd + rg, duf + dust y wos-browser.",
                 v6_t: "wOS Python 3.15: Lite + Python 3.15.3",
                 v6_d: "ISO de 123.05 MB uniendo la misma terminal Zsh con Python 3.15.3 compilado desde fuente.",
                 v7_t: "Puente Hardware PyO3 y wos-mcp",
@@ -1886,7 +2019,7 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 v8_t: "Hardening IA con wprotect en wOS Python",
                 v8_d: "Compilación Nuitka .so, pesos AES-256-GCM, memfd_create y firma Ed25519.",
                 v9_t: "Diálogo de MLOps y Clusters Edge",
-                v9_d: "Ingeniero MLOps y líder de seguridad ejecutando wos_sys y chequeos GPU en vivo.",
+                v9_d: "Diálogo a 2 voces ejecutando wos_sys y chequeos GPU en vivo por SSH :2223.",
                 v10_t: "Verificación QA y Productividad SSH",
                 v10_d: "Dos ingenieros ejecutando verify_wos.sh, wos-pkg, eza, duf, dust y wos help en :2223.",
                 v11_t: "Escritorio Universo Binario y wOS Start",
@@ -1896,9 +2029,39 @@ ssh -p 2222 root@localhost   <span class="code-comment"># Desktop (+ Web :8899)<
                 v13_t: "Navegador Brave, wOS Store y Office",
                 v13_d: "Navegando a wisrovi.dev, instalando wpokemon-kids, Calculadora, Notas y wOS Office.",
                 v14_t: "Diálogo de Validación UX 3 Perfiles",
-                v14_d: "Diseñador UX y desarrolladora probando flujos básico, avanzado y experto en :8899.",
+                v14_d: "Diálogo a 2 voces probando flujos básico, avanzado y experto en :8899.",
                 v15_t: "Futuro de los SO Nativos para Agentes IA",
-                v15_d: "Ecosistema completo Lite -> Server -> Desktop, 20 skills y hoja de ruta bare-metal.",
+                v15_d: "Ecosistema completo Lite -> Python 3.15 -> Desktop, 20 skills y hoja de ruta bare-metal.",
+                v16_t: "Mesa Redonda: 92 MB vs Distros de 2 GB",
+                v16_d: "4 ingenieros debatiendo por qué wOS Lite musl supera a imágenes pesadas.",
+                v17_t: "Panel: UX Ubuntu sin Curva de Aprendizaje",
+                v17_d: "3 locutores probando ls, cat, df, du, rg y wos help en vivo.",
+                v18_t: "Debate a 5 Voces: Seguridad Cero-glibc",
+                v18_d: "5 especialistas auditando superficie mínima y binarios Rust estáticos.",
+                v19_t: "Reto IoT/Edge en Vivo por SSH :2224",
+                v19_d: "4 ingenieros ejecutando telemetría de hardware y diagnósticos por SSH.",
+                v20_t: "Veredicto de Arquitectos sobre wOS Lite",
+                v20_d: "Veredicto a 5 voces sobre el despliegue de wOS Lite en nodos edge.",
+                v21_t: "Mesa Redonda: Motor MLOps de 123 MB",
+                v21_d: "4 ingenieros comparando wOS Python 3.15 frente a contenedores de gigabytes.",
+                v22_t: "Panel: Telemetría Real PyO3 en Python",
+                v22_d: "3 locutores invocando wos_sys desde Python 3.15.3 sin simulaciones.",
+                v23_t: "Debate a 5 Voces: IA en RAM con wprotect",
+                v23_d: "5 especialistas analizando Nuitka .so, AES-256-GCM y memfd_create en wOS.",
+                v24_t: "Reto de Agentes Autónomos FastMCP",
+                v24_d: "4 ingenieros orquestando herramientas wos-mcp y perfiles Wisrovi en vivo.",
+                v25_t: "Veredicto de Producción: wOS Python 3.15",
+                v25_d: "Consenso a 5 voces ejecutando verify_wos.sh y cargas IA en 123 MB.",
+                v26_t: "Mesa Redonda: Escritorio de 415 MB sin Bloat",
+                v26_d: "4 locutores explorando un escritorio Rust+Python sin sobrecarga heredada.",
+                v27_t: "Panel: Dolphin, Terminator y Brave",
+                v27_d: "3 ingenieros probando archivos split-view, terminal dividida y navegador Rust.",
+                v28_t: "Debate UX a 5 Voces: De Niño a Experto",
+                v28_d: "5 voces probando usabilidad para principiantes, usuarios avanzados y expertos.",
+                v29_t: "Reto de Productividad: Store y Office",
+                v29_d: "4 locutores instalando wpokemon-kids, calculando y editando documentos.",
+                v30_t: "Gran Final: Ecosistema Completo wOS",
+                v30_d: "Las 5 voces uniendo Lite, Python 3.15, Desktop, 20 skills y visión bare-metal.",
                 auth_eyebrow: "Arquitecto y Mantenedor",
                 auth_bio: "Principal Software Engineer & AI Solutions Architect | Candidato a Beca Doctoral en IA y Verificación Formal. Creador de la Suite Wisrovi (23 paquetes PyPI), NeuralForgeAI y wOS.",
                 auth_cta: "Dar Estrella en GitHub",

@@ -1,0 +1,1134 @@
+[
+  {
+    "filename": "16_Lite_Mesa_Redonda_92MB_vs_Gigantes.mp4",
+    "edition": "lite",
+    "ssh_port": 2224,
+    "title": "Mesa Redonda: 92.40 MB de wOS Lite contra Gigantes de 3 GB",
+    "is_dialogue": true,
+    "scenes": [
+      {
+        "title": "HOOK · ¿Tres Gigas para un Servidor?",
+        "commands": [
+          "wos fetch"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "¿En serio seguimos descargando tres gigabytes de imagen ISO solo para levantar un nodo Linux en producción?"
+          },
+          {
+            "speaker": "E",
+            "text": "Pues claro, Jorge, si quieres estabilidad, drivers reales y utilidades modernas no te queda más remedio que tragar con eso."
+          },
+          {
+            "speaker": "A",
+            "text": "Mira esta terminal en vivo, Tomás: noventa y dos punto cuarenta megabytes totales y ya estamos conectados por SSH."
+          }
+        ]
+      },
+      {
+        "title": "El Tamaño Real en Disco",
+        "commands": [
+          "df -h",
+          "du -sh /opt/wos /usr /etc"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "A ver, noventa y dos megas me suena a sistema capado sin ni siquiera herramientas básicas de diagnóstico."
+          },
+          {
+            "speaker": "A",
+            "text": "Ejecutamos df y du delante tuyo: el sistema raíz completo pesa apenas setenta y cinco punto cuarenta megabytes."
+          },
+          {
+            "speaker": "B",
+            "text": "Y aun así trae auditoría nativa, salida JSON y cero paquetes zombis que nadie recuerda actualizar."
+          }
+        ]
+      },
+      {
+        "title": "Cero Python, Cero Lastre",
+        "commands": [
+          "which python3 || echo '0% Python en el sistema base'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "En mis pipelines de CI/CD, mover imágenes de tres gigas quema minutos valiosos y satura el registro."
+          },
+          {
+            "speaker": "B",
+            "text": "Aquí tenemos cero por ciento Python en el sistema base, sin intérpretes ocultos devorando memoria RAM."
+          },
+          {
+            "speaker": "E",
+            "text": "Espera un segundo, ¿ni siquiera usáis Python para los scripts de inicialización del arranque?"
+          },
+          {
+            "speaker": "A",
+            "text": "Nada de nada, todo corre como binario nativo compilado directamente contra el kernel Linux."
+          }
+        ]
+      },
+      {
+        "title": "Cero Glibc, Puro Musl Estático",
+        "commands": [
+          "ls -la /lib/ld-musl*",
+          "cat /etc/os-release"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Además hay cero por ciento glibc: todo el espacio de usuario está compilado con musl estático puro."
+          },
+          {
+            "speaker": "B",
+            "text": "Menos código heredado significa menos superficie de ataque y arranques completamente deterministas en cada reinicio."
+          },
+          {
+            "speaker": "C",
+            "text": "Y adiós al clásico infierno de librerías compartidas rotas cuando mueves un binario entre servidores."
+          }
+        ]
+      },
+      {
+        "title": "Herramientas Modernas de Serie",
+        "commands": [
+          "rg --version",
+          "jaq --version"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Vale, pero si entro a depurar un incidente a las tres de la mañana, no quiero pelearme con un busybox pelado."
+          },
+          {
+            "speaker": "C",
+            "text": "Tienes ripgrep y jaq preinstalados de fábrica, mucho más rápidos que grep y jq tradicionales."
+          },
+          {
+            "speaker": "A",
+            "text": "Son binarios modernos en Rust y C listos desde el primer segundo sin tocar repositorios externos."
+          }
+        ]
+      },
+      {
+        "title": "Exploración Visual Instantánea",
+        "commands": [
+          "ll /opt/wos",
+          "tree -L 2 /opt/wos"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Oye, pues ll y tree responden al instante, se siente más ágil que mi propio portátil de trabajo."
+          },
+          {
+            "speaker": "C",
+            "text": "Porque no hay capas pesadas ni demonios ociosos frenando cada llamada al sistema."
+          },
+          {
+            "speaker": "B",
+            "text": "Y bajo /opt/wos todo queda separado con orden quirúrgico para facilitar cualquier auditoría."
+          }
+        ]
+      },
+      {
+        "title": "Hardware en JSON Nativo",
+        "commands": [
+          "wos hw scan --json | jaq '.cpu, .memory'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Prueba ahora wos hw scan con salida JSON y pásalo directamente por jaq en esta misma consola."
+          },
+          {
+            "speaker": "E",
+            "text": "Impresionante, inventario completo de procesador y memoria estructurado sin instalar ni un agente externo."
+          },
+          {
+            "speaker": "C",
+            "text": "Eso lo conectas directo a tu inventario automático por SSH y te olvidas de scripts frágiles."
+          }
+        ]
+      },
+      {
+        "title": "Memoria Libre Real",
+        "commands": [
+          "free -m",
+          "uname -a"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Mira free menos m: el sistema operativo consume una fracción mínima y deja la RAM libre para tus cargas."
+          },
+          {
+            "speaker": "E",
+            "text": "En mis distros habituales solo el arranque ya se come cientos de megas antes de abrir nada."
+          }
+        ]
+      },
+      {
+        "title": "Interfaz TUI Integrada",
+        "commands": [
+          "wos-tui --version",
+          "wos help"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Y si prefieres panel visual en terminal, wos-tui viene compilado dentro de esos noventa y dos megas."
+          },
+          {
+            "speaker": "C",
+            "text": "Además wos help resume todo el ecosistema para que cualquier compañero nuevo se oriente en segundos."
+          },
+          {
+            "speaker": "B",
+            "text": "Todo en el puerto SSH dos mil doscientos veinticuatro sin depender de interfaces web pesadas."
+          }
+        ]
+      },
+      {
+        "title": "El Veredicto del Escéptico",
+        "commands": [
+          "du -sh /"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Admito mi derrota: estaba pagando tres gigabytes de grasa innecesaria en cada máquina virtual que desplegaba."
+          },
+          {
+            "speaker": "B",
+            "text": "La ligereza extrema no consiste en recortar capacidades, sino en diseñar con precisión de ingeniería."
+          }
+        ]
+      },
+      {
+        "title": "Cierre · Descarga wOS Lite",
+        "commands": [
+          "wos fetch"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "wOS Lite versión cero punto uno punto cero: noventa y dos punto cuarenta megas, cero Python y cero glibc."
+          },
+          {
+            "speaker": "C",
+            "text": "Pruébalo en tu laboratorio hoy mismo y cuéntanos cuántos gigabytes acabas de jubilar."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "17_Lite_Panel_Ubuntu_Sin_Curva_Aprendizaje.mp4",
+    "edition": "lite",
+    "ssh_port": 2224,
+    "title": "Panel Técnico: Vienes de Ubuntu y Dominas wOS Lite en 3 Minutos",
+    "is_dialogue": true,
+    "scenes": [
+      {
+        "title": "HOOK · ¿Cambiar de Distro Duele?",
+        "commands": [
+          "wos fetch"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "A mí no me vendáis otro Linux raro donde tengo que reaprender hasta cómo listar un simple directorio."
+          },
+          {
+            "speaker": "A",
+            "text": "Si ya sabes manejar Ubuntu o Debian, Tomás, ya sabes operar wOS Lite versión cero punto uno punto cero."
+          },
+          {
+            "speaker": "D",
+            "text": "Te reto a escribir tus comandos de siempre ahora mismo por SSH en el puerto dos mil doscientos veinticuatro."
+          }
+        ]
+      },
+      {
+        "title": "Tus Comandos de Siempre, Más Rápidos",
+        "commands": [
+          "ls -la /",
+          "ll /etc"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "A ver qué pasa si tiro un ls y un ll de toda la vida sobre la raíz y la carpeta /etc."
+          },
+          {
+            "speaker": "D",
+            "text": "Exactamente la misma ergonomía POSIX, pero respaldada por binarios estáticos que no esperan librerías dinámicas."
+          },
+          {
+            "speaker": "A",
+            "text": "Cero curva de aprendizaje para el equipo y cien por ciento velocidad nativa desde el primer comando."
+          }
+        ]
+      },
+      {
+        "title": "Árbol y Lectura sin Sorpresas",
+        "commands": [
+          "tree -L 2 /etc",
+          "cat /etc/os-release"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Vale, tree y cat responden idénticos a mi estación de trabajo Ubuntu, sin banderas raras."
+          },
+          {
+            "speaker": "A",
+            "text": "Respetamos la jerarquía estándar de archivos para que cualquier runbook de tu empresa siga funcionando igual."
+          },
+          {
+            "speaker": "D",
+            "text": "Incluso un operador de guardia cansado se siente cómodo desde el primer minuto."
+          }
+        ]
+      },
+      {
+        "title": "Espacio en Disco sin Misterios",
+        "commands": [
+          "df -h",
+          "du -sh /var /tmp /opt/wos"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Comprobemos df y du ahora mismo, porque en sistemas ligeros siempre me cambian las opciones."
+          },
+          {
+            "speaker": "D",
+            "text": "Aquí todo responde limpio y además ves la diferencia brutal: menos de cien megas ocupados en disco."
+          },
+          {
+            "speaker": "A",
+            "text": "La ISO completa pesa noventa y dos punto cuarenta megabytes, casi treinta veces menos que una distro convencional."
+          }
+        ]
+      },
+      {
+        "title": "Búsqueda Turbo con Ripgrep",
+        "commands": [
+          "rg -n \"VERSION\" /etc/os-release"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Si estás acostumbrado a grep, prueba rg para localizar claves en archivos de configuración en milisegundos."
+          },
+          {
+            "speaker": "E",
+            "text": "Brutal, ya no tengo que recordar ni instalar paquetes extra después de cada despliegue limpio."
+          },
+          {
+            "speaker": "D",
+            "text": "En campo eso significa resolver incidencias antes de que caiga la cobertura."
+          }
+        ]
+      },
+      {
+        "title": "JSON sin Sufrir con Sed ni Awk",
+        "commands": [
+          "wos hw scan --json | jaq '.storage'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "En proyectos Edge siempre sufrimos parseando salidas de hardware con expresiones regulares frágiles."
+          },
+          {
+            "speaker": "A",
+            "text": "Con wos hw scan en JSON y jaq extraes almacenamiento, CPU o red en una sola tubería."
+          },
+          {
+            "speaker": "E",
+            "text": "Eso en Ubuntu me obliga a instalar jq y dependencias adicionales en cada nodo remoto."
+          }
+        ]
+      },
+      {
+        "title": "Cero Python, Cero Conflictos de Entorno",
+        "commands": [
+          "which python3 || echo '0% Python: cero conflictos de pip'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Aquí hay cero por ciento Python, así que olvídate de romper el sistema por actualizar un paquete."
+          },
+          {
+            "speaker": "E",
+            "text": "Cuántas madrugadas perdidas por un conflicto de Python en producción, no quiero ni recordarlo."
+          },
+          {
+            "speaker": "A",
+            "text": "Y también cero por ciento glibc: todo el sistema corre sobre musl estático puro."
+          }
+        ]
+      },
+      {
+        "title": "Estructura Clara bajo /opt/wos",
+        "commands": [
+          "ll /opt/wos",
+          "tree -L 2 /opt/wos"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Mira qué limpio queda todo bajo /opt/wos: binarios propios y configuración perfectamente separados."
+          },
+          {
+            "speaker": "E",
+            "text": "Nada de cientos de archivos dispersos por todo el sistema."
+          }
+        ]
+      },
+      {
+        "title": "Ayuda Clara y TUI Lista",
+        "commands": [
+          "wos help",
+          "wos-tui --version"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Cuando quieras explorar utilidades propias, wos help te guía y wos-tui te ofrece control visual."
+          },
+          {
+            "speaker": "D",
+            "text": "Incluso por una conexión SSH lenta de satélite o 4G funciona fluido como la seda."
+          }
+        ]
+      },
+      {
+        "title": "El Cambio Mental de Tomás",
+        "commands": [
+          "ls -la /lib/ld-musl*"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Me habéis pillado: esperaba una consola hostil y parece mi casa de siempre pero en versión supersónica."
+          },
+          {
+            "speaker": "A",
+            "text": "Musl puro por debajo, ergonomía familiar por encima y noventa y dos punto cuarenta megas de ISO."
+          }
+        ]
+      },
+      {
+        "title": "Cierre · Migra Sin Fricción",
+        "commands": [
+          "wos fetch"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Si vienes de Ubuntu o Debian, ya estás capacitado para operar wOS Lite hoy mismo."
+          },
+          {
+            "speaker": "E",
+            "text": "Me llevo la ISO al rack de pruebas esta misma tarde sin pensarlo dos veces."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "18_Lite_Debate_Seguridad_Musl_Cero_Glibc.mp4",
+    "edition": "lite",
+    "ssh_port": 2224,
+    "title": "Debate de Seguridad: Por Qué Cero Glibc y Musl Estático Blindan tu Infraestructura",
+    "is_dialogue": true,
+    "scenes": [
+      {
+        "title": "HOOK · Tu Mayor Vulnerabilidad es tu Libc",
+        "commands": [
+          "wos fetch"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "La mayoría de equipos parchea firewalls mientras deja millones de líneas de glibc expuestas en cada servidor."
+          },
+          {
+            "speaker": "E",
+            "text": "Pero glibc es el estándar de la industria, Ximena, ¿no es arriesgado abandonarla en producción?"
+          },
+          {
+            "speaker": "A",
+            "text": "Arriesgado es cargar décadas de deuda técnica cuando puedes compilar todo en musl estático puro."
+          }
+        ]
+      },
+      {
+        "title": "Auditoría de Librerías en Vivo",
+        "commands": [
+          "ls -la /lib/ld-musl*",
+          "cat /etc/os-release"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Mira la consola: cero por ciento glibc en todo el sistema de archivos de wOS Lite."
+          },
+          {
+            "speaker": "C",
+            "text": "Cada vez que sale un fallo crítico en glibc, en distros grandes nos toca reconstruir cientos de imágenes."
+          },
+          {
+            "speaker": "D",
+            "text": "Y en nodos Edge remotos, una actualización rota de librerías compartidas puede dejarte sin acceso físico."
+          }
+        ]
+      },
+      {
+        "title": "Cero Python: Adiós a la Cadena de Suministro Frágil",
+        "commands": [
+          "which python3 || echo '0% Python: superficie mínima'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Ahora suma el segundo pilar de seguridad: cero por ciento Python en el sistema base."
+          },
+          {
+            "speaker": "E",
+            "text": "¿Eso elimina también vectores de ejecución de scripts arbitrarios durante una fase de post-explotación?"
+          },
+          {
+            "speaker": "B",
+            "text": "Exactamente, un atacante no encuentra intérpretes ni gestores de paquetes listos para descargar payloads."
+          },
+          {
+            "speaker": "C",
+            "text": "Y además desaparece el ruido de alertas de vulnerabilidades en cientos de librerías Python transitivas."
+          }
+        ]
+      },
+      {
+        "title": "Binarios Estáticos y Determinismo",
+        "commands": [
+          "ll /opt/wos",
+          "wos-tui --version"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Cada binario clave está enlazado de forma estática contra musl, evitando secuestros clásicos por carga dinámica."
+          },
+          {
+            "speaker": "C",
+            "text": "En auditorías de cumplimiento, saber exactamente qué entra en noventa y dos punto cuarenta megas vale oro."
+          },
+          {
+            "speaker": "D",
+            "text": "Lo que verificas en laboratorio es exactamente lo que arranca en la planta industrial."
+          }
+        ]
+      },
+      {
+        "title": "Inspección Rápida de Configuración",
+        "commands": [
+          "rg -n \"root\" /etc/passwd",
+          "tree -L 2 /etc"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Con rg y tree puedo auditar usuarios locales y archivos de configuración en dos segundos."
+          },
+          {
+            "speaker": "D",
+            "text": "Cuanto menos código superfluo hay en el nodo, más fácil es detectar cualquier anomalía."
+          },
+          {
+            "speaker": "B",
+            "text": "La visibilidad inmediata por SSH es clave cuando respondes ante un incidente real."
+          }
+        ]
+      },
+      {
+        "title": "Huella Mínima en Disco y Memoria",
+        "commands": [
+          "df -h",
+          "du -sh /usr /etc /opt/wos"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Menos paquetes significa menos puertos abiertos, menos demonios ociosos y menos falsos positivos en alertas."
+          },
+          {
+            "speaker": "B",
+            "text": "En ciberseguridad la simplicidad radical siempre gana como primera línea de defensa preventiva."
+          },
+          {
+            "speaker": "A",
+            "text": "Y al ocupar menos de cien megas en disco, puedes validar la integridad completa en segundos."
+          }
+        ]
+      },
+      {
+        "title": "Telemetría de Hardware Verificable",
+        "commands": [
+          "wos hw scan --json | jaq '.cpu, .network'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Incluso el inventario con wos hw scan sale en JSON limpio para nuestros SIEM sin instalar agentes pesados."
+          },
+          {
+            "speaker": "E",
+            "text": "Y filtrado al vuelo con jaq en el propio nodo sin abrir brechas ni servicios extra."
+          },
+          {
+            "speaker": "C",
+            "text": "Eso simplifica cualquier respuesta ante incidentes en entornos aislados o con poco ancho de banda."
+          }
+        ]
+      },
+      {
+        "title": "Comparativa de Superficie de Ataque",
+        "commands": [
+          "ls /usr/bin | wc -l",
+          "ps"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Cuenta los binarios instalados y los procesos activos: solo lo estrictamente necesario para operar."
+          },
+          {
+            "speaker": "E",
+            "text": "Es la primera vez que veo una tabla de procesos tan limpia tras un arranque completo."
+          },
+          {
+            "speaker": "B",
+            "text": "Si no está instalado, nadie puede explotarlo."
+          }
+        ]
+      },
+      {
+        "title": "Operación Segura por Defecto",
+        "commands": [
+          "wos help"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "No necesitas endurecer el sistema durante horas porque wOS Lite nace endurecido por diseño."
+          },
+          {
+            "speaker": "C",
+            "text": "De fábrica a producción con la misma imagen compacta de noventa y dos punto cuarenta megas."
+          },
+          {
+            "speaker": "D",
+            "text": "Y con wos help cualquier auditor revisa las capacidades del sistema sin adivinar comandos."
+          }
+        ]
+      },
+      {
+        "title": "Memoria Limpia sin Procesos Ocultos",
+        "commands": [
+          "free -m"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Sin servicios en segundo plano innecesarios, la memoria queda intacta y predecible en todo momento."
+          },
+          {
+            "speaker": "E",
+            "text": "Así es mucho más fácil detectar cualquier comportamiento anómalo en tiempo real."
+          }
+        ]
+      },
+      {
+        "title": "Cierre · Seguridad por Sustracción",
+        "commands": [
+          "wos fetch"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Cero glibc, cero Python y musl estático: la verdadera seguridad empieza por lo que decides no incluir."
+          },
+          {
+            "speaker": "E",
+            "text": "Convencido al cien por cien, esto redefine por completo nuestra línea base de servidores."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "19_Lite_Reto_IoT_Edge_En_Vivo_SSH.mp4",
+    "edition": "lite",
+    "ssh_port": 2224,
+    "title": "Reto en Vivo por SSH: Domina un Nodo Edge IoT en 92.40 MB",
+    "is_dialogue": true,
+    "scenes": [
+      {
+        "title": "HOOK · Sesenta Segundos para Diagnosticar un Nodo",
+        "commands": [
+          "wos fetch"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Tomás, tienes un nodo Edge recién encendido por SSH en el puerto dos mil doscientos veinticuatro: diagnostícalo ya."
+          },
+          {
+            "speaker": "E",
+            "text": "¿Un nodo de noventa y dos punto cuarenta megas sin Python ni agentes pesados? Acepto el reto en vivo."
+          },
+          {
+            "speaker": "C",
+            "text": "El reloj está corriendo, vamos a comprobar cuánto tardas en sacar hardware, disco y red."
+          }
+        ]
+      },
+      {
+        "title": "Paso 1: Inventario Hardware en JSON",
+        "commands": [
+          "wos hw scan --json | jaq '.'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Lanzo wos hw scan en formato JSON y lo paso por jaq para inspeccionar toda la placa."
+          },
+          {
+            "speaker": "A",
+            "text": "En menos de un segundo ya tienes CPU, memoria RAM, almacenamiento y adaptadores detectados."
+          },
+          {
+            "speaker": "D",
+            "text": "En campo, ahorrar ese tiempo cuando estás colgado de una antena celular lo cambia todo."
+          }
+        ]
+      },
+      {
+        "title": "Paso 2: Verificar Almacenamiento Flash",
+        "commands": [
+          "df -h",
+          "du -sh /opt/wos /var"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Reviso df y du: apenas ocupa espacio y deja casi toda la tarjeta industrial libre para telemetría."
+          },
+          {
+            "speaker": "C",
+            "text": "Y al minimizar escrituras innecesarias, alargas muchísimo la vida útil de las memorias flash."
+          },
+          {
+            "speaker": "A",
+            "text": "Menos desgaste de disco equivale a menos visitas técnicas a sitios remotos."
+          }
+        ]
+      },
+      {
+        "title": "Paso 3: Inspección del Sistema de Archivos",
+        "commands": [
+          "tree -L 2 /opt/wos",
+          "ll /etc"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Ahora comprueba la estructura interna bajo /opt/wos y /etc sin instalar ni un paquete adicional."
+          },
+          {
+            "speaker": "E",
+            "text": "Todo ordenado al milímetro, nada de carpetas caóticas ni scripts temporales perdidos por el sistema."
+          },
+          {
+            "speaker": "C",
+            "text": "Así da gusto automatizar auditorías en flotas enteras."
+          }
+        ]
+      },
+      {
+        "title": "Paso 4: Búsqueda Instantánea en Configuraciones",
+        "commands": [
+          "rg -n \"wOS\" /etc/os-release",
+          "cat /etc/os-release"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Con ripgrep integrado buscas cualquier parámetro en archivos de configuración al instante."
+          },
+          {
+            "speaker": "E",
+            "text": "Cero latencia, parece que estuviera trabajando en local y no a través de un túnel SSH."
+          },
+          {
+            "speaker": "D",
+            "text": "Y cat confirma al vuelo la versión exacta desplegada en el dispositivo."
+          }
+        ]
+      },
+      {
+        "title": "Paso 5: Confirmar Ausencia de Lastre",
+        "commands": [
+          "which python3 || echo '0% Python confirmado'",
+          "ls -la /lib/ld-musl*"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Confirma ahora el stack subyacente: cero por ciento Python y cero por ciento glibc."
+          },
+          {
+            "speaker": "D",
+            "text": "Puro musl estático diseñado para aguantar cortes eléctricos y volver en línea en segundos."
+          },
+          {
+            "speaker": "E",
+            "text": "Sin intérpretes pesados que se corrompan tras un apagón brusco."
+          }
+        ]
+      },
+      {
+        "title": "Paso 6: Chequeo Rápido de Red",
+        "commands": [
+          "wos hw scan --json | jaq '.network'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Extraigo únicamente la sección de red con jaq para alimentar nuestro monitoreo centralizado."
+          },
+          {
+            "speaker": "A",
+            "text": "Una sola tubería limpia que puedes disparar desde cualquier orquestador SSH sin agentes residentes."
+          },
+          {
+            "speaker": "C",
+            "text": "Y responde en milisegundos incluso sobre enlaces satelitales o redes industriales congestionadas."
+          }
+        ]
+      },
+      {
+        "title": "Paso 7: Memoria Disponible en Borde",
+        "commands": [
+          "free -m",
+          "uname -a"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Mira free menos m: casi toda la RAM física queda libre para tus contenedores o sensores."
+          },
+          {
+            "speaker": "E",
+            "text": "Eso me permite usar hardware Edge mucho más económico sin sacrificar estabilidad operativa."
+          },
+          {
+            "speaker": "C",
+            "text": "Y con menos consumo de memoria también bajas la temperatura en cajas selladas sin ventilador."
+          }
+        ]
+      },
+      {
+        "title": "Paso 8: Consola TUI en el Borde",
+        "commands": [
+          "wos-tui --version",
+          "wos help"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Y si mandas a un técnico de campo al sitio, abre wos-tui o consulta wos help directamente."
+          },
+          {
+            "speaker": "E",
+            "text": "Prueba superada en tiempo récord, no eché en falta absolutamente ninguna herramienta."
+          },
+          {
+            "speaker": "A",
+            "text": "Todo incluido dentro del mismo binario ligero sin descargas posteriores."
+          }
+        ]
+      },
+      {
+        "title": "Despliegue Masivo en Flotas IoT",
+        "commands": [
+          "ls -la /"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Imagina actualizar mil gateways remotos bajando noventa y dos punto cuarenta megas en lugar de dos gigabytes."
+          },
+          {
+            "speaker": "D",
+            "text": "Ahorro directo en datos móviles, ventanas de mantenimiento más cortas y menor tasa de fallos."
+          },
+          {
+            "speaker": "A",
+            "text": "Escala igual de bien en un nodo único que en diez mil dispositivos distribuidos."
+          }
+        ]
+      },
+      {
+        "title": "Cierre · Edge Sin Compromisos",
+        "commands": [
+          "wos fetch"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "wOS Lite versión cero punto uno punto cero: velocidad extrema desde el centro de datos hasta el borde."
+          },
+          {
+            "speaker": "E",
+            "text": "Este reto en vivo acaba de jubilar todas nuestras imágenes pesadas de IoT."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "20_Lite_Veredicto_Arquitectos_wOS_Lite.mp4",
+    "edition": "lite",
+    "ssh_port": 2224,
+    "title": "El Veredicto Final: Cinco Especialistas Evalúan wOS Lite v0.1.0",
+    "is_dialogue": true,
+    "scenes": [
+      {
+        "title": "HOOK · ¿Cumple wOS Lite la Promesa?",
+        "commands": [
+          "wos fetch"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Llevamos toda la serie poniendo a prueba wOS Lite en vivo: hoy toca dar el veredicto sin filtros."
+          },
+          {
+            "speaker": "E",
+            "text": "Yo empecé dudando seriamente de que noventa y dos punto cuarenta megas sirvieran para producción real."
+          },
+          {
+            "speaker": "B",
+            "text": "Veamos qué concluye cada especialidad después de exprimir el sistema por SSH."
+          }
+        ]
+      },
+      {
+        "title": "Veredicto de Seguridad",
+        "commands": [
+          "ls -la /lib/ld-musl*",
+          "which python3 || echo '0% Python'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Desde seguridad e IA: cero por ciento glibc y cero por ciento Python reducen drásticamente la superficie de ataque."
+          },
+          {
+            "speaker": "A",
+            "text": "Cada binario estático en musl elimina clases enteras de fallos ligados a dependencias dinámicas."
+          },
+          {
+            "speaker": "E",
+            "text": "Y hace muchísimo más rápidas las auditorías de cumplimiento antes de salir a producción."
+          }
+        ]
+      },
+      {
+        "title": "Veredicto DevOps y CI/CD",
+        "commands": [
+          "df -h",
+          "du -sh /opt/wos"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Desde DevOps: desplegar una ISO de noventa y dos punto cuarenta megas acelera pipelines y ahorra almacenamiento."
+          },
+          {
+            "speaker": "E",
+            "text": "Y el arranque casi instantáneo te permite escalar réplicas efímeras en cuestión de segundos."
+          },
+          {
+            "speaker": "B",
+            "text": "Menos espera en cada ciclo significa entregas continuas mucho más fiables."
+          }
+        ]
+      },
+      {
+        "title": "Veredicto Edge e IoT",
+        "commands": [
+          "wos hw scan --json | jaq '.cpu, .storage'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "En Edge e IoT, tener wos hw scan con salida JSON y jaq nativo nos ahorra agentes pesados."
+          },
+          {
+            "speaker": "C",
+            "text": "Menos consumo de memoria y procesador significa hardware más económico, fresco y duradero."
+          },
+          {
+            "speaker": "A",
+            "text": "Todo diseñado para resistir redes inestables sin perder capacidad de diagnóstico."
+          }
+        ]
+      },
+      {
+        "title": "Veredicto de Usabilidad Linux",
+        "commands": [
+          "ll /",
+          "tree -L 2 /opt/wos"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Como sysadmin Linux clásico, agradezco que ls, ll, tree y cat funcionen igual sin fricción."
+          },
+          {
+            "speaker": "D",
+            "text": "Ya no tienes que elegir entre minimalismo extremo y comodidad operativa en la terminal."
+          },
+          {
+            "speaker": "C",
+            "text": "Cualquier ingeniero del equipo entra por el puerto dos mil doscientos veinticuatro y produce al instante."
+          }
+        ]
+      },
+      {
+        "title": "Diagnóstico Ultra Rápido",
+        "commands": [
+          "rg -n \"LITE\" /etc/os-release || cat /etc/os-release"
+        ],
+        "dialogue": [
+          {
+            "speaker": "B",
+            "text": "Con ripgrep y jaq integrados, revisar configuraciones y telemetría lleva apenas milisegundos."
+          },
+          {
+            "speaker": "A",
+            "text": "Herramientas de última generación empaquetadas con disciplina quirúrgica desde la base."
+          },
+          {
+            "speaker": "D",
+            "text": "Y sin tener que compilar ni instalar paquetes externos en mitad de una guardia."
+          }
+        ]
+      },
+      {
+        "title": "Operación Visual en Terminal",
+        "commands": [
+          "wos-tui --version",
+          "wos help"
+        ],
+        "dialogue": [
+          {
+            "speaker": "C",
+            "text": "Incluso wos-tui y wos help vienen de serie para que cualquier operador domine el nodo rápido."
+          },
+          {
+            "speaker": "E",
+            "text": "Esto es minimalismo bien pensado, no una lista incómoda de carencias."
+          },
+          {
+            "speaker": "D",
+            "text": "Tienes ayuda clara y consola interactiva sin instalar ni un megabyte extra."
+          }
+        ]
+      },
+      {
+        "title": "Consistencia Total de la Plataforma",
+        "commands": [
+          "uname -a",
+          "free -m"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "Observa la memoria libre en pantalla: prácticamente toda la RAM queda disponible para tus aplicaciones reales."
+          },
+          {
+            "speaker": "B",
+            "text": "Tu sistema operativo vuelve a ser un cimiento silencioso, rápido y verificable de extremo a extremo."
+          },
+          {
+            "speaker": "C",
+            "text": "Arranca igual en un servidor bare metal, una máquina virtual o un nodo Edge remoto."
+          }
+        ]
+      },
+      {
+        "title": "Adiós al Mantenimiento Pesado",
+        "commands": [
+          "which python3 || echo '0% Python, 0% glibc'"
+        ],
+        "dialogue": [
+          {
+            "speaker": "E",
+            "text": "Eliminar Python y glibc del sistema base nos quita de encima la mitad de los parches semanales."
+          },
+          {
+            "speaker": "B",
+            "text": "Menos piezas móviles significa menos incidentes y noches mucho más tranquilas para todo el equipo."
+          }
+        ]
+      },
+      {
+        "title": "La Recomendación del Equipo",
+        "commands": [
+          "ls -la /opt/wos"
+        ],
+        "dialogue": [
+          {
+            "speaker": "D",
+            "text": "Si despliegas nodos Edge, laboratorios efímeros o servidores dedicados, dale una oportunidad hoy mismo."
+          },
+          {
+            "speaker": "E",
+            "text": "Yo ya migré mis plantillas base y no vuelvo jamás a las imágenes pesadas de tres gigas."
+          },
+          {
+            "speaker": "C",
+            "text": "Es la mejora de eficiencia más directa que puedes aplicar en tu infraestructura este año."
+          }
+        ]
+      },
+      {
+        "title": "Cierre · Bienvenidos a wOS Lite",
+        "commands": [
+          "wos fetch"
+        ],
+        "dialogue": [
+          {
+            "speaker": "A",
+            "text": "wOS Lite versión cero punto uno punto cero: noventa y dos punto cuarenta megas de pura ingeniería."
+          },
+          {
+            "speaker": "B",
+            "text": "Descárgalo, conéctate por SSH y compruébalo tú mismo en tu propia máquina."
+          }
+        ]
+      }
+    ]
+  }
+]

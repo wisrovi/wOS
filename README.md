@@ -296,31 +296,7 @@ cd baremetal
 | [`media/`](media/README.md) | Raw screenshots, [`annotated/`](media/annotated/README.md) callouts, and [`marketing/`](media/marketing/README.md) narrated videos |
 | [`scripts/`](scripts/README.md) | Verification (`verify_wos.sh`), MOTD (`wos-welcome.sh`), and media generation scripts |
 | [`tests/`](tests/README.md) | `pytest` security, functional, GUI, CLI, and MCP test suite |
-| [`papers/`](papers/AGENTS.md) | IEEE bilingual (`EN`/`ES`) research papers across `D/`, `ID/`, and `IDI/` tracks |
-| [`.agents/skills/`](.agents/skills) | 21 domain skills + [`AGENTS.md`](AGENTS.md) |
-
----
-
-## Scientific Research & IEEE Papers
-
-All **wOS** papers are authored in IEEE double-column format (`en/` & `es/`) with zero synthetic data and reproducible `evidencias/run_all.sh` harnesses:
-
-| ID | Track | Title | Status | PDFs |
-| :--- | :---: | :--- | :---: | :--- |
-| `paper_d1` | `D` | Zero-Base Operating System Engineering: Architectural Parity and Footprint Scaling Across Static musl, Python 3.15, and Embedded Web Desktop Editions | `APPROVED` (4 pp.) | [EN](papers/D/paper_d1_zero_base_editions_parity/en/main.pdf) · [ES](papers/D/paper_d1_zero_base_editions_parity/es/main.pdf) |
-| `paper_d2` | `D` | Memory-Safe PID 1 Supervision in Rust: Deterministic Hardware Snapshotting and Multi-Daemon Lifecycle Control in wos-init | `APPROVED` (4 pp.) | [EN](papers/D/paper_d2_pid1_rust_supervision/en/main.pdf) · [ES](papers/D/paper_d2_pid1_rust_supervision/es/main.pdf) |
-| `paper_d3` | `D` | Zero-Learning-Curve Systems Administration: Transparent Muscle-Memory Command Mapping to Static Rust/Go Binaries and ratatui TUI | `APPROVED` (4 pp.) | [EN](papers/D/paper_d3_transparent_zsh_wagents_tui/en/main.pdf) · [ES](papers/D/paper_d3_transparent_zsh_wagents_tui/es/main.pdf) |
-| `paper_d4` | `D` | From Scratch RootFS to Bootable Bare-Metal ISO: Reproducible Container-to-Initramfs Packaging and QEMU Verification | `APPROVED` (4 pp.) | [EN](papers/D/paper_d4_baremetal_iso_qemu_pipeline/en/main.pdf) · [ES](papers/D/paper_d4_baremetal_iso_qemu_pipeline/es/main.pdf) |
-| `paper_d5` | `D` | Reproducible Upstream Source Compilation for Minimalist Linux: Static musl vs. glibc Toolchain Pipelines in wOS | `APPROVED` (4 pp.) | [EN](papers/D/paper_d5_cross_compilation_musl_toolchain/en/main.pdf) · [ES](papers/D/paper_d5_cross_compilation_musl_toolchain/es/main.pdf) |
-| `paper_id1` | `I+D` | Single-Binary Embedded Web Desktops in Rust: HTTP/WebSocket PTY Multiplexing, Per-Boot CSRF Tokens, and Path Confinement | `APPROVED` (4 pp.) | [EN](papers/ID/paper_id1_rust_web_desktop_pty_security/en/main.pdf) · [ES](papers/ID/paper_id1_rust_web_desktop_pty_security/es/main.pdf) |
-| `paper_id2` | `I+D` | Pure-Rust Web Engine and Brave-Inspired Content Shielding for Minimalist musl and glibc Operating Systems | `APPROVED` (4 pp.) | [EN](papers/ID/paper_id2_pure_rust_browser_brave_shields/en/main.pdf) · [ES](papers/ID/paper_id2_pure_rust_browser_brave_shields/es/main.pdf) |
-| `paper_id3` | `I+D` | REA-Driven Web Desktop Architecture: Systematic Capability Distillation from Mature Native Apps into a Zero-Framework Workspace | `APPROVED` (4 pp.) | [EN](papers/ID/paper_id3_rea_zero_framework_desktop_apps/en/main.pdf) · [ES](papers/ID/paper_id3_rea_zero_framework_desktop_apps/es/main.pdf) |
-| `paper_id4` | `I+D` | SHA-256 Verified Package Management and Declarative TOML Workload Profiles for Modular Linux Distributions | `APPROVED` (4 pp.) | [EN](papers/ID/paper_id4_sha256_pkg_declarative_profiles/en/main.pdf) · [ES](papers/ID/paper_id4_sha256_pkg_declarative_profiles/es/main.pdf) |
-| `paper_id5` | `I+D` | Dependency-Free Interactive OS Subsystems in Rust: Multi-Base Arithmetic, Network State Control, and Persistent Notes | `APPROVED` (4 pp.) | [EN](papers/ID/paper_id5_rust_calc_net_notes_subsystems/en/main.pdf) · [ES](papers/ID/paper_id5_rust_calc_net_notes_subsystems/es/main.pdf) |
-| `paper_idi1` | `I+D+i` | Deterministic Hardware Truth for Autonomous AI Agents: Zero-Copy Kernel Sysfs Discovery via Rust, PyO3, and Model Context Protocol | `APPROVED` (4 pp.) | [EN](papers/IDI/paper_idi1_deterministic_hw_pyo3_mcp/en/main.pdf) · [ES](papers/IDI/paper_idi1_deterministic_hw_pyo3_mcp/es/main.pdf) |
-| `paper_idi2` | `I+D+i` | In-Memory Confidentiality for Edge AI Microservices on Minimalist Linux: Selective Nuitka Compilation and AES-256-GCM via memfd_create | `APPROVED` (4 pp.) | [EN](papers/IDI/paper_idi2_wprotect_memfd_edge_ai/en/main.pdf) · [ES](papers/IDI/paper_idi2_wprotect_memfd_edge_ai/es/main.pdf) |
-| `paper_idi3` | `I+D+i` | AI-Native Operating System Orchestration: Pre-Flight Hardware Contract Validation via FastMCP and Operational Agent Skills | `APPROVED` (4 pp.) | [EN](papers/IDI/paper_idi3_ai_native_os_agent_orchestration/en/main.pdf) · [ES](papers/IDI/paper_idi3_ai_native_os_agent_orchestration/es/main.pdf) |
-| `paper_idi4` | `I+D+i` | Continuous Multi-Edition Verification and Reproducible Audiovisual Twin Generation for From-Scratch Operating Systems | `APPROVED` (4 pp.) | [EN](papers/IDI/paper_idi4_automated_qa_and_audiovisual_twin/en/main.pdf) · [ES](papers/IDI/paper_idi4_automated_qa_and_audiovisual_twin/es/main.pdf) |
+| [`.agents/skills/`](.agents/skills) | 20 domain skills + [`AGENTS.md`](AGENTS.md) |
 
 ---
 

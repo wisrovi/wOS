@@ -1,0 +1,8 @@
+{
+  "os": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+  "kernel": "7.0.0-42-generic",
+  "arch": "x86_64",
+  "python_host": "Python 3.13.5",
+  "git_commit": "03489b3",
+  "n_iterations": 30
+}

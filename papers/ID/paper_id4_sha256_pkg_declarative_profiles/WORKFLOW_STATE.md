@@ -1,0 +1,5 @@
+PAPER_ID: paper_id4_sha256_pkg_declarative_profiles
+TRACK: ID
+STATUS: APPROVED
+ROUND: 1
+LAST_UPDATED: 2026-12-28

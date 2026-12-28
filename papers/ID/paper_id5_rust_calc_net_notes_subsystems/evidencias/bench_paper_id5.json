@@ -1,0 +1,95 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-12-28T09:26:55Z",
+    "hostname": "2025cima-0065d",
+    "kernel": "7.0.0-42-generic",
+    "arch": "x86_64",
+    "rustc_version": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "wos_git_sha": "03489b3",
+    "n_runs": 30
+  },
+  "calc_rust_api": {
+    "latency": {
+      "n": 30,
+      "min_ms": 0.308,
+      "max_ms": 1.647,
+      "mean_ms": 0.453,
+      "std_ms": 0.253,
+      "p50_ms": 0.381,
+      "p95_ms": 0.884,
+      "p99_ms": 1.647
+    },
+    "sample": {
+      "bin": "1000110011",
+      "hex": "233",
+      "oct": "1063",
+      "ok": true,
+      "result": 563.0
+    }
+  },
+  "calc_python_subprocess_baseline": {
+    "n": 30,
+    "min_ms": 40.954,
+    "max_ms": 61.448,
+    "mean_ms": 48.646,
+    "std_ms": 5.062,
+    "p50_ms": 47.661,
+    "p95_ms": 58.171,
+    "p99_ms": 61.448
+  },
+  "net_status_api": {
+    "latency": {
+      "n": 30,
+      "min_ms": 26.104,
+      "max_ms": 52.473,
+      "mean_ms": 32.892,
+      "std_ms": 6.167,
+      "p50_ms": 31.846,
+      "p95_ms": 48.403,
+      "p99_ms": 52.473
+    },
+    "sample_keys": [
+      "ble_adapters",
+      "ble_available",
+      "wifi_iface",
+      "wifi_networks",
+      "wifi_state"
+    ]
+  },
+  "notes_write_api": {
+    "n": 30,
+    "min_ms": 0.314,
+    "max_ms": 2.219,
+    "mean_ms": 0.601,
+    "std_ms": 0.365,
+    "p50_ms": 0.445,
+    "p95_ms": 1.091,
+    "p99_ms": 2.219
+  },
+  "notes_read_api": {
+    "n": 30,
+    "min_ms": 0.284,
+    "max_ms": 0.917,
+    "mean_ms": 0.479,
+    "std_ms": 0.192,
+    "p50_ms": 0.385,
+    "p95_ms": 0.876,
+    "p99_ms": 0.917
+  },
+  "edge_cases": {
+    "calc_div_zero": {
+      "http": 400,
+      "resp": {
+        "error": "Division by zero",
+        "ok": false
+      }
+    },
+    "net_invalid_ssid": {
+      "http": 400,
+      "resp": {
+        "error": "Error: No network with SSID 'evil;rm -rf /' found.",
+        "ok": false
+      }
+    }
+  }
+}

@@ -296,7 +296,20 @@ cd baremetal
 | [`media/`](media/README.md) | Raw screenshots, [`annotated/`](media/annotated/README.md) callouts, and [`marketing/`](media/marketing/README.md) narrated videos |
 | [`scripts/`](scripts/README.md) | Verification (`verify_wos.sh`), MOTD (`wos-welcome.sh`), and media generation scripts |
 | [`tests/`](tests/README.md) | `pytest` security, functional, GUI, CLI, and MCP test suite |
-| [`.agents/skills/`](.agents/skills) | 20 domain skills + [`AGENTS.md`](AGENTS.md) |
+| [`papers/`](papers/AGENTS.md) | IEEE bilingual (`EN`/`ES`) research papers across `D/`, `ID/`, and `IDI/` tracks |
+| [`.agents/skills/`](.agents/skills) | 21 domain skills + [`AGENTS.md`](AGENTS.md) |
+
+---
+
+## Scientific Research & IEEE Papers
+
+All **wOS** papers are authored in IEEE double-column format (`en/` & `es/`) with zero synthetic data and reproducible `evidencias/run_all.sh` harnesses:
+
+| ID | Track | Title | Status | PDFs |
+| :--- | :---: | :--- | :---: | :--- |
+| `paper_d1` | `D` | Zero-Base Operating System Engineering: Architectural Parity and Footprint Scaling Across Static musl, Python 3.15, and Embedded Web Desktop Editions | `APPROVED` (4 pp.) | [EN](papers/D/paper_d1_zero_base_editions_parity/en/main.pdf) · [ES](papers/D/paper_d1_zero_base_editions_parity/es/main.pdf) |
+| `paper_id1` | `I+D` | Single-Binary Embedded Web Desktops in Rust: HTTP/WebSocket PTY Multiplexing, Per-Boot CSRF Tokens, and Path Confinement | `APPROVED` (4 pp.) | [EN](papers/ID/paper_id1_rust_web_desktop_pty_security/en/main.pdf) · [ES](papers/ID/paper_id1_rust_web_desktop_pty_security/es/main.pdf) |
+| `paper_idi1` | `I+D+i` | Deterministic Hardware Truth for Autonomous AI Agents: Zero-Copy Kernel Sysfs Discovery via Rust, PyO3, and Model Context Protocol | `APPROVED` (4 pp.) | [EN](papers/IDI/paper_idi1_deterministic_hw_pyo3_mcp/en/main.pdf) · [ES](papers/IDI/paper_idi1_deterministic_hw_pyo3_mcp/es/main.pdf) |
 
 ---
 

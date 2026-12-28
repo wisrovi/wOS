@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:13,928
+En la parte uno vimos la base de Panel Técnico: crates/wos-sys (PyO3 + Maturin. Hoy vamos directo a Puertas Booleanas con wos_sys.get_readiness().
+
+2
+00:00:14,278 --> 00:00:28,054
+get_readiness() sintetiza toda esa matriz en cuatro puertas booleanas: mlops_gpu_ready, audio_dsp_ready, iot_serial_ready y network_ready.
+
+3
+00:00:28,404 --> 00:00:37,860
+Y si necesitas la foto completa del nodo en un solo diccionario tipado de Python, scan_hardware() unifica todos los subsistemas para exportación JSON o auditoría automatizada.
+
+4
+00:00:38,210 --> 00:00:47,714
+Es exactamente el mismo backend nativo en Rust que alimenta tanto a la CLI wos hw scan como al servidor JSON-RPC wos-mcp por entrada y salida estándar.

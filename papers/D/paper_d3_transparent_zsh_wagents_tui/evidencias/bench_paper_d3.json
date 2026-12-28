@@ -1,0 +1,133 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-12-28T09:09:17Z",
+    "hostname": "2025cima-0065d",
+    "kernel": "7.0.0-42-generic",
+    "arch": "x86_64",
+    "docker_version": "Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2",
+    "wos_git_sha": "fb149d2",
+    "n_runs": 30
+  },
+  "tool_comparisons": {
+    "list_dir": {
+      "wos_lite_musl": {
+        "n": 30,
+        "min_ms": 45.725,
+        "max_ms": 65.753,
+        "mean_ms": 52.282,
+        "std_ms": 5.113,
+        "p50_ms": 50.54,
+        "p95_ms": 62.468,
+        "p99_ms": 65.753
+      },
+      "ubuntu_gnu": {
+        "n": 30,
+        "min_ms": 44.072,
+        "max_ms": 62.914,
+        "mean_ms": 52.106,
+        "std_ms": 5.795,
+        "p50_ms": 50.226,
+        "p95_ms": 62.912,
+        "p99_ms": 62.914
+      },
+      "wos_cmd": "eza -la /etc",
+      "gnu_cmd": "ls -la /etc"
+    },
+    "read_file": {
+      "wos_lite_musl": {
+        "n": 30,
+        "min_ms": 45.495,
+        "max_ms": 72.822,
+        "mean_ms": 51.41,
+        "std_ms": 5.865,
+        "p50_ms": 49.567,
+        "p95_ms": 65.021,
+        "p99_ms": 72.822
+      },
+      "ubuntu_gnu": {
+        "n": 30,
+        "min_ms": 46.319,
+        "max_ms": 121.139,
+        "mean_ms": 55.648,
+        "std_ms": 16.971,
+        "p50_ms": 51.197,
+        "p95_ms": 108.734,
+        "p99_ms": 121.139
+      },
+      "wos_cmd": "bat -pp /etc/passwd",
+      "gnu_cmd": "cat /etc/passwd"
+    },
+    "regex_search": {
+      "wos_lite_musl": {
+        "n": 30,
+        "min_ms": 43.076,
+        "max_ms": 84.147,
+        "mean_ms": 52.089,
+        "std_ms": 7.972,
+        "p50_ms": 50.646,
+        "p95_ms": 70.411,
+        "p99_ms": 84.147
+      },
+      "ubuntu_gnu": {
+        "n": 30,
+        "min_ms": 42.079,
+        "max_ms": 52.515,
+        "mean_ms": 47.617,
+        "std_ms": 2.77,
+        "p50_ms": 47.952,
+        "p95_ms": 52.119,
+        "p99_ms": 52.515
+      },
+      "wos_cmd": "rg -q root /etc/passwd",
+      "gnu_cmd": "grep -q root /etc/passwd"
+    },
+    "disk_free": {
+      "wos_lite_musl": {
+        "n": 30,
+        "min_ms": 45.122,
+        "max_ms": 60.454,
+        "mean_ms": 49.502,
+        "std_ms": 3.159,
+        "p50_ms": 49.152,
+        "p95_ms": 54.356,
+        "p99_ms": 60.454
+      },
+      "ubuntu_gnu": {
+        "n": 30,
+        "min_ms": 41.279,
+        "max_ms": 54.828,
+        "mean_ms": 46.775,
+        "std_ms": 2.996,
+        "p50_ms": 46.633,
+        "p95_ms": 54.382,
+        "p99_ms": 54.828
+      },
+      "wos_cmd": "duf",
+      "gnu_cmd": "df -h"
+    },
+    "disk_usage": {
+      "wos_lite_musl": {
+        "n": 30,
+        "min_ms": 42.584,
+        "max_ms": 58.669,
+        "mean_ms": 47.061,
+        "std_ms": 3.006,
+        "p50_ms": 46.397,
+        "p95_ms": 51.524,
+        "p99_ms": 58.669
+      },
+      "ubuntu_gnu": {
+        "n": 30,
+        "min_ms": 41.901,
+        "max_ms": 57.343,
+        "mean_ms": 47.63,
+        "std_ms": 3.455,
+        "p50_ms": 47.109,
+        "p95_ms": 52.872,
+        "p99_ms": 57.343
+      },
+      "wos_cmd": "dust -d 1 /etc",
+      "gnu_cmd": "du -sh /etc"
+    }
+  }
+}

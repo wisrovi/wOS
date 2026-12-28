@@ -1,0 +1,11 @@
+1
+00:00:02,000 --> 00:00:14,648
+En la parte uno vimos la base de Puente PyO3 (crates/wos-sys) y Servidor JSON-. Hoy vamos directo a 7 Puertos ESP32, 2 Tarjetas ALSA y 22 NICs.
+
+2
+00:00:14,998 --> 00:00:39,838
+Las tres funciones especializadas completan la matriz de entrada y salida: get_serial_devices() localiza 7 puertos serie USB utilizados por placas ESP32, get_audio_devices() enumera 2 tarjetas ALSA para extracción de espectrogramas en ProcessAudio y get_network_interfaces() inventaría 22 interfaces de red físicas y virtuales para data-fabric.
+
+3
+00:00:40,188 --> 00:01:06,396
+Toda esa telemetría converge en get_readiness(): cuatro booleanos deterministas —mlops_gpu_ready, audio_dsp_ready, iot_serial_ready y network_ready— acompañados del conteo y lista de drivers activos. Un pipeline de wpipe evalúa estas puertas en menos de un milisegundo antes de activar cualquiera de las 23 librerías PyPI de la Suite Wisrovi.

@@ -8,10 +8,10 @@ description: Reglas oficiales de creación, benchmarking empírico, revisión IE
 Define el protocolo obligatorio para diseñar, medir, redactar, compilar y auditar papers IEEE sobre **wOS** dentro de `papers/`.
 
 ## 1. Taxonomía de Tracks y Estructura de Carpetas
-Todos los papers viven en `papers/` clasificados en tres tracks científicos:
-- `papers/D/` (**Desarrollo** — ingeniería de sistemas, construcción `FROM scratch`, paridad de ediciones, tooling CLI/TUI, pipeline ISO).
-- `papers/ID/` (**I+D** — arquitecturas aplicadas, seguridad de escritorio web embebido, motores en Rust, metodología REA, paquetería verificada).
-- `papers/IDI/` (**I+D+i** — frontera doctoral e innovación original: descubrimiento determinista de hardware para agentes MCP, confidencialidad `memfd_create`, orquestación *AI-Native*).
+Todos los papers viven en `papers/` clasificados en tres tracks científicos, y **cada paper DEBE demostrar explícitamente en `Introduction` y `Related Work` por qué pertenece a su categoría** (criterio auditable por el revisor):
+- `papers/D/` (**Desarrollo**): Demuestra ingeniería de sistemas reproducible, construcción `FROM scratch`, paridad operativa y métricas de rendimiento/huella sobre código real.
+- `papers/ID/` (**I+D — Investigación y Desarrollo**): Demuestra resolución de incertidumbre técnica/científica mediante hipótesis (`RQ1–RQ3`), diseño de mecanismos nuevos, metodología reproducible y ablación empírica frente a baselines externos.
+- `papers/IDI/` (**I+D+i — Investigación, Desarrollo e Innovación**): Además de los requisitos de `I+D`, demuestra **novedad diferencial frente al estado del arte** (tabla comparativa explícita contra literatura/sistemas existentes en *Related Work*) e **innovación transferible/aplicable** (nuevo paradigma operativo o de seguridad con impacto medible). Un paper `IDI` sin contraste explícito con el estado del arte ni aporte innovador demostrable debe ser rechazado o degradado a `ID`.
 
 Cada carpeta `papers/<TRACK>/<paper_id>/` contiene:
 - `WORKFLOW_STATE.md` (`STATUS: PLANNED | DRAFT | IN_REVIEW | APPROVED`)

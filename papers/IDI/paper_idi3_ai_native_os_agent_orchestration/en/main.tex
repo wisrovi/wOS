@@ -1,0 +1,188 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!5},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  xleftmargin=1.5em
+}
+
+\title{AI-Native Operating System Orchestration in wOS: Deterministic JSON-RPC 2.0 MCP Tooling, Declarative Profiles, and Agentic Skills}
+
+\author{
+  \IEEEauthorblockN{William Steve Rodriguez Villamizar}
+  \IEEEauthorblockA{
+    wisrovi-suit\\
+    Badajoz, Extremadura, Spain\\
+    \texttt{wisrovi.rodriguez@gmail.com}
+  }
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Traditional operating systems treat artificial intelligence agents as external user-space scripts that scrape unstructured shell output, resulting in brittle parsing and non-deterministic environment discovery. This paper presents and evaluates the AI-native orchestration layer of \texttt{wOS}, which embeds a Model Context Protocol (MCP) JSON-RPC 2.0 stdio server (\texttt{wos-mcp} v0.1.0), five declarative TOML runtime profiles, and 21 structured agentic skill descriptors ($31{,}126\,\text{bytes}$ total) as first-class OS primitives. Measured across $N=30$ live JSON-RPC 2.0 invocations inside the \texttt{wisrovi/wos:v0.1.0-python3.15} container on Docker \texttt{29.1.3}, protocol handshake (\texttt{initialize}) and tool discovery (\texttt{tools/list}) complete in $0.086\,\text{ms}$ and $0.073\,\text{ms}$ warm median latency (with a $307.799\,\text{ms}$ p99 cold-start outlier on first \texttt{initialize}). Typed system inspection (\texttt{wos\_system\_status}), hardware scanning (\texttt{wos\_scan\_hardware}), and declarative profile readiness checks (\texttt{wos\_check\_project}) execute in $2.924\,\text{ms}$ to $3.539\,\text{ms}$ median---delivering structured JSON schemas and hardware-capability proofs within $1.36\,\text{ms}$ of untyped POSIX shell scraping ($1.568\,\text{ms}$ median)---while invalid calls deterministically return JSON-RPC error codes \texttt{-32601}, \texttt{-32602}, and \texttt{-32700}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI-Native Operating System, Model Context Protocol, JSON-RPC 2.0, Agentic Skills, Declarative Profiles, wOS.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Large Language Model (LLM) agents increasingly act as autonomous software engineers and hardware diagnosticians~\cite{yao2023react,xi2025rise}. However, conventional POSIX operating systems expose system state primarily through human-oriented text streams (\texttt{uname}, \texttt{nproc}, \texttt{ls}) whose formatting varies across distributions. Consequently, agents waste context tokens and suffer parsing failures when verifying environment readiness, often misinterpreting missing binaries or incompatible hardware drivers until runtime execution fails.
+
+\texttt{wOS}~\cite{wos_repo_2026} addresses this architectural gap by embedding machine-readable agent orchestration directly into the operating system distribution: a native MCP server (\texttt{wos\_runtime/mcp\_server.py})~\cite{anthropic2024mcp}, typed hardware/OS inspection backed by Rust~\cite{matsakis2014rust}, declarative TOML profile validators (\texttt{validate\_profile\_hardware}), and 21 built-in agentic skill specifications. By elevating environment discovery to a schema-enforced OS primitive, \texttt{wOS} decouples agent reasoning from brittle shell heuristics.
+
+\subsection{Track Justification: Research, Development, and Innovation (I+D+i)}
+This work qualifies as \textbf{Research, Development, and Innovation (I+D+i)} because it introduces a transferable OS-level architectural paradigm---the \emph{AI-Native Operating System}---in which typed JSON-RPC 2.0 MCP contracts, pre-flight hardware-capability readiness proofs (\texttt{ready: true/false}), and versioned agentic skill manifests are co-designed as native container primitives rather than bolted-on user scripts. Beyond engineering (D) and $N=30$ ablation/baseline benchmarking (I+D), it establishes a generalizable contract-first OS discovery model that eliminates brittle shell scraping.
+
+\section{Related Work and State-of-the-Art Comparison}
+Yao et al.~\cite{yao2023react} formalized interleaved reasoning and acting (\textsc{ReAct}) loops for LLM tool use, and Xi et al.~\cite{xi2025rise} surveyed multi-agent orchestration architectures. While the Model Context Protocol (MCP)~\cite{anthropic2024mcp} and JSON-RPC 2.0~\cite{jsonrpc2010} standardize tool discovery and invocation, existing deployments typically wrap external SaaS APIs or single repositories on top of generic Linux images. Consequently, agents still rely on ad-hoc POSIX shell commands whose output formats vary across distributions, forcing orchestrators to maintain fragile regular expressions and incur extra LLM reasoning turns to recover from parsing errors. Table~\ref{tab:sota} contrasts \texttt{wOS} against POSIX shell scraping and external MCP wrappers across output contracts, hardware-capability proofs, and in-image skill availability.
+
+\begin{table}[t]
+\centering
+\caption{State-of-the-Art Comparison for OS-Level Agent Discovery.}
+\label{tab:sota}
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llll}
+\toprule
+\textbf{Approach} & \textbf{Contract} & \textbf{HW Proof} & \textbf{In-Image Skills} \\
+\midrule
+POSIX Shell & Unstructured text & Manual & None \\
+External MCP & Typed JSON (app) & None & Repo-external \\
+\texttt{wOS} AI-Native & Typed JSON-RPC 2.0 & \texttt{ready} bool & 21 ($31{,}126\,\text{B}$) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{AI-Native OS Architecture}
+As shown in Fig.~\ref{fig:arch}, \texttt{wOS} organizes agent orchestration into three deterministic layers:
+\begin{enumerate}
+  \item \textbf{JSON-RPC 2.0 Stdio Bus (\texttt{wos-mcp} v0.1.0):} Exposes \texttt{initialize}, \texttt{tools/list}, and \texttt{tools/call} over standard input/output without opening network ports.
+  \item \textbf{Typed OS Introspection Tools:} \texttt{wos\_system\_status}, \texttt{wos\_scan\_hardware}, and \texttt{wos\_check\_project} return typed JSON payloads describing OS health, hardware topology, and profile readiness.
+  \item \textbf{Declarative Profiles \& Agentic Skills:} Five TOML profiles (\texttt{suite-wisrovi}, \texttt{neuralforge-mlops}, \texttt{esp32-aura-iot}, \texttt{data-fabric}, and \texttt{process-audio}) and 21 skill files ($31{,}126\,\text{bytes}$) encode domain workflows directly in the image, enabling agents to discover OS-level capabilities without external downloads.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{figures/fig1_ai_native_arch.pdf}
+  \caption{Three-layer AI-native orchestration architecture in \texttt{wOS} connecting LLM agents to MCP stdio tools, TOML profiles, and 21 skill manifests.}
+  \label{fig:arch}
+\end{figure}
+
+\section{Protocol Contracts and Error Semantics}
+Every interaction with \texttt{wos-mcp} adheres strictly to JSON-RPC 2.0~\cite{jsonrpc2010}. Requests carry a \texttt{jsonrpc} version string (\texttt{"2.0"}), a numeric or null \texttt{id}, a \texttt{method} name, and structured \texttt{params}. Listing~\ref{lst:mcp_err} summarizes the three verified error contracts: \texttt{-32601} when an agent invokes an unregistered tool (\texttt{nonexistent\_tool}), \texttt{-32602} when an invalid parameter or unknown profile (\texttt{nonexistent-profile}) is supplied, and \texttt{-32700} when malformed JSON triggers a parse error. All three error paths return structured diagnostics without terminating the persistent stdio loop.
+
+In addition to error codes, \texttt{wos\_check\_project} delegates to \texttt{validate\_profile\_hardware} in \texttt{wos\_runtime/profiles.py}, cross-referencing declarative TOML fields (\texttt{required\_capabilities} and \texttt{preferred\_drivers}) against \texttt{wos\_sys.scan\_hardware()["readiness"]} to emit a deterministic boolean \texttt{ready} verdict.
+
+\begin{lstlisting}[caption={Verified JSON-RPC 2.0 error contracts in \texttt{wos-mcp}.},label={lst:mcp_err}]
+{"jsonrpc":"2.0","id":999,"error":{"code":-32601,"message":"Unknown tool: nonexistent_tool"}}
+{"jsonrpc":"2.0","id":1000,"error":{"code":-32602,"message":"Unknown profile: nonexistent-profile"}}
+{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Expecting property name..."}}
+\end{lstlisting}
+
+\section{Experimental Setup}
+All measurements were collected inside the live \texttt{wisrovi/wos:v0.1.0-python3.15} container on Docker Engine \texttt{29.1.3} (git commit \texttt{03489b3}). A host-side persistent stdio harness spawned the containerized MCP server and issued $N=30$ sequential JSON-RPC 2.0 requests per method (\texttt{initialize}, \texttt{tools/list}, \texttt{wos\_scan\_hardware}, \texttt{wos\_system\_status}) and per declarative profile (\texttt{suite-wisrovi}, \texttt{neuralforge-mlops}, \texttt{esp32-aura-iot}, \texttt{data-fabric}, \texttt{process-audio}) alongside $N=30$ untyped POSIX shell probes (\texttt{uname -a \&\& nproc \&\& ls /usr/local/bin}). Wall-clock round-trip latencies were recorded via \texttt{time.perf\_counter()}, separating first-call cold-start initialization from subsequent warm invocations. All raw distributions and contract outputs are archived in \texttt{evidencias/bench\_paper\_idi3.json}.
+
+\section{Empirical Results}
+\subsection{Cold vs. Warm Lifecycle and POSIX Baseline Ablation}
+Table~\ref{tab:mcp_ops} and Fig.~\ref{fig:mcp_stdio} present $N=30$ latency distributions across protocol layers. First-call \texttt{initialize} incurs a $307.799\,\text{ms}$ p99 cold-start outlier, after which warm \texttt{initialize} ($0.086\,\text{ms}$ p50) and \texttt{tools/list} ($0.073\,\text{ms}$ p50) run in sub-$100\,\mu\text{s}$ time. Typed \texttt{wos\_scan\_hardware} ($2.924\,\text{ms}$ p50, $3.619\,\text{ms}$ p99) adds only $1.356\,\text{ms}$ over untyped POSIX shell scraping ($1.568\,\text{ms}$ p50, $4.234\,\text{ms}$ p99) while eliminating regex parsing and achieving tighter tail latency. Meanwhile, \texttt{wos\_system\_status} ($3.503\,\text{ms}$ p50, $12.258\,\text{ms}$ p99) aggregates broader OS health metrics into a single typed JSON payload.
+
+\begin{table}[t]
+\centering
+\caption{MCP Stdio Layer Ablation vs. POSIX Baseline ($N=30$, ms).}
+\label{tab:mcp_ops}
+{\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Method / Baseline} & \textbf{Min} & \textbf{Mean} & \textbf{Std} & \textbf{p50} & \textbf{p99} \\
+\midrule
+\texttt{tools/list} & 0.043 & 0.074 & 0.022 & 0.073 & 0.137 \\
+\texttt{initialize} & 0.052 & 10.344 & 56.180 & 0.086 & 307.799 \\
+\texttt{posix\_shell\_scrape} & 1.434 & 1.731 & 0.540 & 1.568 & 4.234 \\
+\texttt{wos\_scan\_hardware} & 2.434 & 2.949 & 0.315 & 2.924 & 3.619 \\
+\texttt{wos\_system\_status} & 2.974 & 3.737 & 1.631 & 3.503 & 12.258 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{figures/fig2_mcp_stdio.pdf}
+  \caption{MCP stdio round-trip latency vs. untyped POSIX shell baseline inside \texttt{wisrovi/wos:v0.1.0-python3.15} ($N=30$).}
+  \label{fig:mcp_stdio}
+\end{figure}
+
+\subsection{Declarative Profile Readiness Verification}
+Table~\ref{tab:profiles} and Fig.~\ref{fig:contracts} report \texttt{wos\_check\_project} evaluations across all five TOML profiles ($N=30$ each). Three profiles (\texttt{suite-wisrovi}, \texttt{data-fabric}, and \texttt{process-audio}) report \texttt{ready=true} inside \texttt{v0.1.0-python3.15}, whereas \texttt{neuralforge-mlops} and \texttt{esp32-aura-iot} deterministically report \texttt{ready=false} due to absent GPU/embedded toolchains. Median latency stays tightly clustered within $3.411\text{--}3.539\,\text{ms}$.
+
+\begin{table}[t]
+\centering
+\caption{Declarative Profile Readiness and Latency ($N=30$, ms).}
+\label{tab:profiles}
+{\footnotesize
+\begin{tabular}{llrrrr}
+\toprule
+\textbf{Profile} & \textbf{Ready} & \textbf{Mean} & \textbf{Std} & \textbf{p50} & \textbf{p99} \\
+\midrule
+\texttt{suite-wisrovi} & \texttt{true} & 3.540 & 0.310 & 3.539 & 4.531 \\
+\texttt{neuralforge-mlops} & \texttt{false} & 3.469 & 0.186 & 3.487 & 3.886 \\
+\texttt{esp32-aura-iot} & \texttt{false} & 3.594 & 0.391 & 3.521 & 4.690 \\
+\texttt{data-fabric} & \texttt{true} & 3.539 & 0.325 & 3.522 & 4.667 \\
+\texttt{process-audio} & \texttt{true} & 3.465 & 0.289 & 3.411 & 4.569 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{figures/fig3_mcp_contracts.pdf}
+  \caption{Declarative profile readiness verification latency (p50, p95, p99) across all five TOML profiles ($N=30$).}
+  \label{fig:contracts}
+\end{figure}
+
+\section{Discussion}
+Embedding \texttt{wos-mcp} directly into the container image transforms environment validation from an error-prone shell-parsing task into a $3.5\,\text{ms}$ typed JSON-RPC 2.0 contract. Moreover, bundling 21 agentic skill descriptors ($31{,}126\,\text{bytes}$) alongside the runtime ensures that any compatible coding agent discovers domain-specific workflows without external network fetches. Compared to untyped POSIX shell scraping ($1.568\,\text{ms}$ median), typed hardware inspection (\texttt{wos\_scan\_hardware}, $2.924\,\text{ms}$ median) incurs only $1.356\,\text{ms}$ of serialization overhead while guaranteeing deterministic schema compliance and eliminating distribution-specific regex parsing. Furthermore, pre-flight profile readiness checks (\texttt{wos\_check\_project}) decouple capability verification from application execution, allowing orchestrators to fail fast on missing GPU or embedded toolchains before dispatching heavy agentic workflows.
+
+From an operational standpoint, deterministic error semantics (\texttt{-32601}, \texttt{-32602}, \texttt{-32700}) also prevent silent failures and unbounded retry loops when an agent hallucinates a tool name, passes an unknown profile identifier, or emits malformed JSON. Because the stdio loop remains alive across invalid requests, the orchestrator can immediately inspect the structured JSON-RPC error payload and self-correct within the same container session without incurring another $307.799\,\text{ms}$ cold-start initialization penalty.
+
+\section{Threats to Validity}
+\begin{itemize}
+  \item \textbf{Internal Validity:} Benchmarks were measured on a single persistent stdio pipe after process launch, amortizing Python startup across $N=30$ calls (captured in the $307.799\,\text{ms}$ p99 cold-start outlier of \texttt{initialize}). Multi-agent concurrent access over a shared stdio pipe requires an external multiplexer.
+  \item \textbf{External Validity:} Containerised hardware visibility depends on mounted \texttt{/sys} descriptors exposed by the host runtime, so bare-metal deployments may exhibit different hardware-scan latency profiles.
+  \item \textbf{Construct Validity:} Specifically, \texttt{wos\_check\_project} (\texttt{validate\_profile\_hardware} in \texttt{wos\_runtime/profiles.py}) validates \texttt{required\_capabilities} and \texttt{preferred\_drivers} from \texttt{wos\_sys.scan\_hardware()["readiness"]} rather than executing full user-space workloads end to end.
+\end{itemize}
+
+\section{Future Work}
+Future releases will expose the MCP bus over a local Unix domain socket with token-bucket rate limiting to support concurrent multi-agent sessions without external stdio multiplexing. Additionally, we plan to expand \texttt{wos\_check\_project} to emit structured remediation patches when a profile reports \texttt{ready=false} and to benchmark bare-metal hardware-scan variance alongside containerized \texttt{/sys} descriptors.
+
+\section{Conclusion}
+This paper presented the AI-native orchestration layer of \texttt{wOS}, combining a JSON-RPC 2.0 MCP stdio server (\texttt{wos-mcp} v0.1.0), five declarative TOML runtime profiles, and 21 structured agentic skill manifests ($31{,}126\,\text{bytes}$). Live $N=30$ container benchmarks inside \texttt{wisrovi/wos:v0.1.0-python3.15} confirm $0.073\,\text{ms}$ warm tool discovery, $0.086\,\text{ms}$ warm handshake ($307.799\,\text{ms}$ p99 cold-start outlier), $2.924\text{--}3.539\,\text{ms}$ typed OS and profile introspection within $1.36\,\text{ms}$ of untyped POSIX shell scraping, and deterministic \texttt{-32601}/\texttt{-32602}/\texttt{-32700} error contracts, establishing a reproducible foundation for autonomous OS-level agent workflows.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

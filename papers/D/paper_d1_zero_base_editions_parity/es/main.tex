@@ -1,0 +1,218 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{listings}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!6}
+}
+
+\renewcommand{\lstlistingname}{Listado}
+
+\raggedbottom
+
+\begin{document}
+
+\title{Ingeniería de Sistemas Operativos desde Cero: Paridad Arquitectónica y Escalado de Huella entre Ediciones Estática musl, Python 3.15 y Escritorio Web Embebido}
+
+\author{\IEEEauthorblockN{William Steve Rodriguez Villamizar (wisrovi rodriguez)}
+\IEEEauthorblockA{\textit{AI Leader \& Solutions Architect, wisrovi-suit} (\url{https://github.com/wisrovi/w-cli})\\
+Badajoz, Extremadura, España \\
+wisrovi.rodriguez@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+Los contenedores Linux y las imágenes de dispositivos convencionales heredan capas de distribución como Ubuntu o Alpine, incorporando gestores de paquetes, bibliotecas C dinámicas y utilidades heredadas de espacio de usuario que amplían la superficie de ataque y oscurecen la procedencia de la compilación. Presentamos la arquitectura multiedición de \textbf{wOS}, un sistema operativo Linux compilado al 100\,\% \texttt{FROM scratch} a partir de fuentes originales en tres ediciones con paridad alineada: \textbf{wOS Lite} (\texttt{musl} estático, $0$ \texttt{glibc}, $0$ Python), \textbf{wOS Python~3.15} (\texttt{glibc} + Python~3.15.3 + \texttt{PyO3}) y \textbf{wOS Desktop} (que añade un escritorio web en Rust de binario único en el puerto \texttt{8899}). Las mediciones empíricas en un servidor Intel~i7-9700F de 8 núcleos muestran que \textbf{wOS Lite} ocupa $172{,}32$\,MB sin comprimir ($75{,}40$\,MB de rootfs en \texttt{gzip -9}) y logra un arranque en frío mediano de $237{,}94$\,ms ($N=30$), superando tanto a \texttt{alpine:3.21} ($340{,}72$\,ms) como a \texttt{ubuntu:24.04} ($267{,}05$\,ms) mientras preserva una ergonomía de terminal idéntica con \texttt{Zsh 5.9} y \texttt{wos-tui} en las tres ediciones.
+\end{abstract}
+
+\begin{IEEEkeywords}
+FROM scratch, musl, Rust, Python 3.15.3, Huella de Contenedor, Arranque en Frío, Sistemas Operativos, wOS
+\end{IEEEkeywords}
+
+\section{Introducción}
+Las cargas de trabajo modernas de IA, IoT en el borde y MLOps requieren espacios de usuario Linux predecibles que arranquen rápidamente, expongan herramientas de operador idénticas entre despliegues sin interfaz gráfica y con GUI, y eviten el exceso propio de las distribuciones. Los flujos de trabajo estándar con contenedores~\cite{merkel2014docker} suelen partir de imágenes base \texttt{ubuntu} o \texttt{alpine}, heredando repositorios externos y valores predeterminados de shell divergentes. Compilar directamente desde el código fuente original ---como propuso Linux From Scratch~\cite{beekmans2016lfs}--- elimina capas base ocultas, aunque las compilaciones manuales de LFS rara vez imponen una paridad funcional estricta entre objetivos estáticos \texttt{musl}~\cite{felker2015musl}, Python y escritorio web.
+
+\textbf{wOS} resuelve esta brecha organizando tres ediciones \texttt{FROM scratch} en torno a un único espacio de trabajo en Rust~\cite{matsakis2014rust,klabnik2023rust} (\texttt{wos-init}, \texttt{wos-hw}, \texttt{wos-cli}, \texttt{wos-tui}, \texttt{wos-pkg}, \texttt{wos-browser}, \texttt{wos-desktop} y \texttt{wos-sys}) y una regla canónica de paridad: \textbf{wOS Lite} y \textbf{wOS Python~3.15} ofrecen una ergonomía idéntica en \texttt{Zsh 5.9} (\texttt{jonathan}), \texttt{wos fetch} y CLI/TUI en Rust, diferenciándose estrictamente por la inclusión de \texttt{Python 3.15.3} y \texttt{glibc}.
+
+\textbf{Justificación del Track (D — Desarrollo):} Este artículo pertenece al track de \textbf{Desarrollo (D)} porque su contribución principal es ingeniería de sistemas reproducible: compilar una distribución Linux multiedición desde fuentes originales, imponer restricciones de pureza binaria (\texttt{0} \texttt{glibc} en Lite) y cuantificar huellas reales de imagen, latencia de arranque en frío y ablaciones por directorio.
+
+Respondemos tres preguntas empíricas:
+\begin{itemize}
+    \item \textbf{RQ1 (Escalado de Huella):} ¿Cómo escalan los tamaños de imagen Docker sin comprimir y los archivos rootfs en \texttt{gzip -9} entre \texttt{Lite}, \texttt{Python 3.15} y \texttt{Desktop} respecto a \texttt{alpine:3.21} y \texttt{ubuntu:24.04}?
+    \item \textbf{RQ2 (Latencia de Arranque en Frío):} ¿Cuál es la distribución de latencia de arranque en frío ($N=30$) de cada edición de \textbf{wOS} en comparación con las imágenes base estándar?
+    \item \textbf{RQ3 (Pureza y Ablación por Capas):} ¿Mantiene \textbf{wOS Lite} una pureza estricta de \texttt{0} \texttt{glibc} / \texttt{0} Python, y cuánto almacenamiento aporta cada capa de directorio?
+\end{itemize}
+
+\section{Trabajo Relacionado}
+La contenerización~\cite{merkel2014docker} popularizó los sistemas de archivos raíz en capas, mientras que los unikernels~\cite{manco2017unikernels} demostraron que eliminar capas de sistema operativo de propósito general reduce drásticamente la latencia de arranque. Linux From Scratch~\cite{beekmans2016lfs} documenta la compilación manual desde fuentes originales, y \texttt{musl libc}~\cite{felker2015musl} permite binarios estáticos compactos sin la sobrecarga de NSS/locales de \texttt{glibc}. A diferencia de imágenes mínimas de un solo objetivo como \texttt{alpine:3.21}, \textbf{wOS} proporciona un continuo de tres niveles que comparte una única base de código en Rust y una experiencia de terminal idéntica.
+
+\section{Arquitectura Propuesta y Reglas de Paridad}
+Cada edición de \textbf{wOS} parte de una capa \texttt{scratch} vacía y se construye mediante un Dockerfile dedicado: \texttt{docker/Dockerfile.lite} (SSH \texttt{:2224}), \texttt{docker/Dockerfile.python} (SSH \texttt{:2223}) y \texttt{docker/Dockerfile} (SSH \texttt{:2222} + Escritorio Web \texttt{:8899}). La Tabla~\ref{tab:editions} resume la matriz arquitectónica.
+
+\begin{table}[htbp]
+\centering
+\caption{Ediciones Oficiales de wOS y Matriz de Paridad}
+\label{tab:editions}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Edición} & \textbf{Runtime C} & \textbf{Python 3.15.3} & \textbf{Zsh + wos-tui} & \textbf{Puertos} \\
+\midrule
+\textbf{wOS Lite} & \texttt{musl} estático & No ($0\%$) & Sí & SSH \texttt{:2224} \\
+\textbf{wOS Python 3.15} & \texttt{glibc} & Sí (\texttt{PyO3}) & Sí & SSH \texttt{:2223} \\
+\textbf{wOS Desktop} & \texttt{glibc} & Sí (\texttt{PyO3}) & Sí + GUI & SSH \texttt{:2222}, \texttt{:8899} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{lstlisting}[caption={Sonda automatizada de pureza y directorios ejecutada por edición.}]
+GLIBC=$(find / -name 'libc.so*' 2>/dev/null | wc -l)
+PY=$(command -v python3 >/dev/null 2>&1 && python3 --version || echo none)
+ZSH=$(command -v zsh >/dev/null 2>&1 && zsh --version || echo none)
+WOS_BINS=$(ls -1 /usr/local/bin/wos* 2>/dev/null | wc -l)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Ensamblado desde cero \texttt{FROM scratch} en \texttt{docker/Dockerfile.lite}.}]
+FROM scratch
+COPY --from=musl-builder /out/ /
+COPY --from=rust-builder /build/target/x86_64-unknown-linux-musl/release/wos-init /usr/local/bin/wos-init
+ENTRYPOINT ["/usr/local/bin/wos-init"]
+CMD ["serve"]
+\end{lstlisting}
+
+\subsection{Regla de Paridad de Terminal (\texttt{Lite} frente a \texttt{Python 3.15})}
+Ambas ediciones sin interfaz gráfica comparten el mismo shell \texttt{Zsh 5.9} (\texttt{jonathan}), el banner MOTD \texttt{wos-welcome.sh}, \texttt{wos-tui} (\texttt{ratatui}) y herramientas estáticas de espacio de usuario en Rust/Go (\texttt{eza}, \texttt{bat}, \texttt{btm}, \texttt{duf}, \texttt{dust}, \texttt{rg}, \texttt{jaq}, \texttt{gping}, \texttt{fzf}, \texttt{broot}, \texttt{zellij}, \texttt{gitui}, \texttt{xh}). \textbf{wOS Lite} logra esto con \texttt{FROM scratch} + binarios estáticos \texttt{musl} y \texttt{nano} con alias \texttt{edit}, mientras que \textbf{wOS Python~3.15} añade \texttt{glibc}, \texttt{Python 3.15.3}, \texttt{wos\_sys} y \texttt{wos\_runtime} sin alterar la memoria muscular del operador. En todo el espacio de trabajo de ocho crates en Rust, \texttt{wos-init}, \texttt{wos-hw}, \texttt{wos-cli}, \texttt{wos-tui}, \texttt{wos-pkg} y \texttt{wos-browser} se compilan tanto para \texttt{musl} como para \texttt{glibc}, mientras que \texttt{wos-sys} (\texttt{PyO3}) se añade en \textbf{Python~3.15} y \texttt{wos-desktop} (\texttt{:8899}) es exclusivo de \textbf{Desktop}. La Figura~\ref{fig:desktop_live} muestra la edición completa \textbf{wOS Desktop} ejecutándose de forma nativa en el puerto \texttt{8899}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{figures/fig4_desktop_live.pdf}
+\caption{Entorno en vivo de \textbf{wOS Desktop} (\texttt{:8899}) con dock SVG personalizado y barra de telemetría.}
+\label{fig:desktop_live}
+\end{figure}
+
+\section{Configuración Experimental}
+Todas las mediciones se recopilaron mediante \texttt{evidencias/run\_all.sh} en el equipo registrado en \texttt{evidencias/environment.json}: Linux \texttt{7.0.0-42-generic} (\texttt{x86\_64}), Intel Core i7-9700F (8 núcleos, $32$\,GB de RAM), Docker \texttt{29.1.3}, \texttt{rustc 1.88.0} y \textbf{wOS} commit \texttt{075d7b3}. Para \textbf{RQ1}, inspeccionamos los tamaños con \texttt{docker image inspect} y medimos los archivos rootfs comprimidos mediante \texttt{docker export | gzip -9 | wc -c}. Para \textbf{RQ2}, ejecutamos $N=30$ invocaciones en frío de \texttt{docker run --rm --entrypoint sh <tag> -c true} por imagen. Para \textbf{RQ3}, sondeamos contenedores en ejecución en busca de \texttt{libc.so*}, Python, Zsh, binarios \texttt{wos*} y uso de disco por directorio (\texttt{du -sk}). Además, todas las ediciones cumplen con la suite de verificación continua del repositorio (\texttt{scripts/verify\_wos.sh}), que valida la disponibilidad de SSH, shell y entorno de ejecución.
+
+\section{Resultados y Discusión}
+\subsection{RQ1: Escalado de Huella entre Ediciones y Líneas Base}
+La Tabla~\ref{tab:footprint} y la Figura~\ref{fig:footprint} presentan los tamaños exactos de imagen y rootfs comprimido. \textbf{wOS Lite} empaqueta una CLI/TUI completa en Rust, Zsh~5.9, BusyBox y Dropbear SSH en $172{,}32$\,MB sin comprimir ($75{,}40$\,MB en \texttt{gzip -9}). Añadir Python~3.15.3 y \texttt{glibc} en \textbf{wOS Python~3.15} incrementa el rootfs comprimido en solo $30{,}69$\,MB ($+40{,}7\%$, hasta $106{,}09$\,MB), mientras que \textbf{wOS Desktop} alcanza $398{,}65$\,MB comprimidos ($852{,}54$\,MB en Docker) debido a los recursos de escritorio embebidos y herramientas GUI.
+
+\begin{table}[htbp]
+\centering
+\caption{Huella de Imagen Medida frente a Líneas Base Externas}
+\label{tab:footprint}
+\setlength{\tabcolsep}{3.5pt}\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Imagen} & \textbf{Docker (MB)} & \textbf{RootFS gz (MB)} & \textbf{GLIBC} & \textbf{Python} \\
+\midrule
+\texttt{alpine:3.21} & 7,43 & 3,33 & 0 & Ninguno \\
+\texttt{ubuntu:24.04} & 74,59 & 28,45 & 1 & Ninguno \\
+\textbf{wOS Lite} & \textbf{172,32} & \textbf{75,40} & \textbf{0} & \textbf{Ninguno} \\
+\textbf{wOS Python 3.15} & \textbf{248,44} & \textbf{106,09} & 1 & \texttt{3.15.3} \\
+\textbf{wOS Desktop} & \textbf{852,54} & \textbf{398,65} & 1 & \texttt{3.15.3} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{figures/fig1_footprint.pdf}
+\caption{Tamaño de imagen Docker sin comprimir frente a archivo rootfs en \texttt{gzip -9}.}
+\label{fig:footprint}
+\end{figure}
+
+\subsection{RQ2: Latencia de Arranque en Frío ($N=30$)}
+Como muestran la Tabla~\ref{tab:coldstart} y la Figura~\ref{fig:coldstart}, \textbf{wOS Lite} logra un arranque en frío mediano de $237{,}94$\,ms ($p_{95}=276{,}67$\,ms, $\sigma=17{,}75$\,ms), y \textbf{wOS Python~3.15} le sigue de cerca con $244{,}40$\,ms ($p_{95}=285{,}65$\,ms). Ambas ediciones sin interfaz gráfica de \textbf{wOS} arrancan más rápido y con menor varianza que \texttt{ubuntu:24.04} ($267{,}05$\,ms, $\sigma=41{,}94$\,ms) y \texttt{alpine:3.21} ($340{,}72$\,ms, $\sigma=44{,}03$\,ms) en el mismo equipo, mientras que \textbf{wOS Desktop} promedia $351{,}64$\,ms ($p_{50}=350{,}33$\,ms). Esta ventaja de $30{,}2\%$ en el arranque en frío de \textbf{wOS Lite} sobre \texttt{alpine:3.21} proviene de capas mínimas de metadatos overlayfs (dos capas compactas) y del enlazado estático con \texttt{musl}, que evita la resolución de símbolos del cargador dinámico durante el inicio del proceso.
+
+\begin{table}[htbp]
+\centering
+\caption{Distribución de Latencia de Arranque en Frío ($N=30$, ms)}
+\label{tab:coldstart}
+\setlength{\tabcolsep}{3.5pt}\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Imagen} & \textbf{Mín} & \textbf{Media} & \textbf{Desv.} & \textbf{$p_{50}$} & \textbf{$p_{95}$} & \textbf{$p_{99}$} \\
+\midrule
+\textbf{wOS Lite} & 218,90 & 241,89 & 17,75 & \textbf{237,94} & 276,67 & 286,66 \\
+\textbf{wOS Python 3.15} & 220,77 & 247,79 & 17,73 & \textbf{244,40} & 285,65 & 286,88 \\
+\texttt{ubuntu:24.04} & 217,77 & 272,67 & 41,94 & 267,05 & 326,99 & 402,27 \\
+\texttt{alpine:3.21} & 257,80 & 341,88 & 44,03 & 340,72 & 401,95 & 430,20 \\
+\textbf{wOS Desktop} & 267,26 & 351,64 & 50,18 & 350,33 & 441,05 & 451,13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{figures/fig2_coldstart.pdf}
+\caption{Diagramas de caja de latencia de arranque en frío en $N=30$ invocaciones de \texttt{docker run}.}
+\label{fig:coldstart}
+\end{figure}
+
+\subsection{RQ3: Verificación de Pureza y Ablación Capa por Capa}
+\textbf{wOS Lite} superó la verificación de pureza con \texttt{GLIBC=0}, \texttt{PY=none}, \texttt{ZSH=zsh 5.9} y \texttt{WOS\_BINS=4}, mientras que \textbf{wOS Python~3.15} y \textbf{wOS Desktop} reportaron \texttt{Python 3.15.3} y \texttt{GLIBC=1} (con \texttt{WOS\_BINS=6} en Desktop). La Tabla~\ref{tab:ablation} y la Figura~\ref{fig:ablation} cuantifican el crecimiento exacto de la huella a nivel de directorio en las tres ediciones de \textbf{wOS}.
+
+\begin{table}[htbp]
+\centering
+\caption{Ablación de Huella por Directorio en las Ediciones de wOS}
+\label{tab:ablation}
+\setlength{\tabcolsep}{3.5pt}\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Edición} & \textbf{\texttt{/usr/local}} & \textbf{\texttt{/bin+/usr/bin+/sbin}} & \textbf{\texttt{/opt/wos}} & \textbf{Binarios \texttt{wos*}} \\
+\midrule
+\textbf{wOS Lite} & 160,48\,MB & 4,50\,MB & 44\,KB & 4 \\
+\textbf{wOS Python 3.15} & 197,15\,MB & 13,04\,MB & 424\,KB & 4 \\
+\textbf{wOS Desktop} & 259,59\,MB & 23,84\,MB & 1\,260\,KB & 6 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{figures/fig3_ablation.pdf}
+\caption{Ablación de huella a nivel de directorio en las tres ediciones de \textbf{wOS}.}
+\label{fig:ablation}
+\end{figure}
+
+\subsection{Modos de Fallo y Amenazas a la Validez}
+\textbf{Modos de Fallo:} En \textbf{wOS Lite}, intentar invocar \texttt{python3} o binarios enlazados dinámicamente con \texttt{glibc} falla de forma determinista porque ninguno de los dos entornos de ejecución existe, preservando el aislamiento estático estricto. De forma similar, ejecutar las ediciones sin interfaz gráfica (\textbf{Lite} o \textbf{Python 3.15}) sin \texttt{wos-desktop} garantiza que el puerto \texttt{8899} permanezca cerrado, reduciendo la superficie de ataque de red únicamente a Dropbear SSH mientras se preservan flujos de trabajo de operador idénticos en \texttt{Zsh 5.9}. \textbf{Validez Interna:} La planificación del demonio Docker en el anfitrión introduce una fluctuación de $\pm 17$--$50$\,ms entre las $N=30$ ejecuciones; reportar $p_{50}$, $p_{95}$ y $p_{99}$ evita el enmascaramiento de valores atípicos. \textbf{Validez Externa:} Las mediciones reflejan Linux \texttt{x86\_64}; los objetivos ARM64 requieren compilación cruzada del espacio de trabajo Rust. \textbf{Validez de Constructo:} \texttt{rootfs\_gz\_mb} mide el sistema de archivos del contenedor comprimido mediante \texttt{gzip -9}, excluyendo los $\approx 17$\,MB del núcleo Linux y la etapa GRUB necesarios para el arranque ISO en hardware físico.
+
+\section{Disponibilidad de Datos y Código}
+Todos los Dockerfiles, crates de Rust y el arnés de reproducibilidad de 1 comando (\texttt{evidencias/run\_all.sh}, \texttt{bench\_paper\_d1.json}, \texttt{environment.json}) están disponibles bajo licencia MIT en \url{https://github.com/wisrovi/wOS}.
+
+\section{Impacto Amplio y Ética}
+Eliminar las capas base opacas de las distribuciones mejora la auditabilidad de la cadena de suministro de software para despliegues de IA en el borde e IoT industrial, permitiendo a los operadores verificar cada binario compilado desde las fuentes originales.
+
+\section{Conclusión y Trabajo Futuro}
+Demostramos que \textbf{wOS} alcanza paridad completa de terminal en tres ediciones \texttt{FROM scratch} manteniendo a \textbf{wOS Lite} en $75{,}40$\,MB comprimidos con $0$ dependencias de \texttt{glibc} y un arranque en frío mediano de $237{,}94$\,ms. Añadir \texttt{Python 3.15.3} y \texttt{PyO3} (\texttt{wos\_sys}) en \textbf{wOS Python~3.15} agrega solo $30{,}69$\,MB al rootfs comprimido ($106{,}09$\,MB en total) preservando un arranque mediano de $244{,}40$\,ms, y \textbf{wOS Desktop} escala limpiamente hasta un entorno web completo de binario único en el puerto \texttt{8899} sin abandonar el flujo de trabajo subyacente del operador en \texttt{Zsh 5.9}.
+
+Este diseño de tres niveles permite a los equipos estandarizar sobre una única base de código en Rust y una única interfaz de terminal de memoria muscular en pasarelas IoT con recursos limitados, trabajadores GPU MLOps sin interfaz gráfica y estaciones de trabajo interactivas para desarrolladores. El trabajo futuro extenderá las compilaciones multiarquitectura automatizadas a placas de borde \texttt{aarch64}, medirá los tiempos completos de arranque ISO en hardware físico bajo QEMU/UEFI con \texttt{baremetal/build\_iso.sh} y evaluará la sobrecarga de descifrado de modelos en memoria de \texttt{wprotect} en \textbf{wOS Python~3.15}.
+
+\section*{Agradecimientos}
+Este trabajo forma parte del esfuerzo de ingeniería del sistema operativo \textbf{wOS} Binary Universe dentro del ecosistema \texttt{wisrovi-suit}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,7 @@
+1
+00:00:02,000 --> 00:00:36,800
+Cuando migras cargas desde Ubuntu hacia una base FROM scratch de 268 MB en Docker o 75.40 MB de rootfs.cpio.gz, no quieres perder tiempo recordando comandos distintos. En wOS Lite v0.1.0 tu memoria muscular sigue intacta gracias a Zsh 5.9 estático compilado con --disable-dynamic y ncursesw 6.5. Al prescindir de capas heredadas, cada herramienta se enlaza estáticamente contra musl, evitando que una actualización del host rompa dependencias dinámicas en tu flujo diario.
+
+2
+00:00:37,150 --> 00:00:57,934
+Al teclear ls, ll o tree dentro de Zsh, el alias transparente invoca eza compilado contra musl-gcc con opt-level=z y lto=fat. Ves permisos octales, tamaños humanos, iconos de tipo de archivo y árboles acotados por nivel al instante, sin que exista ni un solo binario libc.so* de glibc en el sistema.

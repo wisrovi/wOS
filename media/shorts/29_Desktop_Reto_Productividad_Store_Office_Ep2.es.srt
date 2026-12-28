@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:12,320
+En la parte uno vimos la base de Reto Productividad: Office, wos-pkg SHA-256 y. Hoy vamos directo a Catálogo wos-pkg en wOS Store.
+
+2
+00:00:12,670 --> 00:00:22,750
+Entramos en wOS Store, diseñada sobre Ubuntu App Center, para ampliar herramientas vía wos-pkg y POST /api/packages/*.
+
+3
+00:00:23,100 --> 00:00:27,348
+Disparamos la instalación de wpokemon-kids desde wOS Store en un clic.
+
+4
+00:00:27,488 --> 00:00:33,152
+Demuestra que tanto apps educativas como wagents-toolkit o brave-full siguen el mismo flujo seguro.

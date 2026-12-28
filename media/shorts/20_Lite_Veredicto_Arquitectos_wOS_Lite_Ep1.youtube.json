@@ -1,0 +1,28 @@
+{
+  "title": "Veredicto Final: Cinco Especialistas Evalúan wOS Lite v0.1.0 | Parte 1/2 #Shorts",
+  "series": "Veredicto Final: Cinco Especialist",
+  "episode": "Ep. 1/2",
+  "duration_s": 85.04,
+  "resolution": "1080x1920",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "Veredicto Final: Cinco Especialistas Evalúan (Parte 1)"
+    },
+    {
+      "time": "00:58",
+      "title": "Evaluación de Seguridad y musl-gcc"
+    }
+  ],
+  "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+  "doi": "https://wos.wisrovi.dev",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -it wisrovi/wos:v0.1.0-lite\n\nPaper IEEE & DOI Zenodo: https://wos.wisrovi.dev\nSiguiente episodio: Veredicto Final: Cinco Especiali (Parte 2)",
+  "tags": [
+    "wOS",
+    "lite",
+    "Rust",
+    "Linux",
+    "Shorts"
+  ]
+}

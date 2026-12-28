@@ -1,0 +1,11 @@
+1
+00:00:02,000 --> 00:00:12,656
+Ya cerramos catorce papers IEEE y cincuenta y tres DOIs en Zenodo y ORCID. Pero esto apenas empieza: en wOS cero punto dos llegamos a ISO bare-metal UEFI con Wayland nativo.
+
+2
+00:00:13,006 --> 00:00:22,318
+Sustituiremos nmcli por sockets Netlink directos bajo cinco milisegundos, añadiremos bus MCP por Unix socket y compilación Nuitka integrada con wprotect.
+
+3
+00:00:22,668 --> 00:00:28,212
+Suscríbete al canal y guarda wos punto wisrovi punto dev para probar cada lanzamiento en diez segundos.

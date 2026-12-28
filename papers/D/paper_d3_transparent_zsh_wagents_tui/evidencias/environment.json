@@ -1,0 +1,9 @@
+{
+  "timestamp_utc": "2026-12-28T09:09:17Z",
+  "hostname": "2025cima-0065d",
+  "kernel": "7.0.0-42-generic",
+  "arch": "x86_64",
+  "docker_version": "Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2",
+  "wos_git_sha": "fb149d2",
+  "n_runs": 30
+}

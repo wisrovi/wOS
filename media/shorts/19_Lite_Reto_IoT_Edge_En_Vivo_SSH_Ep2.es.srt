@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:12,968
+En la parte uno vimos la base de Reto Edge en Vivo por SSH :2224: Dominando wO. Hoy vamos directo a Inspección de Archivos con eza, bat y rg.
+
+2
+00:00:13,318 --> 00:00:19,606
+Cuarto paso: ls, ll y tree llaman a eza; cat llama a bat; y grep llama a ripgrep.
+
+3
+00:00:19,746 --> 00:00:28,098
+Quinto paso: Ctrl+R y Ctrl+T activan fzf para historial y archivos, y files abre broot para navegar carpetas.
+
+4
+00:00:28,448 --> 00:00:49,376
+Velocidad de respuesta inmediata incluso en hardware modesto. Navegar configuraciones con broot y recuperar comandos anteriores con fzf reduce errores de tipeo cuando trabajas sobre consolas remotas con latencia. Navegar configuraciones con broot y recuperar comandos anteriores con fzf reduce errores de tipeo cuando trabajas sobre consolas remotas con latencia.

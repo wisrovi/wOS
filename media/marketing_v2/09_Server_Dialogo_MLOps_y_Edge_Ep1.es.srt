@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:17,864
+Sofía, estamos conectados por SSH en el puerto 2223 a wisrovi/wos:v0.1.0-python3.15. Si comparas esta base con una imagen clásica de Ubuntu con CUDA y Python, ¿dónde notas el mayor cambio en clústeres GPU o nodos edge?
+
+2
+00:00:18,214 --> 00:00:34,534
+En la densidad y la superficie de ataque: 106.05 MB en rootfs.cpio.gz, 123.05 MB en ISO y 386 MB en Docker, sin systemd ni servicios heredados consumiendo memoria ni abriendo puertos innecesarios.
+
+3
+00:00:34,884 --> 00:00:54,012
+Además es CPython 3.15.3 compilado desde python.org sobre glibc, con la biblioteca estándar compactada en /usr/local/lib/python315.zip de 2.7 MB, acompañado de pip y pytest listos para producción sin conflictos de paquetería.
+
+4
+00:00:54,362 --> 00:01:06,098
+Y mantiene paridad exacta de terminal con wOS Lite: el mismo PID 1 en Rust, Zsh 5.9 con tema Jonatan, wos-tui y las mismas herramientas CLI en Rust y Go como ripgrep, jaq y eza.

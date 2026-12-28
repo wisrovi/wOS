@@ -1,0 +1,28 @@
+{
+  "title": "Panel Técnico: De Ubuntu a wOS Lite en Zsh 5.9 Sin Curva de Aprend | Parte 1/2 #Shorts",
+  "series": "Panel Técnico: De Ubuntu a wOS Lit",
+  "episode": "Ep. 1/2",
+  "duration_s": 44.63,
+  "resolution": "1080x1920",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "Panel Técnico: De Ubuntu a wOS Lite en Zsh 5 (Parte 1)"
+    },
+    {
+      "time": "00:25",
+      "title": "eza, bat y rg en Lugar de ls, cat y grep"
+    }
+  ],
+  "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-lite",
+  "doi": "https://wos.wisrovi.dev",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -it wisrovi/wos:v0.1.0-lite\n\nPaper IEEE & DOI Zenodo: https://wos.wisrovi.dev\nSiguiente episodio: Panel Técnico: De Ubuntu a wOS L (Parte 2)",
+  "tags": [
+    "wOS",
+    "lite",
+    "Rust",
+    "Linux",
+    "Shorts"
+  ]
+}

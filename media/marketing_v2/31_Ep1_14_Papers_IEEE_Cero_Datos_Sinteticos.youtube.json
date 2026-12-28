@@ -1,0 +1,25 @@
+{
+  "title": "14 Papers IEEE en un SO desde cero (0% datos sintéticos) | wOS Ep. 1/2 #Shorts",
+  "series": "Ciencia Reproducible wOS",
+  "episode": "Ep. 1/2",
+  "duration_s": 27.41,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "14 Papers IEEE en wOS: Cero Datos Sintéticos"
+    }
+  ],
+  "docker_run": "docker run --rm wisrovi/wos:v0.1.0-lite wos hw scan",
+  "doi": "https://doi.org/10.5281/zenodo.25714277",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm wisrovi/wos:v0.1.0-lite wos hw scan\n\nPaper IEEE & DOI Zenodo: https://doi.org/10.5281/zenodo.25714277\nSiguiente episodio: Ep. 2/2: 53 DOIs en Zenodo y ORCID en vivo",
+  "tags": [
+    "wOS",
+    "IEEE",
+    "Rust",
+    "Science",
+    "Linux",
+    "Shorts"
+  ]
+}

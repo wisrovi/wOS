@@ -1,0 +1,25 @@
+{
+  "title": "Rust nativo vs Subproceso Python: 125.1x más rápido en wos-desktop #Shorts",
+  "series": "Subsistemas Rust",
+  "episode": "Ep. 1/1",
+  "duration_s": 28.54,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "Calculadora Rust 125.1x más rápida que Python"
+    }
+  ],
+  "docker_run": "docker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop",
+  "doi": "https://doi.org/10.5281/zenodo.25716387",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -p 8899:8899 wisrovi/wos:v0.1.0-desktop\n\nPaper IEEE & DOI Zenodo: https://doi.org/10.5281/zenodo.25716387\nSiguiente episodio: Final: Lo que viene en wOS v0.2",
+  "tags": [
+    "Rust",
+    "Python",
+    "Benchmark",
+    "wOS",
+    "WebDesktop",
+    "Shorts"
+  ]
+}

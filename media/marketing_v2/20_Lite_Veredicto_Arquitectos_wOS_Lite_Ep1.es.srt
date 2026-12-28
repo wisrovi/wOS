@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:18,560
+Cerramos la serie evaluando wOS Lite v0.1.0 con cifras verificadas: imagen Docker FROM scratch de 268 MB, rootfs.cpio.gz de 75.40 MB e ISO booteable de ~92.40 MB contando el kernel de ~17 MB.
+
+2
+00:00:18,910 --> 00:00:58,078
+Para CI/CD y nodos edge, pasar de gigabytes a 268 MB en Docker reduce tiempos de pull y arranque de forma medible. Estos números confirman que no hace falta sacrificar herramientas modernas para lograr una huella mínima en disco y memoria. Tener un único rootfs.cpio.gz de 75.40 MB validado permite replicar exactamente el mismo entorno en contenedores locales, máquinas virtuales y hardware físico. Tener un único rootfs.cpio.gz de 75.40 MB validado permite replicar exactamente el mismo entorno en contenedores locales, máquinas virtuales y hardware físico.
+
+3
+00:00:58,428 --> 00:01:07,188
+Desde seguridad: cero libc.so*, cero por ciento glibc, cero por ciento Python y compilación estática con musl-gcc.
+
+4
+00:01:07,538 --> 00:01:20,690
+Eso elimina de raíz conflictos de librerías dinámicas y vulnerabilidades de intérpretes ocultos. La ausencia total de glibc y Python convierte a wOS Lite en una base limpia para cargas sensibles y entornos aislados.

@@ -1,0 +1,28 @@
+{
+  "title": "Mesa Redonda: wOS Python 3.15 (123.05 MB ISO / 386 MB Docker) para | Parte 1/2 #Shorts",
+  "series": "Mesa Redonda: wOS Python 3.15 (123",
+  "episode": "Ep. 1/2",
+  "duration_s": 55.52,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "Mesa Redonda: wOS Python 3.15 (123.05 MB ISO (Parte 1)"
+    },
+    {
+      "time": "00:30",
+      "title": "Paridad CLI con wOS Lite: Zsh, wos-tui y Rust/Go"
+    }
+  ],
+  "docker_run": "docker run --rm -it wisrovi/wos:v0.1.0-python3.15",
+  "doi": "https://wos.wisrovi.dev",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ndocker run --rm -it wisrovi/wos:v0.1.0-python3.15\n\nPaper IEEE & DOI Zenodo: https://wos.wisrovi.dev\nSiguiente episodio: Mesa Redonda: wOS Python 3.15 (1 (Parte 2)",
+  "tags": [
+    "wOS",
+    "python",
+    "Rust",
+    "Linux",
+    "Shorts"
+  ]
+}

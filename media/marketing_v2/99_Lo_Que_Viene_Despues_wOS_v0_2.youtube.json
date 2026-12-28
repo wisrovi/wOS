@@ -1,0 +1,25 @@
+{
+  "title": "Lo que viene después en wOS v0.2: Bare-Metal Live, Netlink <5ms y MCP Socket #Shorts",
+  "series": "Roadmap wOS v0.2",
+  "episode": "Final / Teaser",
+  "duration_s": 32.56,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "chapters": [
+    {
+      "time": "00:00",
+      "title": "Lo que viene después: wOS v0.2 y Más Allá"
+    }
+  ],
+  "docker_run": "git clone https://github.com/wisrovi/wOS.git",
+  "doi": "https://orcid.org/0009-0005-0710-1861",
+  "pinned_comment": "Prueba wOS en 10 segundos:\ngit clone https://github.com/wisrovi/wOS.git\n\nPaper IEEE & DOI Zenodo: https://orcid.org/0009-0005-0710-1861\nSiguiente episodio: Suscríbete para ver el lanzamiento de wOS v0.2",
+  "tags": [
+    "wOS",
+    "Roadmap",
+    "Rust",
+    "AI",
+    "BareMetal",
+    "Shorts"
+  ]
+}

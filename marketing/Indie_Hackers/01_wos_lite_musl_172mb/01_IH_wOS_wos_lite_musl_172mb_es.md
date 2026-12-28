@@ -8,8 +8,8 @@ La Etapa 1 (rust:1.85-bookworm) compila BusyBox 1.37.0, Dropbear 2024.86 (SSH so
 
 ¿Por qué 172,32 MB frente a 7,43 MB de Alpine? Alpine es BusyBox ash desnudo; wOS Lite incluye 116 binarios/comandos en /bin y /usr/local/bin (Zsh 5.9 + 15 herramientas Rust/Go + wos-tui + Dropbear + PID 1 en Rust) pero iguala el arranque en frío de alpine:3.21 en un 1,6% (279,366 ms vs 275,139 ms mediana, N=30) gracias a 2 capas overlayfs y cero resolución dinámica ld.so.
 
-![Benchmark de Tamaño](https://raw.githubusercontent.com/wisrovi/wOS/main/marketing/assets/charts/01_lite_footprints.png)
-![Benchmark de Latencia](https://raw.githubusercontent.com/wisrovi/wOS/main/marketing/assets/charts/02_cold_boot_parity.png)
+![Tamaños de Imagen OCI wOS (MB)](https://raw.githubusercontent.com/wisrovi/wOS/main/marketing/assets/charts/01_lite_footprints.png)
+![Latencia de Arranque en Frío p50 (ms, N=30)](https://raw.githubusercontent.com/wisrovi/wOS/main/marketing/assets/charts/02_cold_boot_parity.png)
 
 ```bash
 # 1. Arranca PID 1 en Rust (wos-init), genera /run/wos/hardware.json y verifica 0 glibc

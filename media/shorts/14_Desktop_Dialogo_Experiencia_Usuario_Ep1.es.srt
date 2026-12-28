@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:14,240
+Como ingeniero frontend quiero poner a prueba si wOS Desktop v0.1.0-desktop en :8899 realmente sirve tanto a un usuario sin experiencia en Linux como a un sysadmin exigente, sin sacrificar seguridad.
+
+2
+00:00:14,590 --> 00:00:32,326
+Aceptado. Como ingeniera de sistemas Rust te muestro cómo wos-desktop, el servidor HTTP/1.1 multihilo con index.html embebido en compilación, sostiene las diez apps REA y el acceso SSH :2222 bajo la misma base.
+
+3
+00:00:32,676 --> 00:00:44,676
+Si alguien abre :8899 por primera vez, el punto de entrada es wOS Start con la tecla Super. Diez aplicaciones reconocibles al instante, sin exponer rutas de sistema ni comandos de entrada.
+
+4
+00:00:45,026 --> 00:00:56,066
+Y debajo, desde el segundo cero, el backend ya emitió el X-WOS-Token único por arranque que protege cada petición POST posterior sin que el usuario tenga que configurar nada.
